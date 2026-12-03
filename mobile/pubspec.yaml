@@ -78,3 +78,9 @@ flutter_native_splash:
   color: "#333333"
   android_12:
     color: "#333333"
+
+dependency_overrides:
+  # BC's permanent UTC-7 needs tzdata 2026b+, which only timezone 0.11 has.
+  # flutter_local_notifications 19 and syncfusion 28 still ask for 0.10;
+  # remove once both are upgraded.
+  timezone: ^0.11.2
