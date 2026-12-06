@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/utils/colors.dart';
 
 /// The card used for coin rewards, with [icon] beside [title] and
-/// [subtitle], and [actions] below them.
+/// [subtitle], then [content] and [actions] below them.
 class RewardCard extends StatelessWidget {
   static const _maxWidth = 400.0;
   static const _iconBackgroundAlpha = 0.18;
@@ -11,12 +11,17 @@ class RewardCard extends StatelessWidget {
   final Widget icon;
   final Widget title;
   final String subtitle;
+
+  /// Shown between the header and [actions], if not null.
+  final Widget? content;
+
   final List<Widget> actions;
 
   const RewardCard({
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.content,
     this.actions = const [],
   });
 
@@ -34,6 +39,7 @@ class RewardCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(context),
+              _buildContent(),
               _buildActions(),
             ],
           ),
@@ -72,6 +78,18 @@ class RewardCard extends StatelessWidget {
               ),
         ),
       ],
+    );
+  }
+
+  Widget _buildContent() {
+    var content = this.content;
+    if (content == null) {
+      return const SizedBox();
+    }
+
+    return Padding(
+      padding: insetsTopDefault,
+      child: content,
     );
   }
 

@@ -1,9 +1,11 @@
+import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/utils/colors.dart';
 import 'package:mobile/utils/text_utils.dart';
 import 'package:mobile/widgets/reward_card.dart';
 import 'package:mobile/widgets/rewarded_ad_button.dart';
@@ -11,6 +13,9 @@ import 'package:mobile/widgets/rewarded_ad_button.dart';
 /// Offers today's [DailyRewardManager] reward, which players who haven't
 /// purchased "Remove Ads" can double by watching an ad. Once claimed, it shows
 /// tomorrow's reward instead.
+///
+/// A strip of the streak's days shows which are claimed, so players can see
+/// what they'd lose by missing a day.
 class DailyRewardCard extends StatelessWidget {
   /// Multiplies the reward when the player watches an ad.
   static const _adMultiplier = 2;
@@ -42,8 +47,30 @@ class DailyRewardCard extends StatelessWidget {
               .coinsEarned(manager.coinsForStreakDay(manager.streakDay))
           : Strings.of(context).dailyRewardClaimed(
               manager.coinsForStreakDay(manager.nextStreakDay)),
+      content: _buildStreak(),
       actions: isAvailable ? _buildActions(context) : const [],
     );
+  }
+
+  Widget _buildStreak() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(DailyRewardManager.maxStreakDay, (i) {
+        var day = i + 1;
+        return _StreakDay(day: day, state: _streakDayState(day));
+      }),
+    );
+  }
+
+  _StreakDayState _streakDayState(int day) {
+    var manager = DailyRewardManager.get;
+    if (day > manager.streakDay) {
+      return _StreakDayState.upcoming;
+    }
+    if (day == manager.streakDay && manager.isAvailable) {
+      return _StreakDayState.today;
+    }
+    return _StreakDayState.claimed;
   }
 
   List<Widget> _buildActions(BuildContext context) {
@@ -76,6 +103,73 @@ class DailyRewardCard extends StatelessWidget {
         "streak_day": DailyRewardManager.get.streakDay,
         "multiplier": multiplier,
       },
+    );
+  }
+}
+
+enum _StreakDayState { claimed, today, upcoming }
+
+/// One day of the streak: a check once claimed, outlined if it's today's,
+/// otherwise its number. The last day, the biggest reward, shows a gift.
+class _StreakDay extends StatelessWidget {
+  static const _size = 30.0;
+  static const _borderWidth = 2.0;
+  static const _upcomingColor = Color(0xFF555555);
+  static const _claimedTextColor = Color(0xFF3A2A00);
+
+  final int day;
+  final _StreakDayState state;
+
+  const _StreakDay({
+    required this.day,
+    required this.state,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: _size,
+      height: _size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: switch (state) {
+          _StreakDayState.claimed => colorCoin,
+          _StreakDayState.today => null,
+          _StreakDayState.upcoming => _upcomingColor,
+        },
+        border: state == _StreakDayState.today
+            ? Border.all(color: colorCoin, width: _borderWidth)
+            : null,
+      ),
+      child: _buildLabel(context),
+    );
+  }
+
+  Widget _buildLabel(BuildContext context) {
+    if (state == _StreakDayState.claimed) {
+      return const Icon(
+        Icons.check,
+        size: iconSizeMedium,
+        color: _claimedTextColor,
+      );
+    }
+
+    if (day == DailyRewardManager.maxStreakDay) {
+      return const Icon(
+        Icons.card_giftcard,
+        size: iconSizeMedium,
+        color: colorCoin,
+      );
+    }
+
+    return Text(
+      day.toString(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: state == _StreakDayState.today
+                ? colorCoin
+                : Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
     );
   }
 }

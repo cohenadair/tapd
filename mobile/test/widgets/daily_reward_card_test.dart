@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/utils/colors.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
 import 'package:mobile/widgets/rewarded_ad_button.dart';
 import 'package:mockito/mockito.dart';
@@ -76,5 +77,46 @@ void main() {
     await pumpCard(tester);
     expect(find.text("Come back tomorrow for +40"), findsOneWidget);
     expect(find.text("Claim"), findsNothing);
+  });
+
+  /// The decoration of the streak day labelled [day].
+  BoxDecoration dayDecoration(WidgetTester tester, String day) {
+    var container = tester.widget<Container>(
+        find.ancestor(of: find.text(day), matching: find.byType(Container)));
+    return container.decoration as BoxDecoration;
+  }
+
+  testWidgets("Streak shows past days claimed and today outlined",
+      (tester) async {
+    await pumpCard(tester);
+    expect(find.byIcon(Icons.check), findsNWidgets(2));
+    expect(dayDecoration(tester, "3").color, isNull);
+    expect(dayDecoration(tester, "3").border, isNotNull);
+    expect(dayDecoration(tester, "4").border, isNull);
+    // The last day shows a gift instead of its number.
+    expect(find.text("7"), findsNothing);
+  });
+
+  testWidgets("Streak shows today claimed once it's claimed", (tester) async {
+    when(managers.dailyRewardManager.isAvailable).thenReturn(false);
+    await pumpCard(tester);
+    expect(find.byIcon(Icons.check), findsNWidgets(3));
+    expect(find.text("3"), findsNothing);
+  });
+
+  testWidgets("Streak's last day is checked when claimed", (tester) async {
+    when(managers.dailyRewardManager.isAvailable).thenReturn(false);
+    when(managers.dailyRewardManager.streakDay).thenReturn(7);
+    await pumpCard(tester);
+    expect(find.byIcon(Icons.check), findsNWidgets(7));
+  });
+
+  testWidgets("Claimed days use the coin color", (tester) async {
+    await pumpCard(tester);
+    var container = tester.widget<Container>(find
+        .ancestor(
+            of: find.byIcon(Icons.check), matching: find.byType(Container))
+        .first);
+    expect((container.decoration as BoxDecoration).color, colorCoin);
   });
 }
