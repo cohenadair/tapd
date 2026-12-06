@@ -5,8 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/overlays/menu.dart';
 import 'package:mobile/pages/settings_page.dart';
+import 'package:mobile/pages/target_appearance_page.dart';
+import 'package:mobile/widgets/daily_reward_card.dart';
+import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
 import 'package:mockito/mockito.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../mocks/mocks.mocks.dart';
 import '../test_utils/stubbed_managers.dart';
@@ -57,6 +61,9 @@ void main() {
     world = MockTapdWorld();
     when(world.play()).thenAnswer((_) {});
     when(world.shouldShowNewHighScore).thenReturn(false);
+    when(world.score).thenReturn(0);
+    when(world.runCoins).thenReturn(0);
+    when(world.canDoubleRunCoins).thenReturn(false);
 
     game = MockTapdGame();
     when(game.world).thenReturn(world);
@@ -71,7 +78,6 @@ void main() {
     when(world.score).thenReturn(77);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.text("77"), findsOneWidget);
-    verify(world.score).called(1);
   });
 
   testWidgets("Play button starts the game", (tester) async {
@@ -268,5 +274,85 @@ void main() {
     await tester.pump();
 
     verifyNever(managers.inAppReviewWrapper.requestReview());
+  });
+
+  testWidgets("Main menu offers the daily reward", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(find.byType(DailyRewardCard), findsOneWidget);
+    expect(find.byType(RunRewardCard), findsNothing);
+  });
+
+  testWidgets("Game over shows the run's coins", (tester) async {
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.byType(RunRewardCard), findsOneWidget);
+    expect(find.byType(DailyRewardCard), findsNothing);
+  });
+
+  testWidgets("Game over shows the gap to the high score", (tester) async {
+    when(world.score).thenReturn(40);
+    when(managers.statsManager.currentHighScore).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("10 away from your best"), findsOneWidget);
+  });
+
+  testWidgets("Game over celebrates being 1 away", (tester) async {
+    when(world.score).thenReturn(49);
+    when(managers.statsManager.currentHighScore).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("Just 1 away from your best!"), findsOneWidget);
+  });
+
+  testWidgets("Game over celebrates a new best", (tester) async {
+    when(world.score).thenReturn(50);
+    when(managers.statsManager.currentHighScore).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("New best!"), findsOneWidget);
+  });
+
+  testWidgets("Gap and share are hidden for a score of 0", (tester) async {
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("New best!"), findsNothing);
+    expect(find.text("Share Score"), findsNothing);
+  });
+
+  testWidgets("Share shares the score", (tester) async {
+    when(world.score).thenReturn(42);
+    when(managers.shareWrapper
+            .share(any, sharePositionOrigin: anyNamed("sharePositionOrigin")))
+        .thenAnswer(
+            (_) async => const ShareResult("", ShareResultStatus.success));
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+
+    await tapAndSettle(tester, find.text("Share Score"));
+
+    verify(managers.shareWrapper.share(
+      "I scored 42 on Normal in Tapd! Can you beat me? https://tapd.ca",
+      sharePositionOrigin: anyNamed("sharePositionOrigin"),
+    )).called(1);
+    verify(managers.analyticsWrapper.logEvent(name: "score_shared")).called(1);
+  });
+
+  testWidgets("Share errors are caught", (tester) async {
+    when(world.score).thenReturn(42);
+    when(managers.shareWrapper
+            .share(any, sharePositionOrigin: anyNamed("sharePositionOrigin")))
+        .thenThrow(Exception("No share sheet"));
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+
+    await tapAndSettle(tester, find.text("Share Score"));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("Targets button opens the targets page", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.text("Targets"));
+    expect(find.byType(TargetAppearancePage), findsOneWidget);
+  });
+
+  testWidgets("Coin balance opens the targets page", (tester) async {
+    when(managers.coinsManager.balance).thenReturn(987);
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.text("987"));
+    expect(find.byType(TargetAppearancePage), findsOneWidget);
   });
 }

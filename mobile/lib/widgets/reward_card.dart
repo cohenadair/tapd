@@ -1,0 +1,93 @@
+import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile/utils/colors.dart';
+
+/// The card used for coin rewards, with [icon] beside [title] and
+/// [subtitle], and [actions] below them.
+class RewardCard extends StatelessWidget {
+  static const _maxWidth = 400.0;
+  static const _iconBackgroundAlpha = 0.18;
+
+  final Widget icon;
+  final Widget title;
+  final String subtitle;
+  final List<Widget> actions;
+
+  const RewardCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.actions = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      child: Card(
+        color: colorCard,
+        elevation: 0,
+        margin: insetsZero,
+        child: Padding(
+          padding: insetsDefault,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(context),
+              _buildActions(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      children: [
+        _buildIcon(),
+        const SizedBox(width: paddingDefault),
+        Expanded(child: _buildText(context)),
+      ],
+    );
+  }
+
+  Widget _buildIcon() {
+    return CircleAvatar(
+      backgroundColor: colorCoin.withValues(alpha: _iconBackgroundAlpha),
+      foregroundColor: colorCoin,
+      child: icon,
+    );
+  }
+
+  Widget _buildText(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        Text(
+          subtitle,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActions() {
+    if (actions.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Padding(
+      padding: insetsTopDefault,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: paddingSmall,
+        runSpacing: paddingSmall,
+        children: actions,
+      ),
+    );
+  }
+}

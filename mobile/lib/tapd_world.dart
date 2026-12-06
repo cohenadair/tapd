@@ -1,11 +1,15 @@
+import 'dart:async' as async;
 import 'dart:math';
 
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
+import 'package:mobile/game_popup.dart';
+import 'package:mobile/managers/coins_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
+import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/managers/stats_manager.dart';
 import 'package:mobile/utils/keys.dart';
 
@@ -84,7 +88,35 @@ class TapdWorld extends World with HasGameRef, Notifier {
   /// continued.
   final continueSecondsLeft = ValueNotifier<int>(_continueCountdownSeconds);
 
+  /// The current difficulty's high score when the run started, so passing it
+  /// can be celebrated once.
+  var _bestAtStart = 0;
+
+  var _didBeatBest = false;
+
+  /// The number of times the target has changed during the current run.
+  var _targetChanges = 0;
+
+  final _popupController = async.StreamController<GamePopup>.broadcast();
+
+  /// The coins earned by the last run that ended, including any bonus.
+  var _runCoins = 0;
+
+  var _didDoubleRunCoins = false;
+
   double? instructionsY;
+
+  /// Emits a [GamePopup] to celebrate the player's progress during a run.
+  Stream<GamePopup> get popups => _popupController.stream;
+
+  int get runCoins => _runCoins;
+
+  /// True if the coins earned by the last run can be doubled by watching an
+  /// ad. Players who purchased "Remove Ads" already earn double.
+  bool get canDoubleRunCoins =>
+      _runCoins > 0 &&
+      !_didDoubleRunCoins &&
+      !PurchasesManager.get.hasRemovedAds;
 
   double get speed => _speed;
 
@@ -124,6 +156,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
     _resetForNewGame();
 
     game.overlays.add(overlayIdScoreboard);
+    game.overlays.add(overlayIdGamePopups);
     game.overlays.add(overlayIdMainMenu);
     AudioManager.get.playMenuBackground();
 
@@ -155,6 +188,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
   @override
   void onRemove() {
     fps.dispose();
+    _popupController.close();
     super.onRemove();
   }
 
@@ -165,6 +199,13 @@ class TapdWorld extends World with HasGameRef, Notifier {
       _speed += game.size.y * _difficulty.incSpeedBy;
       _score++;
 
+      var isBeatingBest =
+          !_didBeatBest && _bestAtStart > 0 && _score > _bestAtStart;
+      if (isBeatingBest) {
+        _didBeatBest = true;
+        _popupController.add(GamePopup.newBest);
+      }
+
       if (PreferenceManager.get.colorIndex == null &&
           _score % _colorResetMod == 0) {
         // Ensure color always changes.
@@ -172,6 +213,12 @@ class TapdWorld extends World with HasGameRef, Notifier {
         _placeMissToleranceLine(_difficulty.missToleranceFactor);
         _updateColorResetMod();
         AudioManager.get.playSwitchTarget();
+
+        // Passing the high score is the bigger news.
+        _targetChanges++;
+        if (!isBeatingBest) {
+          _popupController.add(GamePopup.forTargetChange(_targetChanges));
+        }
       } else {
         AudioManager.get.playCorrectHit();
       }
@@ -256,6 +303,19 @@ class TapdWorld extends World with HasGameRef, Notifier {
       repeat: true,
       onTick: _onContinueTick,
     );
+  }
+
+  /// Earns the last run's coins again, after the player watched an ad to
+  /// double them.
+  void doubleRunCoins() {
+    if (!canDoubleRunCoins) {
+      return;
+    }
+    CoinsManager.get.earn(_runCoins);
+    _runCoins *= 2;
+    _didDoubleRunCoins = true;
+    AnalyticsWrapper.get.logEvent(name: "run_coins_doubled");
+    notifyListeners();
   }
 
   void hideInstructions() {
@@ -349,6 +409,10 @@ class TapdWorld extends World with HasGameRef, Notifier {
     AudioManager.get.playMenuBackground();
     OrientationManager.get.reset();
     shouldShowNewHighScore = StatsManager.get.updateCurrentHighScore(score);
+
+    _runCoins = CoinsManager.get.withBonus(_difficulty.coinsForScore(score));
+    _didDoubleRunCoins = false;
+    CoinsManager.get.earn(_runCoins);
   }
 
   /// Places a [MissToleranceLine], in the current color, [factor] of the
@@ -399,6 +463,9 @@ class TapdWorld extends World with HasGameRef, Notifier {
     _score = 0;
     _removeMissToleranceLine();
     _hasUsedContinue = false;
+    _bestAtStart = StatsManager.get.currentHighScore;
+    _didBeatBest = false;
+    _targetChanges = 0;
     _continueTimer = null;
     _playTimer = null;
     _updateColorResetMod();

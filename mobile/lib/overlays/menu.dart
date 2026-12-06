@@ -1,14 +1,23 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/res/style.dart';
+import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/pages/new_high_score_page.dart';
 import 'package:mobile/pages/settings_page.dart';
+import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/tapd_game.dart';
+import 'package:mobile/utils/colors.dart';
 import 'package:mobile/utils/text_utils.dart';
+import 'package:mobile/widgets/coin_balance.dart';
+import 'package:mobile/widgets/daily_reward_card.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
+import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
+import 'package:mobile/wrappers/share_wrapper.dart';
 
+import '../log.dart';
 import '../managers/audio_manager.dart';
 import '../managers/stats_manager.dart';
 import '../pages/feedback_page.dart';
@@ -30,6 +39,7 @@ class Menu extends StatefulWidget {
 }
 
 class _MenuState extends State<Menu> {
+  static const _log = Log("_MenuState");
   static const _scoreSize = 100.0;
   static const _gamesPlayedReviewThreshold = 15;
 
@@ -55,11 +65,17 @@ class _MenuState extends State<Menu> {
           return [
             const Spacer(),
             _buildAdBanner(),
+            _buildCoinBalance(context),
             const Spacer(),
             _buildTitle(context),
             _buildScore(),
+            _buildBestGap(context),
+            _buildShareButton(context),
+            const Spacer(),
+            _buildReward(),
             const Spacer(),
             _buildPlayButton(context),
+            _buildTargetsButton(context),
             _buildFeedbackButton(context),
             _buildSettingsButton(context),
             const Spacer(),
@@ -80,6 +96,13 @@ class _MenuState extends State<Menu> {
     );
   }
 
+  Widget _buildCoinBalance(BuildContext context) {
+    return Padding(
+      padding: insetsBottomSmall,
+      child: CoinBalance(onTap: () => _openTargets(context)),
+    );
+  }
+
   Widget _buildTitle(BuildContext context) {
     return _data.title(context);
   }
@@ -92,6 +115,65 @@ class _MenuState extends State<Menu> {
     return Text(
       _game.world.score.toString(),
       style: const TextStyle(fontSize: _scoreSize),
+    );
+  }
+
+  /// How the run compares to the player's best, to encourage another try.
+  Widget _buildBestGap(BuildContext context) {
+    if (_data.hideScore) {
+      return const SizedBox();
+    }
+
+    var score = _game.world.score;
+    if (score <= 0) {
+      return const SizedBox();
+    }
+
+    var best = StatsManager.get.currentHighScore;
+    var isBest = score >= best;
+    return Text(
+      isBest
+          ? Strings.of(context).menuNewBest
+          : Strings.of(context).menuBestGap(best - score),
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: isBest ? colorCoin : null,
+            fontWeight: fontWeightBold,
+          ),
+    );
+  }
+
+  Widget _buildShareButton(BuildContext context) {
+    if (_data.hideScore || _game.world.score <= 0) {
+      return const SizedBox();
+    }
+
+    // A Builder, so the share sheet can be anchored to the button on iPads.
+    return Builder(
+      builder: (buttonContext) => TextButton.icon(
+        onPressed:
+            AudioManager.get.onButtonPressed(() => _share(buttonContext)),
+        icon: const Icon(Icons.ios_share),
+        label: Text(Strings.of(context).menuShare),
+      ),
+    );
+  }
+
+  /// Daily rewards are claimed from the main menu, and a run's coins are
+  /// shown after it ends.
+  Widget _buildReward() {
+    return Padding(
+      padding: insetsVerticalSmall,
+      child: _data.hideScore
+          ? const DailyRewardCard()
+          : RunRewardCard(_game.world),
+    );
+  }
+
+  Widget _buildTargetsButton(BuildContext context) {
+    return FilledButton(
+      onPressed: AudioManager.get.onButtonPressed(() => _openTargets(context)),
+      child: Text(Strings.of(context).menuTargets),
     );
   }
 
@@ -175,6 +257,28 @@ class _MenuState extends State<Menu> {
         );
       },
     );
+  }
+
+  void _openTargets(BuildContext context) =>
+      present(context, TargetAppearancePage());
+
+  Future<void> _share(BuildContext buttonContext) async {
+    var box = buttonContext.findRenderObject() as RenderBox?;
+    var text = Strings.of(buttonContext).menuShareText(
+      _game.world.score,
+      PreferenceManager.get.difficulty.displayName(buttonContext),
+    );
+    AnalyticsWrapper.get.logEvent(name: "score_shared");
+
+    try {
+      await ShareWrapper.get.share(
+        text,
+        sharePositionOrigin:
+            box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      );
+    } catch (e, stackTrace) {
+      _log.e(stackTrace, "Error sharing score: $e");
+    }
   }
 
   Future<void> _showPostGameIfNeeded() async {

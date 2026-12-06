@@ -49,7 +49,7 @@ class StringsEn extends Strings {
   String get menuRemoveAdsTitle => 'Go ad-free';
 
   @override
-  String get menuRemoveAdsSubtitle => 'One-time purchase';
+  String get menuRemoveAdsSubtitle => 'Plus 2x coins forever';
 
   @override
   String get menuRemoveAdsBuy => 'Buy';
@@ -82,6 +82,118 @@ class StringsEn extends Strings {
 
   @override
   String get menuAllGames => 'All Games';
+
+  @override
+  String get menuTargets => 'Targets';
+
+  @override
+  String get menuShare => 'Share Score';
+
+  @override
+  String menuShareText(int score, String difficulty) {
+    return 'I scored $score on $difficulty in Tapd! Can you beat me? https://tapd.ca';
+  }
+
+  @override
+  String menuBestGap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count away from your best',
+      one: 'Just 1 away from your best!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuNewBest => 'New best!';
+
+  @override
+  String coinsEarned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count coins',
+      one: '+1 coin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coinsDoubleWithAd => 'Double It';
+
+  @override
+  String get coinsDoubleMessage => 'Watch a short ad to double them.';
+
+  @override
+  String get coinsDoubled => 'Doubled!';
+
+  @override
+  String get coinsAdFreeBonus => 'Ad-free double coins';
+
+  @override
+  String get coinsAdUnavailable =>
+      'No ad is available right now. Please try again later.';
+
+  @override
+  String coinsBalanceLabel(int count) {
+    return '$count coins';
+  }
+
+  @override
+  String dailyRewardTitle(int day) {
+    return 'Daily Reward · Day $day';
+  }
+
+  @override
+  String get dailyRewardClaim => 'Claim';
+
+  @override
+  String get dailyRewardClaimDouble => 'Claim x2';
+
+  @override
+  String dailyRewardClaimed(int count) {
+    return 'Come back tomorrow for +$count';
+  }
+
+  @override
+  String unlockPaletteTitle(String palette) {
+    return 'Unlock $palette?';
+  }
+
+  @override
+  String unlockPaletteMessage(int price) {
+    return 'Spend $price coins to unlock this palette.';
+  }
+
+  @override
+  String get unlockPaletteNotEnoughTitle => 'Not Enough Coins';
+
+  @override
+  String unlockPaletteNotEnoughMessage(int count) {
+    return 'You need $count more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!';
+  }
+
+  @override
+  String get popupNice => 'Nice!';
+
+  @override
+  String get popupGreat => 'Great!';
+
+  @override
+  String get popupAwesome => 'Awesome!';
+
+  @override
+  String get popupAmazing => 'Amazing!';
+
+  @override
+  String get popupUnstoppable => 'Unstoppable!';
+
+  @override
+  String get popupLegendary => 'Legendary!';
+
+  @override
+  String get popupNewBest => 'New Best!';
 
   @override
   String get settingsTitle => 'Settings';
@@ -272,6 +384,15 @@ class StringsEn extends Strings {
 
   @override
   String get targetPaletteCustom => 'Custom';
+
+  @override
+  String get targetPaletteNeon => 'Neon';
+
+  @override
+  String get targetPaletteJewel => 'Jewel';
+
+  @override
+  String get targetPalettePastel => 'Pastel';
 
   @override
   String get targetTypeColors => 'Colors';

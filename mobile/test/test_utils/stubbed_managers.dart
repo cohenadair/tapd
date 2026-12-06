@@ -1,9 +1,12 @@
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/properties_manager.dart' as lib;
+import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:mobile/managers/audio_manager.dart';
+import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
@@ -26,6 +29,7 @@ import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:mobile/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
+import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mockito/mockito.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -35,7 +39,11 @@ class StubbedManagers {
   late final MockEmailManager emailManager;
   late final MockLibPropertiesManager libPropertiesManager;
 
+  late final MockTimeManager timeManager;
+
   late final MockAudioManager audioManager;
+  late final MockCoinsManager coinsManager;
+  late final MockDailyRewardManager dailyRewardManager;
   late final MockOrientationManager orientationManager;
   late final MockPreferenceManager preferenceManager;
   late final MockPropertiesManager propertiesManager;
@@ -58,6 +66,7 @@ class StubbedManagers {
   late final MockPlatformDispatcherWrapper platformDispatcherWrapper;
   late final MockPurchasesWrapper purchasesWrapper;
   late final MockRewardedAdWrapper rewardedAdWrapper;
+  late final MockShareWrapper shareWrapper;
   late final MockUrlLauncherWrapper urlLauncherWrapper;
 
   StubbedManagers() {
@@ -66,6 +75,26 @@ class StubbedManagers {
 
     libPropertiesManager = MockLibPropertiesManager();
     lib.PropertiesManager.set(libPropertiesManager);
+
+    timeManager = MockTimeManager();
+    TimeManager.set(timeManager);
+
+    coinsManager = MockCoinsManager();
+    when(coinsManager.stream).thenAnswer((_) => const Stream.empty());
+    when(coinsManager.balance).thenReturn(0);
+    when(coinsManager.withBonus(any)).thenAnswer(
+        (invocation) => invocation.positionalArguments.first as int);
+    when(coinsManager.isUnlocked(any)).thenReturn(true);
+    CoinsManager.set(coinsManager);
+
+    dailyRewardManager = MockDailyRewardManager();
+    when(dailyRewardManager.stream).thenAnswer((_) => const Stream.empty());
+    when(dailyRewardManager.isAvailable).thenReturn(false);
+    when(dailyRewardManager.streakDay).thenReturn(1);
+    when(dailyRewardManager.nextStreakDay).thenReturn(2);
+    when(dailyRewardManager.coinsForStreakDay(any)).thenAnswer(
+        (invocation) => (invocation.positionalArguments.first as int) * 10);
+    DailyRewardManager.set(dailyRewardManager);
 
     audioManager = MockAudioManager();
     when(audioManager.onButtonPressed(any)).thenAnswer(
@@ -93,6 +122,9 @@ class StubbedManagers {
 
     propertiesManager = MockPropertiesManager();
     when(propertiesManager.init()).thenAnswer((_) => Future.value());
+    when(propertiesManager.adRewardedUnitIdAndroid)
+        .thenReturn("rewarded-id-android");
+    when(propertiesManager.adRewardedUnitIdIos).thenReturn("rewarded-id-ios");
     PropertiesManager.set(propertiesManager);
 
     purchasesManager = MockPurchasesManager();
@@ -165,6 +197,14 @@ class StubbedManagers {
     UrlLauncherWrapper.set(urlLauncherWrapper);
 
     rewardedAdWrapper = MockRewardedAdWrapper();
+    when(rewardedAdWrapper.load(
+      adUnitId: anyNamed("adUnitId"),
+      request: anyNamed("request"),
+      rewardedAdLoadCallback: anyNamed("rewardedAdLoadCallback"),
+    )).thenAnswer((_) => Future.value());
     RewardedAdWrapper.set(rewardedAdWrapper);
+
+    shareWrapper = MockShareWrapper();
+    ShareWrapper.set(shareWrapper);
   }
 }

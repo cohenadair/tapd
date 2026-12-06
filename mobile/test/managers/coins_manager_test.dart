@@ -1,0 +1,91 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/target_palette.dart';
+import 'package:mockito/mockito.dart';
+
+import '../test_utils/stubbed_managers.dart';
+
+void main() {
+  late StubbedManagers managers;
+
+  setUp(() {
+    managers = StubbedManagers();
+    when(managers.preferenceManager.coins).thenReturn(300);
+    when(managers.preferenceManager.unlockedPaletteIndexes).thenReturn({});
+    CoinsManager.suicide();
+  });
+
+  test("balance reads preferences", () {
+    expect(CoinsManager.get.balance, 300);
+  });
+
+  test("earn adds to the balance", () {
+    CoinsManager.get.earn(25);
+    verify(managers.preferenceManager.coins = 325).called(1);
+  });
+
+  test("earn does nothing for a non-positive amount", () {
+    CoinsManager.get.earn(0);
+    verifyNever(managers.preferenceManager.coins = any);
+  });
+
+  test("withBonus doubles coins if ads were removed", () {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    expect(CoinsManager.get.withBonus(10), 20);
+  });
+
+  test("withBonus keeps coins if ads weren't removed", () {
+    expect(CoinsManager.get.withBonus(10), 10);
+  });
+
+  test("Free palettes are unlocked", () {
+    expect(CoinsManager.get.isUnlocked(TargetPalette.standard), true);
+  });
+
+  test("Purchased palettes are unlocked", () {
+    when(managers.preferenceManager.unlockedPaletteIndexes)
+        .thenReturn({TargetPalette.neon.index});
+    expect(CoinsManager.get.isUnlocked(TargetPalette.neon), true);
+  });
+
+  test("Unpurchased palettes are locked", () {
+    expect(CoinsManager.get.isUnlocked(TargetPalette.neon), false);
+  });
+
+  test("canAfford compares the balance with the price", () {
+    expect(CoinsManager.get.canAfford(TargetPalette.neon), true);
+    expect(CoinsManager.get.canAfford(TargetPalette.jewel), false);
+  });
+
+  test("unlock does nothing for an unlocked palette", () {
+    expect(CoinsManager.get.unlock(TargetPalette.standard), true);
+    verifyNever(managers.preferenceManager.coins = any);
+  });
+
+  test("unlock fails if the player can't afford it", () {
+    expect(CoinsManager.get.unlock(TargetPalette.jewel), false);
+    verifyNever(managers.preferenceManager.coins = any);
+    verifyNever(managers.preferenceManager.unlockedPaletteIndexes = any);
+  });
+
+  test("unlock spends coins and saves the palette", () {
+    when(managers.preferenceManager.unlockedPaletteIndexes)
+        .thenReturn({TargetPalette.jewel.index});
+    expect(CoinsManager.get.unlock(TargetPalette.neon), true);
+    verify(managers.preferenceManager.coins = 50).called(1);
+    verify(managers.preferenceManager.unlockedPaletteIndexes = {
+      TargetPalette.jewel.index,
+      TargetPalette.neon.index,
+    })
+        .called(1);
+  });
+
+  test("stream only emits coin and palette changes", () async {
+    when(managers.preferenceManager.stream).thenAnswer((_) =>
+        Stream.fromIterable(["coins", "difficulty", "unlocked_palettes"]));
+    expect(
+      await CoinsManager.get.stream.toList(),
+      ["coins", "unlocked_palettes"],
+    );
+  });
+}

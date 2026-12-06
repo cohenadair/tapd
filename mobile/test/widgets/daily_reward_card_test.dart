@@ -1,0 +1,80 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile/widgets/daily_reward_card.dart';
+import 'package:mobile/widgets/rewarded_ad_button.dart';
+import 'package:mockito/mockito.dart';
+
+import '../test_utils/stubbed_managers.dart';
+import '../test_utils/test_utils.dart';
+
+void main() {
+  late StubbedManagers managers;
+
+  setUp(() {
+    managers = StubbedManagers();
+    when(managers.platformWrapper.isDebug).thenReturn(true);
+    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    when(managers.dailyRewardManager.streakDay).thenReturn(3);
+    when(managers.dailyRewardManager.nextStreakDay).thenReturn(4);
+    when(managers.dailyRewardManager.claim(multiplier: anyNamed("multiplier")))
+        .thenReturn(30);
+  });
+
+  Future<void> pumpCard(WidgetTester tester) async {
+    await pumpContext(
+      tester,
+      (_) => const Scaffold(body: DailyRewardCard()),
+    );
+  }
+
+  testWidgets("Available reward is offered", (tester) async {
+    await pumpCard(tester);
+    expect(find.text("Daily Reward · Day 3"), findsOneWidget);
+    expect(find.text("+30 coins"), findsOneWidget);
+    expect(find.text("Claim"), findsOneWidget);
+    expect(find.byType(RewardedAdButton), findsOneWidget);
+  });
+
+  testWidgets("Ad option is hidden if ads were removed", (tester) async {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    await pumpCard(tester);
+    expect(find.text("Claim"), findsOneWidget);
+    expect(find.byType(RewardedAdButton), findsNothing);
+  });
+
+  testWidgets("Claim claims the reward", (tester) async {
+    await pumpCard(tester);
+    await tapAndSettle(tester, find.text("Claim"));
+    verify(managers.dailyRewardManager.claim(multiplier: 1)).called(1);
+    verify(managers.analyticsWrapper.logEvent(
+      name: "daily_reward_claimed",
+      parameters: anyNamed("parameters"),
+    )).called(1);
+  });
+
+  testWidgets("Nothing is logged if the reward was already claimed",
+      (tester) async {
+    when(managers.dailyRewardManager.claim(multiplier: anyNamed("multiplier")))
+        .thenReturn(0);
+    await pumpCard(tester);
+    await tapAndSettle(tester, find.text("Claim"));
+    verifyNever(managers.analyticsWrapper.logEvent(
+      name: anyNamed("name"),
+      parameters: anyNamed("parameters"),
+    ));
+  });
+
+  testWidgets("Watching the ad claims double", (tester) async {
+    await pumpCard(tester);
+    tester.widget<RewardedAdButton>(find.byType(RewardedAdButton)).onRewarded();
+    verify(managers.dailyRewardManager.claim(multiplier: 2)).called(1);
+  });
+
+  testWidgets("Claimed reward shows tomorrow's", (tester) async {
+    when(managers.dailyRewardManager.isAvailable).thenReturn(false);
+    await pumpCard(tester);
+    expect(find.text("Come back tomorrow for +40"), findsOneWidget);
+    expect(find.text("Claim"), findsNothing);
+  });
+}

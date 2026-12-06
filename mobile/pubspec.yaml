@@ -34,6 +34,7 @@ dependencies:
   package_info_plus: ^9.0.1                       # https://pub.dev/packages/package_info_plus (verified)
   purchases_flutter: ^10.1.0                      # https://pub.dev/packages/purchases_flutter (verified)
   quiver: ^3.2.2                                  # https://pub.dev/packages/quiver
+  share_plus: ^12.0.2                             # https://pub.dev/packages/share_plus (Flutter Community)
   shared_preferences: ^2.2.2                      # https://pub.dev/packages/shared_preferences (Flutter)
   url_launcher: ^6.2.4                            # https://pub.dev/packages/url_launcher (Flutter)
   flutter:
@@ -54,6 +55,7 @@ dev_dependencies:
     sdk: flutter
   mockito: ^5.4.4                                 # https://pub.dev/packages/mockito (Dart)
   test: ^1.24.9                                   # https://pub.dev/packages/test (Dart)
+  timezone: ^0.11.2                               # https://pub.dev/packages/timezone
 
 flutter:
   uses-material-design: true

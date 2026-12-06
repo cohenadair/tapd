@@ -11,6 +11,7 @@ import 'target_color.dart';
 /// be changed.
 enum Difficulty {
   veryEasy(
+    coinsPerPoint: 0.25,
     minTargetsPerRow: 3,
     canChooseColor: true,
     canMissTargets: true,
@@ -22,6 +23,7 @@ enum Difficulty {
     colors: TargetColor.veryEasy,
   ),
   easy(
+    coinsPerPoint: 0.5,
     minTargetsPerRow: 4,
     canChooseColor: false,
     canMissTargets: false,
@@ -32,6 +34,7 @@ enum Difficulty {
     colors: TargetColor.all,
   ),
   normal(
+    coinsPerPoint: 1,
     minTargetsPerRow: 4,
     canChooseColor: false,
     canMissTargets: false,
@@ -42,6 +45,7 @@ enum Difficulty {
     colors: TargetColor.all,
   ),
   hard(
+    coinsPerPoint: 1.5,
     minTargetsPerRow: 5,
     canChooseColor: false,
     canMissTargets: false,
@@ -52,6 +56,7 @@ enum Difficulty {
     colors: TargetColor.all,
   ),
   expert(
+    coinsPerPoint: 2,
     minTargetsPerRow: 5,
     canChooseColor: false,
     canMissTargets: false,
@@ -67,6 +72,10 @@ enum Difficulty {
   /// increased by [_incTargetsPerRowBy].
   final int _incTargetsPerRowThreshold = 600;
   final int _incTargetsPerRowBy = 1;
+
+  /// The coins earned for each point scored. Harder difficulties earn more,
+  /// to reward players for taking them on.
+  final double coinsPerPoint;
 
   /// The minimum targets per row. This value may be added to depending on the
   /// type of device (tablet/iPad/phone) being used.
@@ -101,6 +110,7 @@ enum Difficulty {
   final List<TargetColor> Function() colors;
 
   const Difficulty({
+    required this.coinsPerPoint,
     required this.minTargetsPerRow,
     required this.canChooseColor,
     required this.canMissTargets,
@@ -120,6 +130,9 @@ enum Difficulty {
         ? minTargetsPerRow + _incTargetsPerRowBy
         : minTargetsPerRow;
   }
+
+  /// The coins earned for a run that scored [score], before any bonus.
+  int coinsForScore(int score) => (score * coinsPerPoint).floor();
 
   String displayName(BuildContext context) {
     switch (this) {

@@ -1,12 +1,16 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 
 import '../managers/audio_manager.dart';
+import '../managers/coins_manager.dart';
 import '../managers/preference_manager.dart';
 import '../target_palette.dart';
 import '../target_type.dart';
+import '../utils/alert_utils.dart';
 import '../utils/colors.dart';
+import '../widgets/coin_balance.dart';
 import '../widgets/circle_grid.dart';
 import '../widgets/color_circle.dart';
 import '../widgets/target_appearance_builder.dart';
@@ -15,7 +19,8 @@ import '../widgets/custom_colors_sheet.dart';
 import '../widgets/target_row.dart';
 
 /// Lets players choose the type of targets and, for colored targets, a
-/// palette and, for the custom palette, individual colors.
+/// palette and, for the custom palette, individual colors. Some palettes are
+/// unlocked with coins.
 class TargetAppearancePage extends StatelessWidget {
   static const _previewTargetSize = 48.0;
   static const _paletteTargetSize = 20.0;
@@ -30,6 +35,12 @@ class TargetAppearancePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(Strings.of(context).targetsTitle),
+        actions: const [
+          Padding(
+            padding: insetsRightDefault,
+            child: CoinBalance(),
+          ),
+        ],
       ),
       body: TargetAppearanceBuilder(
         builder: (context) {
@@ -109,13 +120,22 @@ class TargetAppearancePage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildHeader(context, Strings.of(context).targetAppearancePalette),
-        ...TargetPalette.values
+        ...TargetPalette.displayOrder
             .map((palette) => _buildPalette(context, palette)),
       ],
     );
   }
 
   Widget _buildPalette(BuildContext context, TargetPalette palette) {
+    // Unlocking a palette changes coins rather than how targets look, so it
+    // needs its own rebuild.
+    return StreamBuilder(
+      stream: CoinsManager.get.stream,
+      builder: (context, _) => _buildPaletteOption(context, palette),
+    );
+  }
+
+  Widget _buildPaletteOption(BuildContext context, TargetPalette palette) {
     return _buildOption(
       context,
       title: palette.displayName(context),
@@ -130,35 +150,95 @@ class TargetAppearancePage extends StatelessWidget {
         ),
       ),
       isSelected: PreferenceManager.get.targetPalette == palette,
+      trailing: _buildPrice(context, palette),
       onTap: () => _onPaletteTapped(context, palette),
+    );
+  }
+
+  /// Shown in place of the checkmark on palettes that are still locked.
+  Widget? _buildPrice(BuildContext context, TargetPalette palette) {
+    if (CoinsManager.get.isUnlocked(palette)) {
+      return null;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.lock),
+        const SizedBox(width: paddingSmall),
+        const CoinIcon(),
+        const SizedBox(width: paddingTiny),
+        Text(
+          palette.price.toString(),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ],
     );
   }
 
   /// Individual colors can only be changed in the custom palette, so tapping
   /// it also opens them.
   void _onPaletteTapped(BuildContext context, TargetPalette palette) {
+    if (!CoinsManager.get.isUnlocked(palette)) {
+      _offerUnlock(context, palette);
+      return;
+    }
+
     PreferenceManager.get.selectTargetPalette(palette);
     if (palette == TargetPalette.custom) {
       CustomColorsSheet.show(context);
     }
   }
 
+  void _offerUnlock(BuildContext context, TargetPalette palette) {
+    var coins = CoinsManager.get;
+    if (!coins.canAfford(palette)) {
+      showInfoDialog(
+        context,
+        Strings.of(context).unlockPaletteNotEnoughTitle,
+        Strings.of(context)
+            .unlockPaletteNotEnoughMessage(palette.price - coins.balance),
+      );
+      return;
+    }
+
+    showContinueDialog(
+      context,
+      Strings.of(context).unlockPaletteTitle(palette.displayName(context)),
+      Strings.of(context).unlockPaletteMessage(palette.price),
+      onDismissed: () => _unlock(palette),
+    );
+  }
+
+  void _unlock(TargetPalette palette) {
+    if (!CoinsManager.get.unlock(palette)) {
+      return;
+    }
+    AnalyticsWrapper.get.logEvent(
+      name: "palette_unlocked",
+      parameters: {"palette": palette.name},
+    );
+    PreferenceManager.get.selectTargetPalette(palette);
+  }
+
   /// Only the checkmark marks the selected option; the row's text keeps its
-  /// normal color.
+  /// normal color. [trailing], if set, replaces the checkmark.
   Widget _buildOption(
     BuildContext context, {
     required String title,
     Widget? subtitle,
     required bool isSelected,
+    Widget? trailing,
     required VoidCallback onTap,
   }) {
     return ListTile(
       contentPadding: insetsHorizontalDefault,
       title: Text(title),
       subtitle: subtitle,
-      trailing: isSelected
-          ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-          : null,
+      trailing: trailing ??
+          (isSelected
+              ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+              : null),
       onTap: AudioManager.get.onButtonPressed(onTap),
     );
   }

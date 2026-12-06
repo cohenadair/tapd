@@ -9,3 +9,4 @@ const colorFps = Colors.green;
 /// Shapes are a little dimmer than text, so a screen full of them is easier on
 /// the eyes against [colorGame], while still standing out clearly.
 const colorShape = Color(0xFFC2C0BA);
+const colorCoin = Color(0xFFFFC107);

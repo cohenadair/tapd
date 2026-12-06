@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/overlays/continue_countdown.dart';
 import 'package:mobile/overlays/continue_offer.dart';
+import 'package:mobile/overlays/game_popups.dart';
 import 'package:mobile/overlays/instructions.dart';
 import 'package:mobile/overlays/menu.dart';
 import 'package:mobile/overlays/scoreboard.dart';
@@ -12,6 +13,7 @@ const overlayIdScoreboard = "scoreboard";
 const overlayIdInstructions = "instructions";
 const overlayIdContinueOffer = "continue_offer";
 const overlayIdContinueCountdown = "continue_countdown";
+const overlayIdGamePopups = "game_popups";
 
 Widget buildMainMenu(BuildContext context, TapdGame game) => Menu.main(game);
 
@@ -28,3 +30,6 @@ Widget buildContinueOffer(BuildContext context, TapdGame game) =>
 
 Widget buildContinueCountdown(BuildContext context, TapdGame game) =>
     ContinueCountdown(game.world.continueSecondsLeft);
+
+Widget buildGamePopups(BuildContext context, TapdGame game) =>
+    GamePopups(game.world);

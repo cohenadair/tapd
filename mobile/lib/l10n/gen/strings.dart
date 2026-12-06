@@ -179,7 +179,7 @@ abstract class Strings {
   /// No description provided for @menuRemoveAdsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'One-time purchase'**
+  /// **'Plus 2x coins forever'**
   String get menuRemoveAdsSubtitle;
 
   /// No description provided for @menuRemoveAdsBuy.
@@ -235,6 +235,168 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'All Games'**
   String get menuAllGames;
+
+  /// No description provided for @menuTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets'**
+  String get menuTargets;
+
+  /// No description provided for @menuShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Score'**
+  String get menuShare;
+
+  /// No description provided for @menuShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'I scored {score} on {difficulty} in Tapd! Can you beat me? https://tapd.ca'**
+  String menuShareText(int score, String difficulty);
+
+  /// No description provided for @menuBestGap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Just 1 away from your best!} other{{count} away from your best}}'**
+  String menuBestGap(int count);
+
+  /// No description provided for @menuNewBest.
+  ///
+  /// In en, this message translates to:
+  /// **'New best!'**
+  String get menuNewBest;
+
+  /// No description provided for @coinsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 coin} other{+{count} coins}}'**
+  String coinsEarned(int count);
+
+  /// No description provided for @coinsDoubleWithAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Double It'**
+  String get coinsDoubleWithAd;
+
+  /// No description provided for @coinsDoubleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad to double them.'**
+  String get coinsDoubleMessage;
+
+  /// No description provided for @coinsDoubled.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubled!'**
+  String get coinsDoubled;
+
+  /// No description provided for @coinsAdFreeBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-free double coins'**
+  String get coinsAdFreeBonus;
+
+  /// No description provided for @coinsAdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad is available right now. Please try again later.'**
+  String get coinsAdUnavailable;
+
+  /// No description provided for @coinsBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coins'**
+  String coinsBalanceLabel(int count);
+
+  /// No description provided for @dailyRewardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reward · Day {day}'**
+  String dailyRewardTitle(int day);
+
+  /// No description provided for @dailyRewardClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim'**
+  String get dailyRewardClaim;
+
+  /// No description provided for @dailyRewardClaimDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim x2'**
+  String get dailyRewardClaimDouble;
+
+  /// No description provided for @dailyRewardClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back tomorrow for +{count}'**
+  String dailyRewardClaimed(int count);
+
+  /// No description provided for @unlockPaletteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {palette}?'**
+  String unlockPaletteTitle(String palette);
+
+  /// No description provided for @unlockPaletteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend {price} coins to unlock this palette.'**
+  String unlockPaletteMessage(int price);
+
+  /// No description provided for @unlockPaletteNotEnoughTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Enough Coins'**
+  String get unlockPaletteNotEnoughTitle;
+
+  /// No description provided for @unlockPaletteNotEnoughMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You need {count} more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!'**
+  String unlockPaletteNotEnoughMessage(int count);
+
+  /// No description provided for @popupNice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get popupNice;
+
+  /// No description provided for @popupGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great!'**
+  String get popupGreat;
+
+  /// No description provided for @popupAwesome.
+  ///
+  /// In en, this message translates to:
+  /// **'Awesome!'**
+  String get popupAwesome;
+
+  /// No description provided for @popupAmazing.
+  ///
+  /// In en, this message translates to:
+  /// **'Amazing!'**
+  String get popupAmazing;
+
+  /// No description provided for @popupUnstoppable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstoppable!'**
+  String get popupUnstoppable;
+
+  /// No description provided for @popupLegendary.
+  ///
+  /// In en, this message translates to:
+  /// **'Legendary!'**
+  String get popupLegendary;
+
+  /// No description provided for @popupNewBest.
+  ///
+  /// In en, this message translates to:
+  /// **'New Best!'**
+  String get popupNewBest;
 
   /// No description provided for @settingsTitle.
   ///
@@ -583,6 +745,24 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Custom'**
   String get targetPaletteCustom;
+
+  /// No description provided for @targetPaletteNeon.
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get targetPaletteNeon;
+
+  /// No description provided for @targetPaletteJewel.
+  ///
+  /// In en, this message translates to:
+  /// **'Jewel'**
+  String get targetPaletteJewel;
+
+  /// No description provided for @targetPalettePastel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pastel'**
+  String get targetPalettePastel;
 
   /// No description provided for @targetTypeColors.
   ///

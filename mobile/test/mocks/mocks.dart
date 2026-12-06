@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/properties_manager.dart' as lib;
+import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
@@ -16,6 +17,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:mobile/components/target.dart';
 import 'package:mobile/components/target_board.dart';
 import 'package:mobile/managers/audio_manager.dart';
+import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
@@ -38,6 +41,7 @@ import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:mobile/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
+import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mockito/annotations.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,7 +57,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([BannerAd])
 @GenerateMocks([BannerAdWrapper])
 @GenerateMocks([Canvas])
+@GenerateMocks([CoinsManager])
 @GenerateMocks([CrashlyticsWrapper])
+@GenerateMocks([DailyRewardManager])
 @GenerateMocks([TapdGame])
 @GenerateMocks([TapdWorld])
 @GenerateMocks([], customMocks: [MockSpec<ComponentsNotifier>()])
@@ -89,12 +95,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([RewardedAd])
 @GenerateMocks([RewardedAdWrapper])
 @GenerateMocks([SharedPreferences])
+@GenerateMocks([ShareWrapper])
 @GenerateMocks([StatsManager])
 @GenerateMocks([StoreProduct])
 @GenerateMocks([TapDownEvent])
 @GenerateMocks([Target])
 @GenerateMocks([TargetBoard])
 @GenerateMocks([TargetSkin])
+@GenerateMocks([TimeManager])
 @GenerateMocks([UrlLauncherWrapper])
 @GenerateMocks([Viewport])
 main() {}

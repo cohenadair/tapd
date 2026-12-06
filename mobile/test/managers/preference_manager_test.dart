@@ -400,4 +400,53 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey("lives"), isFalse);
   });
+
+  test("coins defaults to 0", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.coins, 0);
+  });
+
+  test("coins is saved", () async {
+    await stubValues({});
+    PreferenceManager.get.coins = 40;
+    expect(PreferenceManager.get.coins, 40);
+  });
+
+  test("unlockedPaletteIndexes defaults to empty", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.unlockedPaletteIndexes, isEmpty);
+  });
+
+  test("unlockedPaletteIndexes skips invalid values", () async {
+    await stubValues({
+      "unlocked_palettes": ["3", "bad", "4"],
+    });
+    expect(PreferenceManager.get.unlockedPaletteIndexes, {3, 4});
+  });
+
+  test("unlockedPaletteIndexes is saved", () async {
+    await stubValues({});
+    PreferenceManager.get.unlockedPaletteIndexes = {5};
+    expect(PreferenceManager.get.unlockedPaletteIndexes, {5});
+  });
+
+  test("dailyRewardDay is saved", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.dailyRewardDay, isNull);
+    PreferenceManager.get.dailyRewardDay = 100;
+    expect(PreferenceManager.get.dailyRewardDay, 100);
+  });
+
+  test("dailyRewardDay is removed when set to null", () async {
+    await stubValues({"daily_reward_day": 100});
+    PreferenceManager.get.dailyRewardDay = null;
+    expect(PreferenceManager.get.dailyRewardDay, isNull);
+  });
+
+  test("dailyRewardStreak defaults to 0 and is saved", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.dailyRewardStreak, 0);
+    PreferenceManager.get.dailyRewardStreak = 4;
+    expect(PreferenceManager.get.dailyRewardStreak, 4);
+  });
 }

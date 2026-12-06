@@ -15,7 +15,7 @@
   "menuGameOverTitle": "Game Over",
   "menuGameOverPlayAgain": "Play Again",
   "menuRemoveAdsTitle": "Go ad-free",
-  "menuRemoveAdsSubtitle": "One-time purchase",
+  "menuRemoveAdsSubtitle": "Plus 2x coins forever",
   "menuRemoveAdsBuy": "Buy",
   "menuRemoveAdsError": "Unable to load the purchase. Please check your connection and try again.",
   "menuRemoveAdsPurchaseError": "Unable to complete the purchase. Please check your connection and try again.",
@@ -33,6 +33,105 @@
     }
   },
   "menuAllGames": "All Games",
+  "menuTargets": "Targets",
+  "menuShare": "Share Score",
+  "menuShareText": "I scored {score} on {difficulty} in Tapd! Can you beat me? https://tapd.ca",
+  "@menuShareText": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "difficulty": {
+        "type": "String",
+        "example": "Hard"
+      }
+    }
+  },
+  "menuBestGap": "{count, plural, =1{Just 1 away from your best!} other{{count} away from your best}}",
+  "@menuBestGap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuNewBest": "New best!",
+
+  "coinsEarned": "{count, plural, =1{+1 coin} other{+{count} coins}}",
+  "@coinsEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsDoubleWithAd": "Double It",
+  "coinsDoubleMessage": "Watch a short ad to double them.",
+  "coinsDoubled": "Doubled!",
+  "coinsAdFreeBonus": "Ad-free double coins",
+  "coinsAdUnavailable": "No ad is available right now. Please try again later.",
+  "coinsBalanceLabel": "{count} coins",
+  "@coinsBalanceLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "dailyRewardTitle": "Daily Reward · Day {day}",
+  "@dailyRewardTitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardClaim": "Claim",
+  "dailyRewardClaimDouble": "Claim x2",
+  "dailyRewardClaimed": "Come back tomorrow for +{count}",
+  "@dailyRewardClaimed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "unlockPaletteTitle": "Unlock {palette}?",
+  "@unlockPaletteTitle": {
+    "placeholders": {
+      "palette": {
+        "type": "String",
+        "example": "Neon"
+      }
+    }
+  },
+  "unlockPaletteMessage": "Spend {price} coins to unlock this palette.",
+  "@unlockPaletteMessage": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockPaletteNotEnoughTitle": "Not Enough Coins",
+  "unlockPaletteNotEnoughMessage": "You need {count} more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!",
+  "@unlockPaletteNotEnoughMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "popupNice": "Nice!",
+  "popupGreat": "Great!",
+  "popupAwesome": "Awesome!",
+  "popupAmazing": "Amazing!",
+  "popupUnstoppable": "Unstoppable!",
+  "popupLegendary": "Legendary!",
+  "popupNewBest": "New Best!",
 
   "settingsTitle": "Settings",
   "settingsDifficulty": "Difficulty",
@@ -105,6 +204,9 @@
   "targetPaletteStandard": "Default",
   "targetPaletteColorBlindFriendly": "Color-Blind Friendly",
   "targetPaletteCustom": "Custom",
+  "targetPaletteNeon": "Neon",
+  "targetPaletteJewel": "Jewel",
+  "targetPalettePastel": "Pastel",
   "targetTypeColors": "Colors",
   "targetTypeShapes": "Shapes"
 }

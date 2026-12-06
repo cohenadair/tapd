@@ -260,4 +260,85 @@ void main() {
     );
     await controller.close();
   });
+
+  testWidgets("Locked palettes show their price", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetPalette.neon))
+        .thenReturn(false);
+    await pumpPage(tester);
+
+    expect(
+      find.descendant(of: optionTile("Neon"), matching: find.text("250")),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+          of: optionTile("Neon"), matching: find.byIcon(Icons.lock)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets("Tapping an unaffordable palette explains why", (tester) async {
+    when(managers.coinsManager.balance).thenReturn(100);
+    when(managers.coinsManager.isUnlocked(TargetPalette.neon))
+        .thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetPalette.neon)).thenReturn(false);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Neon"));
+
+    expect(find.text("Not Enough Coins"), findsOneWidget);
+    expect(find.textContaining("You need 150 more coins."), findsOneWidget);
+    verifyNever(managers.preferenceManager.selectTargetPalette(any));
+  });
+
+  testWidgets("Unlocking a palette selects it", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetPalette.neon))
+        .thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetPalette.neon)).thenReturn(true);
+    when(managers.coinsManager.unlock(TargetPalette.neon)).thenReturn(true);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Neon"));
+    expect(find.text("Unlock Neon?"), findsOneWidget);
+    await tapAndSettle(tester, find.text("Continue"));
+
+    verify(managers.coinsManager.unlock(TargetPalette.neon)).called(1);
+    verify(managers.preferenceManager.selectTargetPalette(TargetPalette.neon))
+        .called(1);
+    verify(managers.analyticsWrapper.logEvent(
+      name: "palette_unlocked",
+      parameters: anyNamed("parameters"),
+    )).called(1);
+  });
+
+  testWidgets("Nothing is selected if unlocking fails", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetPalette.neon))
+        .thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetPalette.neon)).thenReturn(true);
+    when(managers.coinsManager.unlock(TargetPalette.neon)).thenReturn(false);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Neon"));
+    await tapAndSettle(tester, find.text("Continue"));
+
+    verifyNever(managers.preferenceManager.selectTargetPalette(any));
+  });
+
+  testWidgets("Cancelling the unlock does nothing", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetPalette.neon))
+        .thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetPalette.neon)).thenReturn(true);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Neon"));
+    await tapAndSettle(tester, find.text("Cancel"));
+
+    verifyNever(managers.coinsManager.unlock(any));
+  });
+
+  testWidgets("Coin balance is shown", (tester) async {
+    when(managers.coinsManager.balance).thenReturn(321);
+    await pumpPage(tester);
+    expect(find.text("321"), findsOneWidget);
+  });
 }

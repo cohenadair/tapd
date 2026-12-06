@@ -34,6 +34,10 @@ class PreferenceManager {
   static const keyTargetPalette = "target_palette";
   static const keyCustomColors = "custom_colors";
   static const keyTargetType = "target_type";
+  static const keyCoins = "coins";
+  static const keyUnlockedPalettes = "unlocked_palettes";
+  static const keyDailyRewardDay = "daily_reward_day";
+  static const keyDailyRewardStreak = "daily_reward_streak";
 
   /// The key previously used to store the number of lives a player had. It is
   /// only referenced to clear stale values left over from before lives were
@@ -194,6 +198,39 @@ class PreferenceManager {
       keyDifficultyStats,
       value.map((key, stats) => MapEntry(key.toString(), stats.toJson())));
 
+  /// The player's coin balance.
+  int get coins => _prefs.getInt(keyCoins) ?? 0;
+
+  set coins(int value) => _setInt(keyCoins, value);
+
+  /// The indexes of the [TargetPalette]s the player has unlocked with coins.
+  /// Free palettes are never stored here.
+  Set<int> get unlockedPaletteIndexes =>
+      (_prefs.getStringList(keyUnlockedPalettes) ?? [])
+          .map(int.tryParse)
+          .nonNulls
+          .toSet();
+
+  set unlockedPaletteIndexes(Set<int> value) => _setStringList(
+      keyUnlockedPalettes, value.map((e) => e.toString()).toList());
+
+  /// The day, counted from the Unix epoch, the daily reward was last claimed,
+  /// or null if it never has been.
+  int? get dailyRewardDay => _prefs.getInt(keyDailyRewardDay);
+
+  set dailyRewardDay(int? value) {
+    if (value == null) {
+      _remove(keyDailyRewardDay);
+    } else {
+      _setInt(keyDailyRewardDay, value);
+    }
+  }
+
+  /// The day of the streak the last claimed daily reward was for.
+  int get dailyRewardStreak => _prefs.getInt(keyDailyRewardStreak) ?? 0;
+
+  set dailyRewardStreak(int value) => _setInt(keyDailyRewardStreak, value);
+
   bool get didOnboard => _prefs.getBool(keyDidOnboard) ?? false;
 
   set didOnboard(bool value) => _setBool(keyDidOnboard, value);
@@ -210,6 +247,11 @@ class PreferenceManager {
 
   void _setBool(String key, bool value) {
     _prefs.setBool(key, value);
+    _notify(key);
+  }
+
+  void _setStringList(String key, List<String> value) {
+    _prefs.setStringList(key, value);
     _notify(key);
   }
 

@@ -80,4 +80,12 @@ void main() {
     );
     expect(stats.withHighScore(15).highScore, 15);
   });
+
+  test("coinsForScore scales with difficulty and rounds down", () {
+    expect(Difficulty.veryEasy.coinsForScore(10), 2);
+    expect(Difficulty.easy.coinsForScore(11), 5);
+    expect(Difficulty.normal.coinsForScore(10), 10);
+    expect(Difficulty.hard.coinsForScore(11), 16);
+    expect(Difficulty.expert.coinsForScore(10), 20);
+  });
 }

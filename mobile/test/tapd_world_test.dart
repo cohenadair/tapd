@@ -8,6 +8,7 @@ import 'package:mobile/components/target.dart';
 import 'package:mobile/components/target_board.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/effects/target_board_rewind_effect.dart';
+import 'package:mobile/game_popup.dart';
 import 'package:mobile/overlays/instructions.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/tapd_game_widget.dart';
@@ -396,7 +397,7 @@ void main() {
     expect(world.score, 0);
     expect(world.scrollingPaused, true);
     expect(notified, true);
-    expect(game.overlays.activeOverlays.length, 1); // Scoreboard.
+    expect(game.overlays.activeOverlays.length, 2); // Scoreboard and popups.
 
     verify(managers.audioManager.playGameBackground()).called(1);
     verify(managers.orientationManager.lockCurrent()).called(1);
@@ -496,7 +497,7 @@ void main() {
     world.play();
     await tester.pump();
 
-    expect(game.overlays.activeOverlays.length, 1); // Scoreboard.
+    expect(game.overlays.activeOverlays.length, 2); // Scoreboard and popups.
   });
 
   testWidgets("Instructions are shown", (tester) async {
@@ -704,5 +705,102 @@ void main() {
 
     world.update(1);
     expect(world.continueSecondsLeft.value, 5);
+  });
+
+  Future<void> endRunWithScore(WidgetTester tester, int score) async {
+    await pumpWorld(tester);
+    world.play();
+    for (var i = 0; i < score; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    world.handleTargetHit(isCorrect: false);
+    world.declineContinue();
+  }
+
+  testWidgets("Ending a run earns coins", (tester) async {
+    when(managers.coinsManager.withBonus(10)).thenReturn(20);
+    await endRunWithScore(tester, 10);
+
+    expect(world.runCoins, 20);
+    verify(managers.coinsManager.earn(20)).called(1);
+  });
+
+  testWidgets("Run coins can be doubled once", (tester) async {
+    await endRunWithScore(tester, 10);
+    verify(managers.coinsManager.earn(10)).called(1);
+    expect(world.canDoubleRunCoins, true);
+
+    world.doubleRunCoins();
+    expect(world.runCoins, 20);
+    expect(world.canDoubleRunCoins, false);
+    verify(managers.coinsManager.earn(10)).called(1);
+
+    world.doubleRunCoins();
+    expect(world.runCoins, 20);
+    verifyNever(managers.coinsManager.earn(any));
+  });
+
+  testWidgets("Run coins can't be doubled if ads were removed", (tester) async {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    await endRunWithScore(tester, 10);
+    expect(world.canDoubleRunCoins, false);
+  });
+
+  testWidgets("Run coins can't be doubled if none were earned", (tester) async {
+    await endRunWithScore(tester, 0);
+    expect(world.canDoubleRunCoins, false);
+  });
+
+  testWidgets("Target changes emit streak popups", (tester) async {
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    await changeColor(tester);
+    await changeColor(tester);
+
+    expect(popups, [GamePopup.nice, GamePopup.great]);
+  });
+
+  testWidgets("Passing the high score emits a popup once", (tester) async {
+    when(managers.statsManager.currentHighScore).thenReturn(3);
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    for (var i = 0; i < 6; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    await tester.pump();
+
+    expect(popups, [GamePopup.newBest]);
+  });
+
+  testWidgets("New best popup replaces a streak popup", (tester) async {
+    when(managers.statsManager.currentHighScore).thenReturn(9);
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    await changeColor(tester);
+
+    expect(popups, [GamePopup.newBest]);
+  });
+
+  testWidgets("No new best popup without a high score", (tester) async {
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    for (var i = 0; i < 5; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    await tester.pump();
+
+    expect(popups, isEmpty);
   });
 }
