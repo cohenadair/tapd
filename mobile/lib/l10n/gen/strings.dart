@@ -146,12 +146,6 @@ abstract class Strings {
   /// **'Tapd'**
   String get gameTitle;
 
-  /// No description provided for @gameSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A Coordination Game'**
-  String get gameSubtitle;
-
   /// No description provided for @menuMainPlay.
   ///
   /// In en, this message translates to:
@@ -179,8 +173,14 @@ abstract class Strings {
   /// No description provided for @menuRemoveAdsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Plus 2x coins forever'**
-  String get menuRemoveAdsSubtitle;
+  /// **'No ads, plus {bonus} forever'**
+  String menuRemoveAdsSubtitle(String bonus);
+
+  /// No description provided for @menuRemoveAdsBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'2x coins'**
+  String get menuRemoveAdsBonus;
 
   /// No description provided for @menuRemoveAdsBuy.
   ///

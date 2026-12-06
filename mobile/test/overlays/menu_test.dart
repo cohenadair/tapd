@@ -4,6 +4,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/overlays/menu.dart';
+import 'package:mobile/pages/feedback_page.dart';
 import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
@@ -91,21 +92,44 @@ void main() {
     expect(find.text("Play"), findsOneWidget);
   });
 
-  testWidgets("Remove Ads card is shown below the stats", (tester) async {
+  testWidgets("Remove Ads card is shown right above Play", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.pumpAndSettle();
 
     expect(find.text("Go ad-free"), findsOneWidget);
     expect(
-      tester.getTopLeft(find.byType(RemoveAdsCard)).dy,
-      greaterThan(tester.getBottomLeft(find.text("Games (Normal)")).dy),
+      tester.getBottomLeft(find.byType(RemoveAdsCard)).dy,
+      lessThan(tester.getTopLeft(find.text("Play")).dy),
+    );
+    expect(
+      tester.getBottomLeft(find.text("Play")).dy,
+      lessThan(tester.getTopLeft(find.text("Games (Normal)")).dy),
     );
   });
 
   testWidgets("Settings button opens settings page", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
-    await tapAndSettle(tester, find.text("Settings"));
+    await tapAndSettle(tester, find.byTooltip("Settings"));
     expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  testWidgets("Difficulty chip changes the difficulty", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.text("Normal"));
+    await tapAndSettle(tester, find.text("Easy").last);
+
+    verify(managers.preferenceManager.difficulty = Difficulty.easy).called(1);
+    // Easy doesn't allow choosing a target color.
+    verify(managers.preferenceManager.colorIndex = null).called(1);
+  });
+
+  testWidgets("Feedback button opens the feedback page", (tester) async {
+    when(managers.preferenceManager.userName).thenReturn(null);
+    when(managers.preferenceManager.userEmail).thenReturn(null);
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.ensureVisible(find.text("Send Feedback"));
+    await tapAndSettle(tester, find.text("Send Feedback"));
+    expect(find.byType(FeedbackPage), findsOneWidget);
   });
 
   testWidgets("Difficulty text is shown", (tester) async {

@@ -9,13 +9,20 @@
   "next": "Next",
 
   "gameTitle": "Tapd",
-  "gameSubtitle": "A Coordination Game",
 
   "menuMainPlay": "Play",
   "menuGameOverTitle": "Game Over",
   "menuGameOverPlayAgain": "Play Again",
   "menuRemoveAdsTitle": "Go ad-free",
-  "menuRemoveAdsSubtitle": "Plus 2x coins forever",
+  "menuRemoveAdsSubtitle": "No ads, plus {bonus} forever",
+  "@menuRemoveAdsSubtitle": {
+    "placeholders": {
+      "bonus": {
+        "type": "String"
+      }
+    }
+  },
+  "menuRemoveAdsBonus": "2x coins",
   "menuRemoveAdsBuy": "Buy",
   "menuRemoveAdsError": "Unable to load the purchase. Please check your connection and try again.",
   "menuRemoveAdsPurchaseError": "Unable to complete the purchase. Please check your connection and try again.",

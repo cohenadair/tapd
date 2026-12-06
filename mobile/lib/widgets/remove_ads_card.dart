@@ -1,4 +1,5 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/res/style.dart';
 import 'package:adair_flutter_lib/widgets/empty_or.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
@@ -11,8 +12,8 @@ import 'package:mobile/utils/colors.dart';
 import 'package:mobile/utils/text_utils.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-/// A card that offers the "Remove Ads" purchase, with its price shown on the
-/// purchase button. Nothing is shown if the user has already purchased it. If
+/// A card that offers the "Remove Ads" purchase, with its perks beside an icon
+/// and its price on a coin-colored button below them. Nothing is shown if the user has already purchased it. If
 /// the product couldn't be loaded (for example, when offline), the button is
 /// still shown without a price, and loading is retried when it is pressed.
 class RemoveAdsCard extends StatefulWidget {
@@ -63,17 +64,37 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
         margin: insetsZero,
         child: Padding(
           padding: insetsDefault,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildIcon(),
-              const SizedBox(width: paddingDefault),
-              Expanded(child: _buildText()),
-              const SizedBox(width: paddingDefault),
-              _buildLoading(),
-              _buildButton(),
+              _buildHeader(),
+              _buildPurchase(),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        _buildIcon(),
+        const SizedBox(width: paddingDefault),
+        Expanded(child: _buildText()),
+      ],
+    );
+  }
+
+  Widget _buildPurchase() {
+    return Padding(
+      padding: insetsTopSmall,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          _buildLoading(),
+          _buildButton(),
+        ],
       ),
     );
   }
@@ -92,19 +113,41 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TitleMediumBoldText(Strings.of(context).menuRemoveAdsTitle),
-        Text(
-          Strings.of(context).menuRemoveAdsSubtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-          overflow: TextOverflow.ellipsis,
-        ),
+        _buildSubtitle(),
       ],
+    );
+  }
+
+  /// The perks, with the coin bonus highlighted in the coin color.
+  Widget _buildSubtitle() {
+    var bonus = Strings.of(context).menuRemoveAdsBonus;
+    var parts = Strings.of(context).menuRemoveAdsSubtitle(bonus).split(bonus);
+    return Text.rich(
+      TextSpan(
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+        children: [
+          TextSpan(text: parts.first),
+          TextSpan(
+            text: bonus,
+            style: const TextStyle(
+              color: colorCoin,
+              fontWeight: fontWeightBold,
+            ),
+          ),
+          TextSpan(text: parts.skip(1).join(bonus)),
+        ],
+      ),
     );
   }
 
   Widget _buildButton() {
     return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: colorCoin,
+        foregroundColor: colorOnCoin,
+      ),
       onPressed:
           _isPurchasing ? null : AudioManager.get.onButtonPressed(_purchase),
       child: _buildLabel(),

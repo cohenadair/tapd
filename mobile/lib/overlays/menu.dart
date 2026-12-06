@@ -2,6 +2,7 @@ import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/difficulty.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/pages/new_high_score_page.dart';
@@ -41,6 +42,11 @@ class Menu extends StatefulWidget {
 class _MenuState extends State<Menu> {
   static const _log = Log("_MenuState");
   static const _scoreSize = 100.0;
+  static const _playHeight = 72.0;
+  static const _playIconSize = 40.0;
+  static const _playGlowAlpha = 0.35;
+  static const _playGlowBlur = 20.0;
+  static const _playGlowOffset = 6.0;
   static const _gamesPlayedReviewThreshold = 15;
 
   BuildContext? _navigatorContext;
@@ -63,26 +69,21 @@ class _MenuState extends State<Menu> {
         childBuilder: (context) {
           _navigatorContext ??= context;
           return [
-            const Spacer(),
             _buildAdBanner(),
-            _buildCoinBalance(context),
+            _buildTopBar(context),
             const Spacer(),
             _buildTitle(context),
             _buildScore(),
             _buildBestGap(context),
             _buildShareButton(context),
             const Spacer(),
-            _buildReward(),
-            const Spacer(),
+            _buildRemoveAdsCard(),
             _buildPlayButton(context),
-            _buildTargetsButton(context),
-            _buildFeedbackButton(context),
-            _buildSettingsButton(context),
-            const Spacer(),
+            _buildOptions(context),
+            _buildReward(),
             _buildStats(),
             const Spacer(),
-            _buildRemoveAdsCard(),
-            const Spacer(),
+            _buildFeedbackButton(context),
           ];
         },
       ),
@@ -91,15 +92,21 @@ class _MenuState extends State<Menu> {
 
   Widget _buildAdBanner() {
     return const Padding(
-      padding: insetsBottomDefault,
+      padding: insetsBottomSmall,
       child: AdBanner(),
     );
   }
 
-  Widget _buildCoinBalance(BuildContext context) {
-    return Padding(
-      padding: insetsBottomSmall,
-      child: CoinBalance(onTap: () => _openTargets(context)),
+  /// The coin balance and settings, out of the way of the main actions.
+  Widget _buildTopBar(BuildContext context) {
+    return _MenuSection(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          CoinBalance(onTap: () => _openTargets(context)),
+          _buildSettingsButton(context),
+        ],
+      ),
     );
   }
 
@@ -159,6 +166,152 @@ class _MenuState extends State<Menu> {
     );
   }
 
+  /// Sits right above Play, so players see it before every game. It hides
+  /// itself once ads are removed.
+  Widget _buildRemoveAdsCard() {
+    return const _MenuSection(
+      padding: insetsBottomDefault,
+      child: RemoveAdsCard(),
+    );
+  }
+
+  /// A big, glowing button, so starting a game is the obvious next step.
+  Widget _buildPlayButton(BuildContext context) {
+    var primary = Theme.of(context).colorScheme.primary;
+    return _MenuSection(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(_playHeight / 2),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withValues(alpha: _playGlowAlpha),
+              blurRadius: _playGlowBlur,
+              offset: const Offset(0, _playGlowOffset),
+            ),
+          ],
+        ),
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(_playHeight),
+            textStyle: Theme.of(context)
+                .textTheme
+                .headlineMedium
+                ?.copyWith(fontWeight: fontWeightBold),
+          ),
+          onPressed: AudioManager.get.onButtonPressed(_game.world.play),
+          icon: const Icon(Icons.play_arrow_rounded, size: _playIconSize),
+          label: Text(_data.playText(context)),
+        ),
+      ),
+    );
+  }
+
+  /// The difficulty and targets, the two things players change between
+  /// games.
+  Widget _buildOptions(BuildContext context) {
+    return Padding(
+      padding: insetsVerticalSmall,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: paddingSmall,
+        children: [
+          _buildDifficultyChip(context),
+          _buildTargetsChip(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDifficultyChip(BuildContext context) {
+    return StreamBuilder(
+      stream: PreferenceManager.get.stream,
+      builder: (context, _) => PopupMenuButton<Difficulty>(
+        tooltip: Strings.of(context).menuDifficulty,
+        initialValue: PreferenceManager.get.difficulty,
+        onOpened: AudioManager.get.onButtonPressed(),
+        onSelected: (difficulty) => difficulty.select(),
+        itemBuilder: (context) => Difficulty.values
+            .map((difficulty) => PopupMenuItem(
+                  value: difficulty,
+                  child: Text(difficulty.displayName(context)),
+                ))
+            .toList(),
+        child: Chip(
+          label: Text(PreferenceManager.get.difficulty.displayName(context)),
+          avatar: const Icon(Icons.speed),
+          deleteIcon: const Icon(Icons.arrow_drop_down),
+          // Only shows the drop-down icon; the menu button handles taps.
+          onDeleted: () {},
+          backgroundColor: colorCard,
+          side: BorderSide.none,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTargetsChip(BuildContext context) {
+    return ActionChip(
+      avatar: const Icon(Icons.adjust),
+      label: Text(Strings.of(context).menuTargets),
+      backgroundColor: colorCard,
+      side: BorderSide.none,
+      onPressed: AudioManager.get.onButtonPressed(() => _openTargets(context)),
+    );
+  }
+
+  Widget _buildFeedbackButton(BuildContext context) {
+    return TextButton(
+      onPressed: AudioManager.get
+          .onButtonPressed(() => present(context, const FeedbackPage())),
+      child: Text(Strings.of(context).menuFeedback),
+    );
+  }
+
+  Widget _buildSettingsButton(BuildContext context) {
+    return IconButton(
+      tooltip: Strings.of(context).settingsTitle,
+      icon: const Icon(Icons.settings),
+      onPressed: AudioManager.get
+          .onButtonPressed(() => present(context, SettingsPage())),
+    );
+  }
+
+  Widget _buildStats() {
+    return StreamBuilder(
+      stream: PreferenceManager.get.stream,
+      builder: (context, _) {
+        var best = StatsManager.get.currentHighScore;
+        return _MenuSection(
+          padding: insetsVerticalSmall,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _StatTile(
+                  label: Strings.of(context).menuHighScore,
+                  value: best > 0 ? best.toString() : Strings.of(context).none,
+                  valueColor: colorCoin,
+                ),
+                const SizedBox(width: paddingSmall),
+                _StatTile(
+                  label: Strings.of(context).menuGamesInDifficulty(
+                    PreferenceManager.get.difficulty.displayName(context),
+                  ),
+                  value: StatsManager.get.currentGamesPlayed.toString(),
+                ),
+                const SizedBox(width: paddingSmall),
+                _StatTile(
+                  label: Strings.of(context).menuAllGames,
+                  value: StatsManager.get.gamesPlayed.toString(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// Daily rewards are claimed from the main menu, and a run's coins are
   /// shown after it ends.
   Widget _buildReward() {
@@ -167,95 +320,6 @@ class _MenuState extends State<Menu> {
       child: _data.hideScore
           ? const DailyRewardCard()
           : RunRewardCard(_game.world),
-    );
-  }
-
-  Widget _buildTargetsButton(BuildContext context) {
-    return FilledButton(
-      onPressed: AudioManager.get.onButtonPressed(() => _openTargets(context)),
-      child: Text(Strings.of(context).menuTargets),
-    );
-  }
-
-  Widget _buildPlayButton(BuildContext context) {
-    return FilledButton(
-      onPressed: AudioManager.get.onButtonPressed(_game.world.play),
-      child: Text(_data.playText(context)),
-    );
-  }
-
-  Widget _buildFeedbackButton(BuildContext context) {
-    return FilledButton(
-      onPressed: AudioManager.get
-          .onButtonPressed(() => present(context, const FeedbackPage())),
-      child: Text(Strings.of(context).menuFeedback),
-    );
-  }
-
-  Widget _buildSettingsButton(BuildContext context) {
-    return FilledButton(
-      onPressed: AudioManager.get
-          .onButtonPressed(() => present(context, SettingsPage())),
-      child: Text(Strings.of(context).settingsTitle),
-    );
-  }
-
-  Widget _buildRemoveAdsCard() {
-    return const RemoveAdsCard();
-  }
-
-  Widget _buildStats() {
-    return StreamBuilder(
-      stream: PreferenceManager.get.stream,
-      builder: (context, _) {
-        return Padding(
-          padding: insetsVerticalDefault,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  TitleMediumText(Strings.of(context).menuDifficulty),
-                  TitleMediumText(Strings.of(context).menuHighScore),
-                  TitleMediumText(
-                    Strings.of(context).menuGamesInDifficulty(
-                      PreferenceManager.get.difficulty.displayName(context),
-                    ),
-                  ),
-                  TitleMediumText(Strings.of(context).menuAllGames),
-                ],
-              ),
-              Column(children: [
-                PaddedColonText(),
-                PaddedColonText(),
-                PaddedColonText(),
-                PaddedColonText(),
-              ]),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TitleMediumBoldText(
-                    PreferenceManager.get.difficulty.displayName(context),
-                  ),
-                  TitleMediumBoldText(
-                    StatsManager.get.currentHighScore > 0
-                        ? StatsManager.get.currentHighScore.toString()
-                        : Strings.of(context).none,
-                  ),
-                  TitleMediumBoldText(
-                    StatsManager.get.currentGamesPlayed.toString(),
-                  ),
-                  TitleMediumBoldText(
-                    StatsManager.get.gamesPlayed.toString(),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
@@ -315,17 +379,9 @@ class _MainMenuData implements _MenuData {
 
   @override
   Widget title(BuildContext context) {
-    return Column(
-      children: [
-        DisplayLargeText(Strings.of(context).gameTitle),
-        const SizedBox(height: paddingSmall),
-        Text(
-          Strings.of(context).gameSubtitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: paddingSmall),
-      ],
+    return Padding(
+      padding: insetsBottomDefault,
+      child: DisplayLargeText(Strings.of(context).gameTitle),
     );
   }
 }
@@ -341,5 +397,91 @@ class _GameOverMenuData implements _MenuData {
   @override
   Widget title(BuildContext context) {
     return DisplayLargeText(Strings.of(context).menuGameOverTitle);
+  }
+}
+
+/// Gives a menu section the same width as the cards.
+class _MenuSection extends StatelessWidget {
+  static const _maxWidth = 400.0;
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  const _MenuSection({
+    required this.child,
+    this.padding = insetsZero,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      child: Padding(
+        padding: padding,
+        child: SizedBox(width: double.infinity, child: child),
+      ),
+    );
+  }
+}
+
+/// One stat, its value large above its label.
+class _StatTile extends StatelessWidget {
+  static const _radius = 14.0;
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  const _StatTile({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colorCard,
+          borderRadius: BorderRadius.circular(_radius),
+        ),
+        child: Padding(
+          padding: insetsSmall,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildValue(context),
+              _buildLabel(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildValue(BuildContext context) {
+    return Text(
+      value,
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            color: valueColor,
+            fontWeight: fontWeightBold,
+          ),
+    );
+  }
+
+  /// One line, shrunk to fit if needed, so the tile's height doesn't depend
+  /// on the label; the menu measures its height before laying it out.
+  Widget _buildLabel(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        label,
+        maxLines: 1,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+      ),
+    );
   }
 }

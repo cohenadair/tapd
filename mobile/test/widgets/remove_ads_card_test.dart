@@ -41,7 +41,10 @@ void main() {
   testWidgets("Title and subtitle are shown", (tester) async {
     await pumpCard(tester);
     expect(find.text("Go ad-free"), findsOneWidget);
-    expect(find.text("Plus 2x coins forever"), findsOneWidget);
+    expect(
+      find.text("No ads, plus 2x coins forever", findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets("Button is shown with price", (tester) async {

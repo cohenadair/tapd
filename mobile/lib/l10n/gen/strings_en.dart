@@ -34,9 +34,6 @@ class StringsEn extends Strings {
   String get gameTitle => 'Tapd';
 
   @override
-  String get gameSubtitle => 'A Coordination Game';
-
-  @override
   String get menuMainPlay => 'Play';
 
   @override
@@ -49,7 +46,12 @@ class StringsEn extends Strings {
   String get menuRemoveAdsTitle => 'Go ad-free';
 
   @override
-  String get menuRemoveAdsSubtitle => 'Plus 2x coins forever';
+  String menuRemoveAdsSubtitle(String bonus) {
+    return 'No ads, plus $bonus forever';
+  }
+
+  @override
+  String get menuRemoveAdsBonus => '2x coins';
 
   @override
   String get menuRemoveAdsBuy => 'Buy';

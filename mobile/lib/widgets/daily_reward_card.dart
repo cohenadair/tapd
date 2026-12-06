@@ -115,7 +115,6 @@ class _StreakDay extends StatelessWidget {
   static const _size = 30.0;
   static const _borderWidth = 2.0;
   static const _upcomingColor = Color(0xFF555555);
-  static const _claimedTextColor = Color(0xFF3A2A00);
 
   final int day;
   final _StreakDayState state;
@@ -151,7 +150,7 @@ class _StreakDay extends StatelessWidget {
       return const Icon(
         Icons.check,
         size: iconSizeMedium,
-        color: _claimedTextColor,
+        color: colorOnCoin,
       );
     }
 

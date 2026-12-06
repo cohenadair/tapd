@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
+import 'package:mobile/managers/preference_manager.dart';
 
 import 'target_color.dart';
 
@@ -133,6 +134,15 @@ enum Difficulty {
 
   /// The coins earned for a run that scored [score], before any bonus.
   int coinsForScore(int score) => (score * coinsPerPoint).floor();
+
+  /// Makes this the player's difficulty. A chosen target color is cleared if
+  /// this difficulty doesn't allow one.
+  void select() {
+    PreferenceManager.get.difficulty = this;
+    if (!canChooseColor) {
+      PreferenceManager.get.colorIndex = null;
+    }
+  }
 
   String displayName(BuildContext context) {
     switch (this) {

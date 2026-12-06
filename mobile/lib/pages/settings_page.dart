@@ -88,12 +88,7 @@ class SettingsPage extends StatelessWidget {
                 ),
               );
             }).toList(),
-            onChanged: (value) {
-              PreferenceManager.get.difficulty = value ?? Difficulty.normal;
-              if (!PreferenceManager.get.difficulty.canChooseColor) {
-                PreferenceManager.get.colorIndex = null;
-              }
-            },
+            onChanged: (value) => (value ?? Difficulty.normal).select(),
             onTap: AudioManager.get.onButtonPressed(),
           ),
         );

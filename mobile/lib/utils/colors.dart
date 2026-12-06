@@ -10,3 +10,6 @@ const colorFps = Colors.green;
 /// the eyes against [colorGame], while still standing out clearly.
 const colorShape = Color(0xFFC2C0BA);
 const colorCoin = Color(0xFFFFC107);
+
+/// Text and icons drawn on [colorCoin].
+const colorOnCoin = Color(0xFF3A2A00);
