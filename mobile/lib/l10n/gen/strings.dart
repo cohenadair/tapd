@@ -752,11 +752,11 @@ abstract class Strings {
   /// **'Neon'**
   String get targetPaletteNeon;
 
-  /// No description provided for @targetPaletteJewel.
+  /// No description provided for @targetPaletteOcean.
   ///
   /// In en, this message translates to:
-  /// **'Jewel'**
-  String get targetPaletteJewel;
+  /// **'Ocean'**
+  String get targetPaletteOcean;
 
   /// No description provided for @targetPalettePastel.
   ///

@@ -54,14 +54,14 @@ void main() {
     expect(TargetPalette.colorBlindFriendly.isFree, true);
     expect(TargetPalette.custom.isFree, true);
     expect(TargetPalette.neon.isFree, false);
-    expect(TargetPalette.jewel.isFree, false);
+    expect(TargetPalette.ocean.isFree, false);
     expect(TargetPalette.pastel.isFree, false);
   });
 
   test("Coin palettes have distinct colors", () {
     for (var palette in [
       TargetPalette.neon,
-      TargetPalette.jewel,
+      TargetPalette.ocean,
       TargetPalette.pastel,
     ]) {
       expect(palette.colors!.toSet().length, TargetPalette.colorCount);
@@ -71,7 +71,7 @@ void main() {
   testWidgets("displayName for coin palettes", (tester) async {
     var context = await pumpContext(tester, (_) => const SizedBox());
     expect(TargetPalette.neon.displayName(context), "Neon");
-    expect(TargetPalette.jewel.displayName(context), "Jewel");
+    expect(TargetPalette.ocean.displayName(context), "Ocean");
     expect(TargetPalette.pastel.displayName(context), "Pastel");
   });
 }

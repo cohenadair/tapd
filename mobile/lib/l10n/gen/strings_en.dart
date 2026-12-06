@@ -389,7 +389,7 @@ class StringsEn extends Strings {
   String get targetPaletteNeon => 'Neon';
 
   @override
-  String get targetPaletteJewel => 'Jewel';
+  String get targetPaletteOcean => 'Ocean';
 
   @override
   String get targetPalettePastel => 'Pastel';

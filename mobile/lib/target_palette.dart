@@ -39,33 +39,34 @@ enum TargetPalette {
   /// preferences.
   custom(colors: null),
 
-  /// Bright, saturated colors. Unlocked with coins.
+  /// Fluorescent, highlighter colors that avoid the standard palette's
+  /// primary hues. Unlocked with coins.
   neon(
     price: 250,
     colors: [
-      Color(0xFFFF2079),
-      Color(0xFFFF6B00),
-      Color(0xFFFFF200),
-      Color(0xFF39FF14),
-      Color(0xFF00E5FF),
-      Color(0xFF3D5AFE),
-      Color(0xFFB026FF),
+      Color(0xFFFF2E88),
+      Color(0xFFFF6A13),
+      Color(0xFFFFD300),
+      Color(0xFFCCFF00),
+      Color(0xFF39FF88),
+      Color(0xFF2EB8FF),
+      Color(0xFF7B2CFF),
       Color(0xFFFFFFFF),
     ],
   ),
 
-  /// Deep gemstone colors. Unlocked with coins.
-  jewel(
+  /// Cool sea colors with a few warm beach accents. Unlocked with coins.
+  ocean(
     price: 500,
     colors: [
-      Color(0xFFE0115F),
-      Color(0xFFFF8C00),
-      Color(0xFFFFD700),
-      Color(0xFF50C878),
-      Color(0xFF0F52BA),
-      Color(0xFF9966CC),
-      Color(0xFF40E0D0),
-      Color(0xFFF5F5F5),
+      Color(0xFF00E5C7),
+      Color(0xFF1E90FF),
+      Color(0xFFA7E8FF),
+      Color(0xFF2ECC71),
+      Color(0xFFFF7F50),
+      Color(0xFFF4D58D),
+      Color(0xFF9B7BFF),
+      Color(0xFFFFFFFF),
     ],
   ),
 
@@ -91,7 +92,7 @@ enum TargetPalette {
     standard,
     colorBlindFriendly,
     neon,
-    jewel,
+    ocean,
     pastel,
     custom,
   ];
@@ -156,8 +157,8 @@ enum TargetPalette {
         return Strings.of(context).targetPaletteCustom;
       case TargetPalette.neon:
         return Strings.of(context).targetPaletteNeon;
-      case TargetPalette.jewel:
-        return Strings.of(context).targetPaletteJewel;
+      case TargetPalette.ocean:
+        return Strings.of(context).targetPaletteOcean;
       case TargetPalette.pastel:
         return Strings.of(context).targetPalettePastel;
     }

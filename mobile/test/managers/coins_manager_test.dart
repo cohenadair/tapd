@@ -54,7 +54,7 @@ void main() {
 
   test("canAfford compares the balance with the price", () {
     expect(CoinsManager.get.canAfford(TargetPalette.neon), true);
-    expect(CoinsManager.get.canAfford(TargetPalette.jewel), false);
+    expect(CoinsManager.get.canAfford(TargetPalette.ocean), false);
   });
 
   test("unlock does nothing for an unlocked palette", () {
@@ -63,18 +63,18 @@ void main() {
   });
 
   test("unlock fails if the player can't afford it", () {
-    expect(CoinsManager.get.unlock(TargetPalette.jewel), false);
+    expect(CoinsManager.get.unlock(TargetPalette.ocean), false);
     verifyNever(managers.preferenceManager.coins = any);
     verifyNever(managers.preferenceManager.unlockedPaletteIndexes = any);
   });
 
   test("unlock spends coins and saves the palette", () {
     when(managers.preferenceManager.unlockedPaletteIndexes)
-        .thenReturn({TargetPalette.jewel.index});
+        .thenReturn({TargetPalette.ocean.index});
     expect(CoinsManager.get.unlock(TargetPalette.neon), true);
     verify(managers.preferenceManager.coins = 50).called(1);
     verify(managers.preferenceManager.unlockedPaletteIndexes = {
-      TargetPalette.jewel.index,
+      TargetPalette.ocean.index,
       TargetPalette.neon.index,
     })
         .called(1);
