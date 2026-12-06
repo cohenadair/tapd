@@ -214,9 +214,13 @@ class _MenuState extends State<Menu> {
 
   /// The difficulty and targets, the two things players change between
   /// games.
+  ///
+  /// Only padded on top: chips already have space around them for their
+  /// tap targets, which the next section's padding adds to, so this keeps the
+  /// gaps above and below them equal.
   Widget _buildOptions(BuildContext context) {
     return Padding(
-      padding: insetsVerticalSmall,
+      padding: insetsTopSmall,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: paddingSmall,
@@ -327,10 +331,19 @@ class _MenuState extends State<Menu> {
 
     return Column(
       children: [
-        _buildRewardCard(RunRewardCard(_game.world)),
+        _buildRunReward(),
         _buildGameOverDailyReward(),
       ],
     );
+  }
+
+  /// Left out entirely when the run earned nothing, so its padding doesn't
+  /// leave a gap.
+  Widget _buildRunReward() {
+    if (_game.world.runCoins <= 0) {
+      return const SizedBox();
+    }
+    return _buildRewardCard(RunRewardCard(_game.world));
   }
 
   Widget _buildGameOverDailyReward() {

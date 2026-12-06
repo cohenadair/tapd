@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'dart:async';
 
 import 'package:confetti/confetti.dart';
@@ -318,12 +319,14 @@ void main() {
   });
 
   testWidgets("Game over shows the run's coins", (tester) async {
+    when(world.runCoins).thenReturn(5);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.byType(RunRewardCard), findsOneWidget);
     expect(find.byType(DailyRewardCard), findsNothing);
   });
 
   testWidgets("Game over offers an unclaimed daily reward", (tester) async {
+    when(world.runCoins).thenReturn(5);
     when(managers.dailyRewardManager.isAvailable).thenReturn(true);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.byType(RunRewardCard), findsOneWidget);
@@ -416,5 +419,48 @@ void main() {
     await pumpContext(tester, (context) => Menu.main(game));
     await tapAndSettle(tester, find.text("987"));
     expect(find.byType(TargetAppearancePage), findsOneWidget);
+  });
+
+  testWidgets("Gaps above and below the option chips are equal",
+      (tester) async {
+    await pumpContext(tester, (_) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    var play = tester.getRect(find
+        .ancestor(of: find.text("Play"), matching: find.byType(Material))
+        .first);
+    var chip = tester.getRect(find
+        .descendant(of: find.byType(Chip), matching: find.byType(Material))
+        .first);
+    var card = tester.getRect(find
+        .descendant(
+            of: find.byType(DailyRewardCard), matching: find.byType(Card))
+        .first);
+    expect(chip.top - play.bottom, card.top - chip.bottom);
+  });
+
+  testWidgets("Game over without coins leaves out the run's coins",
+      (tester) async {
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.byType(RunRewardCard), findsNothing);
+  });
+
+  testWidgets("Gaps around the option chips are equal on game over",
+      (tester) async {
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await pumpContext(tester, (_) => Menu.gameOver(game));
+    await tester.pumpAndSettle();
+
+    var play = tester.getRect(find
+        .ancestor(of: find.text("Play Again"), matching: find.byType(Material))
+        .first);
+    var chip = tester.getRect(find
+        .descendant(of: find.byType(Chip), matching: find.byType(Material))
+        .first);
+    var card = tester.getRect(find
+        .descendant(
+            of: find.byType(DailyRewardCard), matching: find.byType(Card))
+        .first);
+    expect(chip.top - play.bottom, card.top - chip.bottom);
   });
 }
