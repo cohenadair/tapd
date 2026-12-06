@@ -20,6 +20,7 @@ import 'package:mobile/wrappers/share_wrapper.dart';
 
 import '../log.dart';
 import '../managers/audio_manager.dart';
+import '../managers/daily_reward_manager.dart';
 import '../managers/stats_manager.dart';
 import '../pages/feedback_page.dart';
 import '../utils/page_utils.dart';
@@ -51,6 +52,11 @@ class _MenuState extends State<Menu> {
 
   BuildContext? _navigatorContext;
 
+  /// Whether today's daily reward is offered after a run, as well as the
+  /// run's coins. Decided once, so claiming it here shows it as claimed
+  /// rather than removing the card.
+  late final bool _offersDailyReward;
+
   _MenuData get _data => widget._data;
 
   TapdGame get _game => widget.game;
@@ -58,6 +64,7 @@ class _MenuState extends State<Menu> {
   @override
   void initState() {
     super.initState();
+    _offersDailyReward = DailyRewardManager.get.isAvailable;
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _showPostGameIfNeeded());
   }
@@ -311,14 +318,32 @@ class _MenuState extends State<Menu> {
     );
   }
 
-  /// Daily rewards are claimed from the main menu, and a run's coins are
-  /// shown after it ends.
+  /// The main menu offers the daily reward. After a run, its coins are shown,
+  /// along with the daily reward if it hasn't been claimed today.
   Widget _buildReward() {
+    if (_data.hideScore) {
+      return _buildRewardCard(const DailyRewardCard());
+    }
+
+    return Column(
+      children: [
+        _buildRewardCard(RunRewardCard(_game.world)),
+        _buildGameOverDailyReward(),
+      ],
+    );
+  }
+
+  Widget _buildGameOverDailyReward() {
+    if (!_offersDailyReward) {
+      return const SizedBox();
+    }
+    return _buildRewardCard(const DailyRewardCard());
+  }
+
+  Widget _buildRewardCard(Widget card) {
     return Padding(
       padding: insetsVerticalSmall,
-      child: _data.hideScore
-          ? const DailyRewardCard()
-          : RunRewardCard(_game.world),
+      child: card,
     );
   }
 

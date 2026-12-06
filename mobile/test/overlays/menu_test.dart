@@ -323,6 +323,33 @@ void main() {
     expect(find.byType(DailyRewardCard), findsNothing);
   });
 
+  testWidgets("Game over offers an unclaimed daily reward", (tester) async {
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.byType(RunRewardCard), findsOneWidget);
+    expect(find.byType(DailyRewardCard), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(DailyRewardCard)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(RunRewardCard)).dy),
+    );
+  });
+
+  testWidgets("Daily reward stays after it's claimed on game over",
+      (tester) async {
+    var controller = StreamController<String>.broadcast();
+    when(managers.dailyRewardManager.stream)
+        .thenAnswer((_) => controller.stream);
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+
+    when(managers.dailyRewardManager.isAvailable).thenReturn(false);
+    controller.add("");
+    await tester.pump();
+
+    expect(find.byType(DailyRewardCard), findsOneWidget);
+    expect(find.textContaining("Come back tomorrow"), findsOneWidget);
+  });
+
   testWidgets("Game over shows the gap to the high score", (tester) async {
     when(world.score).thenReturn(40);
     when(managers.statsManager.currentHighScore).thenReturn(50);
