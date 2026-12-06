@@ -69,6 +69,7 @@ class _MenuState extends State<Menu> {
         childBuilder: (context) {
           _navigatorContext ??= context;
           return [
+            _buildAdBanner(),
             _buildTopBar(context),
             const Spacer(),
             _buildTitle(context),
@@ -76,12 +77,11 @@ class _MenuState extends State<Menu> {
             _buildBestGap(context),
             _buildShareButton(context),
             const Spacer(),
-            _buildRemoveAdsCard(),
             _buildPlayButton(context),
             _buildOptions(context),
             _buildReward(),
             _buildStats(),
-            _buildAdBanner(),
+            _buildRemoveAdsCard(),
             const Spacer(),
             _buildFeedbackButton(context),
           ];
@@ -92,7 +92,7 @@ class _MenuState extends State<Menu> {
 
   Widget _buildAdBanner() {
     return const Padding(
-      padding: insetsVerticalSmall,
+      padding: insetsBottomSmall,
       child: AdBanner(),
     );
   }
@@ -166,11 +166,10 @@ class _MenuState extends State<Menu> {
     );
   }
 
-  /// Sits right above Play, so players see it before every game. It hides
-  /// itself once ads are removed.
+  /// Hides itself once ads are removed.
   Widget _buildRemoveAdsCard() {
     return const _MenuSection(
-      padding: insetsBottomDefault,
+      padding: insetsVerticalSmall,
       child: RemoveAdsCard(),
     );
   }

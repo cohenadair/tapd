@@ -93,32 +93,28 @@ void main() {
     expect(find.text("Play"), findsOneWidget);
   });
 
-  testWidgets("Remove Ads card is shown right above Play", (tester) async {
+  testWidgets("Remove Ads card is shown below the stats", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.pumpAndSettle();
 
     expect(find.text("Go ad-free"), findsOneWidget);
     expect(
-      tester.getBottomLeft(find.byType(RemoveAdsCard)).dy,
-      lessThan(tester.getTopLeft(find.text("Play")).dy),
+      tester.getTopLeft(find.byType(RemoveAdsCard)).dy,
+      greaterThan(tester.getBottomLeft(find.text("Games (Normal)")).dy),
     );
     expect(
-      tester.getBottomLeft(find.text("Play")).dy,
-      lessThan(tester.getTopLeft(find.text("Games (Normal)")).dy),
+      tester.getBottomLeft(find.byType(RemoveAdsCard)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text("Send Feedback")).dy),
     );
   });
 
-  testWidgets("Ad banner is between the stats and feedback", (tester) async {
+  testWidgets("Ad banner is at the top", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.pumpAndSettle();
 
     expect(
-      tester.getTopLeft(find.byType(AdBanner)).dy,
-      greaterThan(tester.getBottomLeft(find.text("Games (Normal)")).dy),
-    );
-    expect(
       tester.getBottomLeft(find.byType(AdBanner)).dy,
-      lessThanOrEqualTo(tester.getTopLeft(find.text("Send Feedback")).dy),
+      lessThanOrEqualTo(tester.getTopLeft(find.byTooltip("Settings")).dy),
     );
   });
 
