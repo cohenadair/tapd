@@ -173,7 +173,7 @@ abstract class Strings {
   /// No description provided for @menuRemoveAdsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'No ads, plus {bonus} forever'**
+  /// **'No ads, {bonus} forever'**
   String menuRemoveAdsSubtitle(String bonus);
 
   /// No description provided for @menuRemoveAdsBonus.

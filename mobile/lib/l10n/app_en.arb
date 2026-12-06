@@ -14,7 +14,7 @@
   "menuGameOverTitle": "Game Over",
   "menuGameOverPlayAgain": "Play Again",
   "menuRemoveAdsTitle": "Go ad-free",
-  "menuRemoveAdsSubtitle": "No ads, plus {bonus} forever",
+  "menuRemoveAdsSubtitle": "No ads, {bonus} forever",
   "@menuRemoveAdsSubtitle": {
     "placeholders": {
       "bonus": {

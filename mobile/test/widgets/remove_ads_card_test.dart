@@ -42,7 +42,7 @@ void main() {
     await pumpCard(tester);
     expect(find.text("Go ad-free"), findsOneWidget);
     expect(
-      find.text("No ads, plus 2x coins forever", findRichText: true),
+      find.text("No ads, 2x coins forever", findRichText: true),
       findsOneWidget,
     );
   });
@@ -59,7 +59,7 @@ void main() {
     var button = tester.getRect(find.byType(FilledButton));
     var title = tester.getRect(find.text("Go ad-free"));
     var subtitle = tester.getRect(
-      find.text("No ads, plus 2x coins forever", findRichText: true),
+      find.text("No ads, 2x coins forever", findRichText: true),
     );
     expect(button.left, greaterThan(subtitle.right));
     expect(button.top, lessThan(subtitle.bottom));

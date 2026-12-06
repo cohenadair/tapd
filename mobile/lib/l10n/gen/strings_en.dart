@@ -47,7 +47,7 @@ class StringsEn extends Strings {
 
   @override
   String menuRemoveAdsSubtitle(String bonus) {
-    return 'No ads, plus $bonus forever';
+    return 'No ads, $bonus forever';
   }
 
   @override
