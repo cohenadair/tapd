@@ -10,9 +10,9 @@ import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/utils/colors.dart';
-import 'package:mobile/utils/text_utils.dart';
 import 'package:mobile/widgets/coin_balance.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
+import 'package:mobile/widgets/menu_title.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
@@ -402,7 +402,7 @@ class _MainMenuData implements _MenuData {
   Widget title(BuildContext context) {
     return Padding(
       padding: insetsBottomDefault,
-      child: DisplayLargeText(Strings.of(context).gameTitle),
+      child: MenuTitle(Strings.of(context).gameTitle),
     );
   }
 }
@@ -417,7 +417,10 @@ class _GameOverMenuData implements _MenuData {
 
   @override
   Widget title(BuildContext context) {
-    return DisplayLargeText(Strings.of(context).menuGameOverTitle);
+    return MenuTitle(
+      Strings.of(context).menuGameOverTitle,
+      missesLast: true,
+    );
   }
 }
 

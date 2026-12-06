@@ -10,6 +10,12 @@ const _colorScheme = ColorScheme.dark(
   onError: colorLightText,
 );
 
+/// [style] in the bundled Quicksand Bold. The theme's font family only
+/// registers Quicksand Regular, so a heavier weight would otherwise be
+/// synthesized from it and look only slightly bolder.
+TextStyle boldTitleStyle(TextStyle? style) =>
+    GoogleFonts.quicksand(textStyle: style, fontWeight: FontWeight.w700);
+
 ThemeData appTheme(BuildContext context) {
   return ThemeData(
     colorScheme: _colorScheme,

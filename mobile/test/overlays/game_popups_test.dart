@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile/game_popup.dart';
 import 'package:mobile/overlays/game_popups.dart';
+import 'package:mobile/utils/colors.dart';
 import 'package:mockito/mockito.dart';
 
 import '../mocks/mocks.mocks.dart';
@@ -48,5 +50,26 @@ void main() {
 
     expect(find.text("Nice!"), findsNothing);
     expect(find.text("New Best!"), findsOneWidget);
+  });
+
+  testWidgets("Popup color climbs with the streak", (tester) async {
+    await pumpContext(tester, (_) => GamePopups(world));
+    await tester.pumpAndSettle();
+
+    Future<Color?> colorOf(GamePopup popup, String text) async {
+      controller.add(popup);
+      await tester.pump();
+      await tester.pump();
+      return tester.widget<Text>(find.text(text)).style?.color;
+    }
+
+    expect(await colorOf(GamePopup.nice, "Nice!"), colorLightText);
+    var amazing = await colorOf(GamePopup.amazing, "Amazing!");
+    expect(
+      amazing,
+      Theme.of(tester.element(find.text("Amazing!"))).colorScheme.primary,
+    );
+    expect(await colorOf(GamePopup.legendary, "Legendary!"), colorCoin);
+    expect(await colorOf(GamePopup.newBest, "New Best!"), colorCoin);
   });
 }
