@@ -18,7 +18,7 @@ enum TargetType with Unlockable {
   shapes,
 
   /// Jewels, each with its own cut and color. Unlocked with coins.
-  jewels(price: 750);
+  jewels(price: 5000);
 
   @override
   final int price;

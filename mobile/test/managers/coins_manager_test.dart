@@ -100,7 +100,7 @@ void main() {
   });
 
   test("unlock spends coins and saves the target type", () {
-    when(managers.preferenceManager.coins).thenReturn(800);
+    when(managers.preferenceManager.coins).thenReturn(5050);
     expect(CoinsManager.get.unlock(TargetType.jewels), true);
     verify(managers.preferenceManager.coins = 50).called(1);
     verify(managers.preferenceManager.setUnlockedIndexes(

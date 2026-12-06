@@ -74,7 +74,7 @@ void main() {
   test("Only jewels cost coins", () {
     expect(TargetType.colors.isFree, true);
     expect(TargetType.shapes.isFree, true);
-    expect(TargetType.jewels.price, 750);
+    expect(TargetType.jewels.price, 5000);
     expect(TargetType.jewels.unlockedKey,
         PreferenceManager.keyUnlockedTargetTypes);
   });

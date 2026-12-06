@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
+import 'package:mobile/game_popup.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/wrappers/audio_pool_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
@@ -28,6 +29,8 @@ class AudioManager {
   static const _fileTargetCorrect = "target-correct.mp3";
   static const _fileTargetIncorrect = "target-incorrect.mp3";
   static const _fileTargetSwitch = "target-switch.mp3";
+  static const _filePopupCheer = "popup-cheer.mp3";
+  static const _filePopupBest = "popup-best.mp3";
 
   static const _volumeSoundEffectDefault = 1.0;
   static const _volumeMusicDefault = 0.25;
@@ -44,12 +47,16 @@ class AudioManager {
     _fileTargetCorrect: _durationTargetCorrect,
     _fileTargetIncorrect: _durationTargetIncorrect,
     _fileTargetSwitch: _durationTargetSwitch,
+    _filePopupCheer: _durationPopupCheer,
+    _filePopupBest: _durationPopupBest,
   };
 
   static const _durationButtonTap = Duration(milliseconds: 300);
   static const _durationTargetCorrect = Duration(milliseconds: 150);
   static const _durationTargetIncorrect = Duration(milliseconds: 1400);
   static const _durationTargetSwitch = Duration(milliseconds: 550);
+  static const _durationPopupCheer = Duration(milliseconds: 600);
+  static const _durationPopupBest = Duration(milliseconds: 1100);
 
   /// The number of players preloaded for sound effects that can overlap when
   /// tapped in quick succession. A pool with no free player creates a new one,
@@ -70,6 +77,8 @@ class AudioManager {
   late final AudioPool _targetCorrectPool;
   late final AudioPool _targetIncorrectPool;
   late final AudioPool _targetSwitchPool;
+  late final AudioPool _popupCheerPool;
+  late final AudioPool _popupBestPool;
 
   var _gameState = _AudioManagerState.inMenu;
 
@@ -96,6 +105,8 @@ class AudioManager {
       _fileTargetCorrect,
       _fileTargetIncorrect,
       _fileTargetSwitch,
+      _filePopupCheer,
+      _filePopupBest,
     ]);
 
     FgbgWrapper.get.stream.listen((type) {
@@ -137,6 +148,8 @@ class AudioManager {
     );
     _targetIncorrectPool = await _createSoundPool(_fileTargetIncorrect);
     _targetSwitchPool = await _createSoundPool(_fileTargetSwitch);
+    _popupCheerPool = await _createSoundPool(_filePopupCheer);
+    _popupBestPool = await _createSoundPool(_filePopupBest);
   }
 
   VoidCallback onButtonPressed([VoidCallback? callback]) {
@@ -211,6 +224,11 @@ class AudioManager {
 
   Future<void> playSwitchTarget() =>
       _playSound(_targetSwitchPool, _durationTargetSwitch);
+
+  /// Plays a chime as [popup] appears; a new best gets its own fanfare.
+  Future<void> playPopup(GamePopup popup) => popup == GamePopup.newBest
+      ? _playSound(_popupBestPool, _durationPopupBest)
+      : _playSound(_popupCheerPool, _durationPopupCheer);
 
   Future<void> _playSound(
     AudioPool pool,

@@ -203,7 +203,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
           !_didBeatBest && _bestAtStart > 0 && _score > _bestAtStart;
       if (isBeatingBest) {
         _didBeatBest = true;
-        _popupController.add(GamePopup.newBest);
+        _showPopup(GamePopup.newBest);
       }
 
       if (PreferenceManager.get.colorIndex == null &&
@@ -217,7 +217,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
         // Passing the high score is the bigger news.
         _targetChanges++;
         if (!isBeatingBest) {
-          _popupController.add(GamePopup.forTargetChange(_targetChanges));
+          _showPopup(GamePopup.forTargetChange(_targetChanges));
         }
       } else {
         AudioManager.get.playCorrectHit();
@@ -235,6 +235,11 @@ class TapdWorld extends World with HasGameRef, Notifier {
     }
 
     notifyListeners();
+  }
+
+  void _showPopup(GamePopup popup) {
+    _popupController.add(popup);
+    AudioManager.get.playPopup(popup);
   }
 
   void handleTargetMissed(Target target, TargetBoard board) {

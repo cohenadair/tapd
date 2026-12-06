@@ -260,8 +260,7 @@ class TargetAppearancePage extends StatelessWidget {
       showInfoDialog(
         context,
         Strings.of(context).unlockNotEnoughTitle,
-        Strings.of(context)
-            .unlockNotEnoughMessage(item.price - coins.balance),
+        Strings.of(context).unlockNotEnoughMessage(item.price - coins.balance),
       );
       return;
     }

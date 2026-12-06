@@ -24,16 +24,16 @@ import 'package:flame/camera.dart' as _i11;
 import 'package:flame/components.dart' as _i12;
 import 'package:flame/events.dart' as _i83;
 import 'package:flame/game.dart' as _i18;
-import 'package:flame/src/components/core/component_tree_root.dart' as _i45;
+import 'package:flame/src/components/core/component_tree_root.dart' as _i46;
 import 'package:flame/src/game/game_render_box.dart' as _i15;
 import 'package:flame/src/game/game_widget/gesture_detector_builder.dart'
     as _i14;
 import 'package:flame/src/game/overlay_manager.dart' as _i16;
 import 'package:flame/src/rendering/decorator.dart' as _i29;
 import 'package:flutter/foundation.dart' as _i8;
-import 'package:flutter/gestures.dart' as _i44;
+import 'package:flutter/gestures.dart' as _i45;
 import 'package:flutter/material.dart' as _i7;
-import 'package:flutter/rendering.dart' as _i46;
+import 'package:flutter/rendering.dart' as _i47;
 import 'package:flutter/services.dart' as _i61;
 import 'package:flutter_fgbg/flutter_fgbg.dart' as _i59;
 import 'package:google_mobile_ads/google_mobile_ads.dart' as _i6;
@@ -42,10 +42,10 @@ import 'package:material_ui/material_ui.dart' as _i33;
 import 'package:mobile/components/target.dart' as _i48;
 import 'package:mobile/components/target_board.dart' as _i49;
 import 'package:mobile/difficulty.dart' as _i28;
-import 'package:mobile/game_popup.dart' as _i47;
+import 'package:mobile/game_popup.dart' as _i38;
 import 'package:mobile/managers/audio_manager.dart' as _i37;
-import 'package:mobile/managers/coins_manager.dart' as _i40;
-import 'package:mobile/managers/daily_reward_manager.dart' as _i43;
+import 'package:mobile/managers/coins_manager.dart' as _i41;
+import 'package:mobile/managers/daily_reward_manager.dart' as _i44;
 import 'package:mobile/managers/orientation_manager.dart' as _i66;
 import 'package:mobile/managers/preference_manager.dart' as _i71;
 import 'package:mobile/managers/properties_manager.dart' as _i75;
@@ -57,11 +57,11 @@ import 'package:mobile/target_color.dart' as _i17;
 import 'package:mobile/target_palette.dart' as _i72;
 import 'package:mobile/target_skin.dart' as _i24;
 import 'package:mobile/target_type.dart' as _i73;
-import 'package:mobile/unlockable.dart' as _i41;
-import 'package:mobile/wrappers/audio_pool_wrapper.dart' as _i38;
-import 'package:mobile/wrappers/banner_ad_wrapper.dart' as _i39;
+import 'package:mobile/unlockable.dart' as _i42;
+import 'package:mobile/wrappers/audio_pool_wrapper.dart' as _i39;
+import 'package:mobile/wrappers/banner_ad_wrapper.dart' as _i40;
 import 'package:mobile/wrappers/confetti_wrapper.dart' as _i52;
-import 'package:mobile/wrappers/crashlytics_wrapper.dart' as _i42;
+import 'package:mobile/wrappers/crashlytics_wrapper.dart' as _i43;
 import 'package:mobile/wrappers/device_info_wrapper.dart' as _i54;
 import 'package:mobile/wrappers/fgbg_wrapper.dart' as _i58;
 import 'package:mobile/wrappers/flame_audio_wrapper.dart' as _i62;
@@ -1406,6 +1406,16 @@ class MockAudioManager extends _i1.Mock implements _i37.AudioManager {
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
       ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> playPopup(_i38.GamePopup? popup) => (super.noSuchMethod(
+        Invocation.method(
+          #playPopup,
+          [popup],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
 }
 
 /// A class which mocks [AudioPlayer].
@@ -1900,7 +1910,7 @@ class MockAudioPool extends _i1.Mock implements _i4.AudioPool {
 /// A class which mocks [AudioPoolWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAudioPoolWrapper extends _i1.Mock implements _i38.AudioPoolWrapper {
+class MockAudioPoolWrapper extends _i1.Mock implements _i39.AudioPoolWrapper {
   MockAudioPoolWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -2043,7 +2053,7 @@ class MockBannerAd extends _i1.Mock implements _i6.BannerAd {
 /// A class which mocks [BannerAdWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockBannerAdWrapper extends _i1.Mock implements _i39.BannerAdWrapper {
+class MockBannerAdWrapper extends _i1.Mock implements _i40.BannerAdWrapper {
   MockBannerAdWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -2718,7 +2728,7 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
 /// A class which mocks [CoinsManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockCoinsManager extends _i1.Mock implements _i40.CoinsManager {
+class MockCoinsManager extends _i1.Mock implements _i41.CoinsManager {
   MockCoinsManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -2754,7 +2764,7 @@ class MockCoinsManager extends _i1.Mock implements _i40.CoinsManager {
       );
 
   @override
-  bool isUnlocked(_i41.Unlockable? item) => (super.noSuchMethod(
+  bool isUnlocked(_i42.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #isUnlocked,
           [item],
@@ -2763,7 +2773,7 @@ class MockCoinsManager extends _i1.Mock implements _i40.CoinsManager {
       ) as bool);
 
   @override
-  bool canAfford(_i41.Unlockable? item) => (super.noSuchMethod(
+  bool canAfford(_i42.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #canAfford,
           [item],
@@ -2772,7 +2782,7 @@ class MockCoinsManager extends _i1.Mock implements _i40.CoinsManager {
       ) as bool);
 
   @override
-  bool unlock(_i41.Unlockable? item) => (super.noSuchMethod(
+  bool unlock(_i42.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #unlock,
           [item],
@@ -2785,7 +2795,7 @@ class MockCoinsManager extends _i1.Mock implements _i40.CoinsManager {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockCrashlyticsWrapper extends _i1.Mock
-    implements _i42.CrashlyticsWrapper {
+    implements _i43.CrashlyticsWrapper {
   MockCrashlyticsWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -2824,7 +2834,7 @@ class MockCrashlyticsWrapper extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockDailyRewardManager extends _i1.Mock
-    implements _i43.DailyRewardManager {
+    implements _i44.DailyRewardManager {
   MockDailyRewardManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -3219,7 +3229,7 @@ class MockTapdGame extends _i1.Mock implements _i30.TapdGame {
       );
 
   @override
-  set mouseDetector(void Function(_i44.PointerHoverEvent)? newMouseDetector) =>
+  set mouseDetector(void Function(_i45.PointerHoverEvent)? newMouseDetector) =>
       super.noSuchMethod(
         Invocation.setter(
           #mouseDetector,
@@ -3789,36 +3799,36 @@ class MockTapdGame extends _i1.Mock implements _i30.TapdGame {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i46.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventRemove(
+  _i46.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventMove(
+  _i46.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
   void setLoaded() => super.noSuchMethod(
@@ -3867,7 +3877,7 @@ class MockTapdGame extends _i1.Mock implements _i30.TapdGame {
 
   @override
   void attach(
-    _i46.PipelineOwner? owner,
+    _i47.PipelineOwner? owner,
     _i15.GameRenderBox? gameRenderBox,
   ) =>
       super.noSuchMethod(
@@ -4077,10 +4087,10 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
       ) as _i8.ValueNotifier<int>);
 
   @override
-  _i5.Stream<_i47.GamePopup> get popups => (super.noSuchMethod(
+  _i5.Stream<_i38.GamePopup> get popups => (super.noSuchMethod(
         Invocation.getter(#popups),
-        returnValue: _i5.Stream<_i47.GamePopup>.empty(),
-      ) as _i5.Stream<_i47.GamePopup>);
+        returnValue: _i5.Stream<_i38.GamePopup>.empty(),
+      ) as _i5.Stream<_i38.GamePopup>);
 
   @override
   int get runCoins => (super.noSuchMethod(
@@ -4715,36 +4725,36 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i46.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventRemove(
+  _i46.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventMove(
+  _i46.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -8702,36 +8712,36 @@ class MockTarget extends _i1.Mock implements _i48.Target {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i46.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventRemove(
+  _i46.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventMove(
+  _i46.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -9874,36 +9884,36 @@ class MockTargetBoard extends _i1.Mock implements _i49.TargetBoard {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i46.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventRemove(
+  _i46.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventMove(
+  _i46.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -10867,36 +10877,36 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i46.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventRemove(
+  _i46.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
-  _i45.LifecycleEventStatus handleLifecycleEventMove(
+  _i46.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i45.LifecycleEventStatus.skip,
-      ) as _i45.LifecycleEventStatus);
+        returnValue: _i46.LifecycleEventStatus.skip,
+      ) as _i46.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(

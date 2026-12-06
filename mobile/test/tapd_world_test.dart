@@ -761,6 +761,8 @@ void main() {
     await changeColor(tester);
 
     expect(popups, [GamePopup.nice, GamePopup.great]);
+    verify(managers.audioManager.playPopup(GamePopup.nice)).called(1);
+    verify(managers.audioManager.playPopup(GamePopup.great)).called(1);
   });
 
   testWidgets("Passing the high score emits a popup once", (tester) async {
@@ -776,6 +778,7 @@ void main() {
     await tester.pump();
 
     expect(popups, [GamePopup.newBest]);
+    verify(managers.audioManager.playPopup(GamePopup.newBest)).called(1);
   });
 
   testWidgets("New best popup replaces a streak popup", (tester) async {
@@ -788,6 +791,8 @@ void main() {
     await changeColor(tester);
 
     expect(popups, [GamePopup.newBest]);
+    verify(managers.audioManager.playPopup(GamePopup.newBest)).called(1);
+    verifyNever(managers.audioManager.playPopup(GamePopup.nice));
   });
 
   testWidgets("No new best popup without a high score", (tester) async {
@@ -802,5 +807,6 @@ void main() {
     await tester.pump();
 
     expect(popups, isEmpty);
+    verifyNever(managers.audioManager.playPopup(any));
   });
 }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/game_popup.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mockito/mockito.dart';
@@ -17,6 +18,8 @@ void main() {
   late MockAudioPool targetCorrectPool;
   late MockAudioPool targetIncorrectPool;
   late MockAudioPool targetSwitchPool;
+  late MockAudioPool popupCheerPool;
+  late MockAudioPool popupBestPool;
   late MockAudioPlayer gamePlayer;
   late MockAudioPlayer menuPlayer;
 
@@ -89,6 +92,8 @@ void main() {
     targetCorrectPool = stubAudioPool();
     targetIncorrectPool = stubAudioPool();
     targetSwitchPool = stubAudioPool();
+    popupCheerPool = stubAudioPool();
+    popupBestPool = stubAudioPool();
     gamePlayer = stubAudioPlayer();
     menuPlayer = stubAudioPlayer();
 
@@ -114,6 +119,10 @@ void main() {
           return Future.value(targetIncorrectPool);
         case "target-switch.mp3":
           return Future.value(targetSwitchPool);
+        case "popup-cheer.mp3":
+          return Future.value(popupCheerPool);
+        case "popup-best.mp3":
+          return Future.value(popupBestPool);
         default:
           fail("Unknown audio pool file name: $fileName");
       }
@@ -158,7 +167,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 4);
+    expect(contexts.length, 6);
     for (var context in contexts) {
       expect(
         (context as AudioContext).android.audioFocus,
@@ -178,7 +187,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 4);
+    expect(contexts.length, 6);
     expect(contexts.every((context) => context == null), isTrue);
   });
 
@@ -187,7 +196,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 4);
+    expect(modes.length, 6);
     expect(modes.every((mode) => mode == PlayerMode.lowLatency), isTrue);
   });
 
@@ -195,7 +204,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 4);
+    expect(modes.length, 6);
     expect(modes.every((mode) => mode == PlayerMode.mediaPlayer), isTrue);
   });
 
@@ -237,6 +246,8 @@ void main() {
     await initAudioManager();
     verifySoundPoolCreated("target-incorrect.mp3", 1);
     verifySoundPoolCreated("target-switch.mp3", 1);
+    verifySoundPoolCreated("popup-cheer.mp3", 1);
+    verifySoundPoolCreated("popup-best.mp3", 1);
   });
 
   test("Music is paused when app is backgrounded", () async {
@@ -507,5 +518,19 @@ void main() {
     await initAudioManager();
     await AudioManager.get.playSwitchTarget();
     verify(targetSwitchPool.start(volume: anyNamed("volume"))).called(1);
+  });
+
+  test("Streak popups play the cheer sound", () async {
+    await initAudioManager();
+    await AudioManager.get.playPopup(GamePopup.amazing);
+    verify(popupCheerPool.start(volume: anyNamed("volume"))).called(1);
+    verifyNever(popupBestPool.start(volume: anyNamed("volume")));
+  });
+
+  test("New best popup plays its own sound", () async {
+    await initAudioManager();
+    await AudioManager.get.playPopup(GamePopup.newBest);
+    verify(popupBestPool.start(volume: anyNamed("volume"))).called(1);
+    verifyNever(popupCheerPool.start(volume: anyNamed("volume")));
   });
 }
