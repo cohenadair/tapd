@@ -10,7 +10,7 @@ import 'target_row.dart';
 /// A menu's bold title, under a row of the player's targets as a logo.
 class MenuTitle extends StatelessWidget {
   static const _targetCount = 5;
-  static const _targetSize = 20.0;
+  static const _targetSize = 28.0;
   static const _missedBorderWidth = 2.0;
 
   final String text;
