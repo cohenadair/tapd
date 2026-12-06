@@ -45,9 +45,6 @@ class _MenuState extends State<Menu> {
   static const _scoreSize = 100.0;
   static const _playHeight = 72.0;
   static const _playIconSize = 40.0;
-  static const _playGlowAlpha = 0.35;
-  static const _playGlowBlur = 20.0;
-  static const _playGlowOffset = 6.0;
   static const _gamesPlayedReviewThreshold = 15;
 
   BuildContext? _navigatorContext;
@@ -181,33 +178,20 @@ class _MenuState extends State<Menu> {
     );
   }
 
-  /// A big, glowing button, so starting a game is the obvious next step.
+  /// A big button, so starting a game is the obvious next step.
   Widget _buildPlayButton(BuildContext context) {
-    var primary = Theme.of(context).colorScheme.primary;
     return _MenuSection(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_playHeight / 2),
-          boxShadow: [
-            BoxShadow(
-              color: primary.withValues(alpha: _playGlowAlpha),
-              blurRadius: _playGlowBlur,
-              offset: const Offset(0, _playGlowOffset),
-            ),
-          ],
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(_playHeight),
+          textStyle: Theme.of(context)
+              .textTheme
+              .headlineMedium
+              ?.copyWith(fontWeight: fontWeightBold),
         ),
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(_playHeight),
-            textStyle: Theme.of(context)
-                .textTheme
-                .headlineMedium
-                ?.copyWith(fontWeight: fontWeightBold),
-          ),
-          onPressed: AudioManager.get.onButtonPressed(_game.world.play),
-          icon: const Icon(Icons.play_arrow_rounded, size: _playIconSize),
-          label: Text(_data.playText(context)),
-        ),
+        onPressed: AudioManager.get.onButtonPressed(_game.world.play),
+        icon: const Icon(Icons.play_arrow_rounded, size: _playIconSize),
+        label: Text(_data.playText(context)),
       ),
     );
   }
