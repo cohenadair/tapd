@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/target_jewel.dart';
 import 'package:mobile/target_palette.dart';
 import 'package:mobile/target_skin.dart';
 import 'package:mobile/utils/colors.dart';
@@ -103,5 +104,40 @@ void main() {
     paint(skin, opacity: 0.5);
     expect(verify(canvas.drawPath(any, captureAny)).captured.single,
         isNot(same(first)));
+  });
+
+  List<Paint> drawnPaints() =>
+      verify(canvas.drawPath(any, captureAny)).captured.cast<Paint>();
+
+  test("JewelSkin color is the slot's jewel color", () {
+    expect(JewelSkin().colorOf(4), isSameColorAs(TargetJewel.of(4).color));
+  });
+
+  test("JewelSkin draws facets, table, sparkle, and outline, with no circle",
+      () {
+    paint(JewelSkin());
+    verify(canvas.translate(10, 20)).called(1);
+    expect(verify(canvas.scale(captureAny)).captured.single,
+        closeTo(5 * 0.92, 0.001));
+    expect(drawnPaints().length, TargetJewel.of(2).facets.length + 3);
+    verifyNever(canvas.drawCircle(any, any, any));
+    verify(canvas.restore()).called(1);
+  });
+
+  test("JewelSkin fades every part", () {
+    paint(JewelSkin(), opacity: 0.5);
+    for (var paint in drawnPaints()) {
+      expect(paint.color.a, lessThanOrEqualTo(0.51));
+    }
+  });
+
+  test("JewelSkin reuses paints for the same slot and opacity", () {
+    var skin = JewelSkin();
+    paint(skin);
+    var first = drawnPaints().first;
+    paint(skin);
+    expect(drawnPaints().first, same(first));
+    paint(skin, opacity: 0.5);
+    expect(drawnPaints().first, isNot(same(first)));
   });
 }

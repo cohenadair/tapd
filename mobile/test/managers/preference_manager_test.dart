@@ -412,22 +412,40 @@ void main() {
     expect(PreferenceManager.get.coins, 40);
   });
 
-  test("unlockedPaletteIndexes defaults to empty", () async {
+  test("unlockedIndexes defaults to empty", () async {
     await stubValues({});
-    expect(PreferenceManager.get.unlockedPaletteIndexes, isEmpty);
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedPalettes),
+      isEmpty,
+    );
   });
 
-  test("unlockedPaletteIndexes skips invalid values", () async {
+  test("unlockedIndexes skips invalid values", () async {
     await stubValues({
       "unlocked_palettes": ["3", "bad", "4"],
     });
-    expect(PreferenceManager.get.unlockedPaletteIndexes, {3, 4});
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedPalettes),
+      {3, 4},
+    );
   });
 
-  test("unlockedPaletteIndexes is saved", () async {
+  test("unlockedIndexes are saved under their own key", () async {
     await stubValues({});
-    PreferenceManager.get.unlockedPaletteIndexes = {5};
-    expect(PreferenceManager.get.unlockedPaletteIndexes, {5});
+    PreferenceManager.get
+        .setUnlockedIndexes(PreferenceManager.keyUnlockedTargetTypes, {2});
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedTargetTypes),
+      {2},
+    );
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedPalettes),
+      isEmpty,
+    );
   });
 
   test("dailyRewardDay is saved", () async {

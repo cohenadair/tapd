@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/target_palette.dart';
+import 'package:mobile/target_type.dart';
 import 'package:mockito/mockito.dart';
 
 import '../test_utils/stubbed_managers.dart';
@@ -11,7 +13,7 @@ void main() {
   setUp(() {
     managers = StubbedManagers();
     when(managers.preferenceManager.coins).thenReturn(300);
-    when(managers.preferenceManager.unlockedPaletteIndexes).thenReturn({});
+    when(managers.preferenceManager.unlockedIndexes(any)).thenReturn({});
     CoinsManager.suicide();
   });
 
@@ -43,7 +45,8 @@ void main() {
   });
 
   test("Purchased palettes are unlocked", () {
-    when(managers.preferenceManager.unlockedPaletteIndexes)
+    when(managers.preferenceManager
+            .unlockedIndexes(PreferenceManager.keyUnlockedPalettes))
         .thenReturn({TargetPalette.neon.index});
     expect(CoinsManager.get.isUnlocked(TargetPalette.neon), true);
   });
@@ -65,27 +68,58 @@ void main() {
   test("unlock fails if the player can't afford it", () {
     expect(CoinsManager.get.unlock(TargetPalette.ocean), false);
     verifyNever(managers.preferenceManager.coins = any);
-    verifyNever(managers.preferenceManager.unlockedPaletteIndexes = any);
+    verifyNever(managers.preferenceManager.setUnlockedIndexes(any, any));
   });
 
   test("unlock spends coins and saves the palette", () {
-    when(managers.preferenceManager.unlockedPaletteIndexes)
+    when(managers.preferenceManager
+            .unlockedIndexes(PreferenceManager.keyUnlockedPalettes))
         .thenReturn({TargetPalette.ocean.index});
     expect(CoinsManager.get.unlock(TargetPalette.neon), true);
     verify(managers.preferenceManager.coins = 50).called(1);
-    verify(managers.preferenceManager.unlockedPaletteIndexes = {
-      TargetPalette.ocean.index,
-      TargetPalette.neon.index,
-    })
-        .called(1);
+    verify(managers.preferenceManager.setUnlockedIndexes(
+      PreferenceManager.keyUnlockedPalettes,
+      {TargetPalette.ocean.index, TargetPalette.neon.index},
+    )).called(1);
   });
 
-  test("stream only emits coin and palette changes", () async {
-    when(managers.preferenceManager.stream).thenAnswer((_) =>
-        Stream.fromIterable(["coins", "difficulty", "unlocked_palettes"]));
+  test("Free target types are unlocked", () {
+    expect(CoinsManager.get.isUnlocked(TargetType.shapes), true);
+  });
+
+  test("Target types are read from their own key", () {
+    when(managers.preferenceManager
+            .unlockedIndexes(PreferenceManager.keyUnlockedPalettes))
+        .thenReturn({TargetType.jewels.index});
+    expect(CoinsManager.get.isUnlocked(TargetType.jewels), false);
+
+    when(managers.preferenceManager
+            .unlockedIndexes(PreferenceManager.keyUnlockedTargetTypes))
+        .thenReturn({TargetType.jewels.index});
+    expect(CoinsManager.get.isUnlocked(TargetType.jewels), true);
+  });
+
+  test("unlock spends coins and saves the target type", () {
+    when(managers.preferenceManager.coins).thenReturn(800);
+    expect(CoinsManager.get.unlock(TargetType.jewels), true);
+    verify(managers.preferenceManager.coins = 50).called(1);
+    verify(managers.preferenceManager.setUnlockedIndexes(
+      PreferenceManager.keyUnlockedTargetTypes,
+      {TargetType.jewels.index},
+    )).called(1);
+  });
+
+  test("stream only emits coin and unlock changes", () async {
+    when(managers.preferenceManager.stream)
+        .thenAnswer((_) => Stream.fromIterable([
+              "coins",
+              "difficulty",
+              "unlocked_palettes",
+              "unlocked_target_types",
+            ]));
     expect(
       await CoinsManager.get.stream.toList(),
-      ["coins", "unlocked_palettes"],
+      ["coins", "unlocked_palettes", "unlocked_target_types"],
     );
   });
 }

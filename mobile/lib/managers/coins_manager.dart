@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
-import 'package:mobile/target_palette.dart';
+import 'package:mobile/unlockable.dart';
 
 /// Tracks the coins players earn by playing, and what they spend them on.
 class CoinsManager {
@@ -20,10 +20,11 @@ class CoinsManager {
   /// Players who purchased "Remove Ads" earn this many times the coins.
   static const adFreeMultiplier = 2;
 
-  /// Emits whenever [balance] or the unlocked palettes change.
+  /// Emits whenever [balance] or what's unlocked changes.
   Stream<String> get stream => PreferenceManager.get.stream.where((key) =>
       key == PreferenceManager.keyCoins ||
-      key == PreferenceManager.keyUnlockedPalettes);
+      key == PreferenceManager.keyUnlockedPalettes ||
+      key == PreferenceManager.keyUnlockedTargetTypes);
 
   int get balance => PreferenceManager.get.coins;
 
@@ -41,28 +42,30 @@ class CoinsManager {
     PreferenceManager.get.coins = balance + amount;
   }
 
-  bool isUnlocked(TargetPalette palette) =>
-      palette.isFree ||
-      PreferenceManager.get.unlockedPaletteIndexes.contains(palette.index);
+  bool isUnlocked(Unlockable item) =>
+      item.isFree ||
+      PreferenceManager.get
+          .unlockedIndexes(item.unlockedKey)
+          .contains(item.index);
 
-  bool canAfford(TargetPalette palette) => balance >= palette.price;
+  bool canAfford(Unlockable item) => balance >= item.price;
 
-  /// Spends [TargetPalette.price] coins to unlock [palette]. Returns true if
-  /// [palette] is unlocked afterwards, and false if the player can't afford
-  /// it.
-  bool unlock(TargetPalette palette) {
-    if (isUnlocked(palette)) {
+  /// Spends [Unlockable.price] coins to unlock [item]. Returns true if [item]
+  /// is unlocked afterwards, and false if the player can't afford it.
+  bool unlock(Unlockable item) {
+    if (isUnlocked(item)) {
       return true;
     }
-    if (!canAfford(palette)) {
+    if (!canAfford(item)) {
       return false;
     }
 
-    PreferenceManager.get.coins = balance - palette.price;
-    PreferenceManager.get.unlockedPaletteIndexes = {
-      ...PreferenceManager.get.unlockedPaletteIndexes,
-      palette.index,
-    };
+    var prefs = PreferenceManager.get;
+    prefs.coins = balance - item.price;
+    prefs.setUnlockedIndexes(item.unlockedKey, {
+      ...prefs.unlockedIndexes(item.unlockedKey),
+      item.index,
+    });
     return true;
   }
 }

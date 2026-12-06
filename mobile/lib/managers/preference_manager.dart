@@ -36,6 +36,7 @@ class PreferenceManager {
   static const keyTargetType = "target_type";
   static const keyCoins = "coins";
   static const keyUnlockedPalettes = "unlocked_palettes";
+  static const keyUnlockedTargetTypes = "unlocked_target_types";
   static const keyDailyRewardDay = "daily_reward_day";
   static const keyDailyRewardStreak = "daily_reward_streak";
 
@@ -203,16 +204,14 @@ class PreferenceManager {
 
   set coins(int value) => _setInt(keyCoins, value);
 
-  /// The indexes of the [TargetPalette]s the player has unlocked with coins.
-  /// Free palettes are never stored here.
-  Set<int> get unlockedPaletteIndexes =>
-      (_prefs.getStringList(keyUnlockedPalettes) ?? [])
-          .map(int.tryParse)
-          .nonNulls
-          .toSet();
+  /// The indexes of the values the player has unlocked with coins, stored
+  /// under [key], such as [keyUnlockedPalettes]. Free values are never
+  /// stored.
+  Set<int> unlockedIndexes(String key) =>
+      (_prefs.getStringList(key) ?? []).map(int.tryParse).nonNulls.toSet();
 
-  set unlockedPaletteIndexes(Set<int> value) => _setStringList(
-      keyUnlockedPalettes, value.map((e) => e.toString()).toList());
+  void setUnlockedIndexes(String key, Set<int> value) =>
+      _setStringList(key, value.map((e) => e.toString()).toList());
 
   /// The day, counted from the Unix epoch, the daily reward was last claimed,
   /// or null if it never has been.

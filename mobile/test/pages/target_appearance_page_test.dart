@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/target_palette.dart';
+import 'package:mobile/target_skin.dart';
 import 'package:mobile/target_type.dart';
 import 'package:mobile/widgets/color_circle.dart';
 import 'package:mobile/widgets/target_circle.dart';
@@ -226,8 +227,13 @@ void main() {
     when(managers.preferenceManager.targetPalette)
         .thenReturn(TargetPalette.custom);
     await pumpPage(tester);
-    // Only the preview's targets.
-    expect(find.byType(TargetCircle), findsNWidgets(12));
+    // Only the preview's targets use the player's skin; the type rows show
+    // their own.
+    expect(
+      find.byWidgetPredicate(
+          (widget) => widget is TargetCircle && widget.skin == null),
+      findsNWidgets(12),
+    );
   });
 
   testWidgets("Palettes and colors are hidden for shapes", (tester) async {
@@ -340,5 +346,91 @@ void main() {
     when(managers.coinsManager.balance).thenReturn(321);
     await pumpPage(tester);
     expect(find.text("321"), findsOneWidget);
+  });
+
+  /// The type tile called [name]; types are listed before palettes.
+  Finder typeTile(String name) => optionTile(name).first;
+
+  testWidgets("Each type previews its own targets", (tester) async {
+    await pumpPage(tester);
+    for (var (name, skinType) in [
+      ("Colours", PaletteSkin),
+      ("Shapes", ShapeSkin),
+      ("Jewels", JewelSkin),
+    ]) {
+      var circles = tester.widgetList<TargetCircle>(find.descendant(
+        of: typeTile(name),
+        matching: find.byType(TargetCircle),
+      ));
+      expect(circles.length, TargetPalette.colorCount, reason: name);
+      expect(circles.every((c) => c.skin.runtimeType == skinType), true,
+          reason: name);
+    }
+  });
+
+  testWidgets("Locked jewels show their price", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetType.jewels)).thenReturn(false);
+    await pumpPage(tester);
+
+    expect(
+      find.descendant(of: typeTile("Jewels"), matching: find.text("750")),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+          of: typeTile("Jewels"), matching: find.byIcon(Icons.lock)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets("Tapping unaffordable jewels explains why", (tester) async {
+    when(managers.coinsManager.balance).thenReturn(700);
+    when(managers.coinsManager.isUnlocked(TargetType.jewels)).thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetType.jewels)).thenReturn(false);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Jewels"));
+
+    expect(find.text("Not Enough Coins"), findsOneWidget);
+    expect(find.textContaining("You need 50 more coins."), findsOneWidget);
+    verifyNever(managers.preferenceManager.targetType = any);
+  });
+
+  testWidgets("Unlocking jewels selects them", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetType.jewels)).thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetType.jewels)).thenReturn(true);
+    when(managers.coinsManager.unlock(TargetType.jewels)).thenReturn(true);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Jewels"));
+    expect(find.text("Unlock Jewels?"), findsOneWidget);
+    expect(
+        find.text("Spend 750 coins to unlock these targets."), findsOneWidget);
+    await tapAndSettle(tester, find.text("Continue"));
+
+    verify(managers.preferenceManager.targetType = TargetType.jewels).called(1);
+    verify(managers.analyticsWrapper.logEvent(
+      name: "target_type_unlocked",
+      parameters: {"target_type": "jewels"},
+    )).called(1);
+  });
+
+  testWidgets("Jewels aren't selected if unlocking fails", (tester) async {
+    when(managers.coinsManager.isUnlocked(TargetType.jewels)).thenReturn(false);
+    when(managers.coinsManager.canAfford(TargetType.jewels)).thenReturn(true);
+    when(managers.coinsManager.unlock(TargetType.jewels)).thenReturn(false);
+    await pumpPage(tester);
+
+    await tapAndSettle(tester, find.text("Jewels"));
+    await tapAndSettle(tester, find.text("Continue"));
+
+    verifyNever(managers.preferenceManager.targetType = any);
+  });
+
+  testWidgets("Unlocked jewels are selected right away", (tester) async {
+    await pumpPage(tester);
+    await tapAndSettle(tester, find.text("Jewels"));
+    expect(find.text("Unlock Jewels?"), findsNothing);
+    verify(managers.preferenceManager.targetType = TargetType.jewels).called(1);
   });
 }

@@ -98,16 +98,24 @@
     }
   },
 
-  "unlockPaletteTitle": "Unlock {palette}?",
-  "@unlockPaletteTitle": {
+  "unlockTitle": "Unlock {name}?",
+  "@unlockTitle": {
     "placeholders": {
-      "palette": {
+      "name": {
         "type": "String",
         "example": "Neon"
       }
     }
   },
   "unlockPaletteMessage": "Spend {price} coins to unlock this palette.",
+  "unlockTargetTypeMessage": "Spend {price} coins to unlock these targets.",
+  "@unlockTargetTypeMessage": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
   "@unlockPaletteMessage": {
     "placeholders": {
       "price": {
@@ -115,9 +123,9 @@
       }
     }
   },
-  "unlockPaletteNotEnoughTitle": "Not Enough Coins",
-  "unlockPaletteNotEnoughMessage": "You need {count} more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!",
-  "@unlockPaletteNotEnoughMessage": {
+  "unlockNotEnoughTitle": "Not Enough Coins",
+  "unlockNotEnoughMessage": "You need {count} more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!",
+  "@unlockNotEnoughMessage": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -138,6 +146,8 @@
   "settingsChooseColorTitle": "Color",
   "settingsChooseColorMessage": "Selecting a color ensures the same target color is always used in the game. If none is selected, a random color is used. This option is only available in the Very Easy difficulty.",
   "settingsChooseShapeTitle": "Shape",
+  "settingsChooseJewelTitle": "Jewel",
+  "settingsChooseJewelMessage": "Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.",
   "settingsChooseShapeMessage": "Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.",
   "settingsMusic": "Music",
   "settingsSoundEffects": "Sound Effects",
@@ -208,5 +218,6 @@
   "targetPaletteOcean": "Ocean",
   "targetPalettePastel": "Pastel",
   "targetTypeColors": "Colors",
-  "targetTypeShapes": "Shapes"
+  "targetTypeShapes": "Shapes",
+  "targetTypeJewels": "Jewels"
 }

@@ -157,8 +157,8 @@ class StringsEn extends Strings {
   }
 
   @override
-  String unlockPaletteTitle(String palette) {
-    return 'Unlock $palette?';
+  String unlockTitle(String name) {
+    return 'Unlock $name?';
   }
 
   @override
@@ -167,10 +167,15 @@ class StringsEn extends Strings {
   }
 
   @override
-  String get unlockPaletteNotEnoughTitle => 'Not Enough Coins';
+  String unlockTargetTypeMessage(int price) {
+    return 'Spend $price coins to unlock these targets.';
+  }
 
   @override
-  String unlockPaletteNotEnoughMessage(int count) {
+  String get unlockNotEnoughTitle => 'Not Enough Coins';
+
+  @override
+  String unlockNotEnoughMessage(int count) {
     return 'You need $count more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!';
   }
 
@@ -210,6 +215,13 @@ class StringsEn extends Strings {
 
   @override
   String get settingsChooseShapeTitle => 'Shape';
+
+  @override
+  String get settingsChooseJewelTitle => 'Jewel';
+
+  @override
+  String get settingsChooseJewelMessage =>
+      'Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.';
 
   @override
   String get settingsChooseShapeMessage =>
@@ -399,6 +411,9 @@ class StringsEn extends Strings {
 
   @override
   String get targetTypeShapes => 'Shapes';
+
+  @override
+  String get targetTypeJewels => 'Jewels';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).

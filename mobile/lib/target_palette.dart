@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
+import 'package:mobile/managers/preference_manager.dart';
+import 'package:mobile/unlockable.dart';
 
 /// The sets of colors targets can be painted with.
 ///
 /// Note that the palette indexes are stored in preferences and should *not*
 /// be changed.
-enum TargetPalette {
+enum TargetPalette with Unlockable {
   standard(
     colors: [
       Color(0xFFFF0000),
@@ -140,12 +142,13 @@ enum TargetPalette {
   /// The palette's preset colors, or null for [custom].
   final List<Color>? colors;
 
-  /// The number of coins needed to unlock this palette; 0 if it's free.
+  @override
   final int price;
 
   const TargetPalette({required this.colors, this.price = 0});
 
-  bool get isFree => price == 0;
+  @override
+  String get unlockedKey => PreferenceManager.keyUnlockedPalettes;
 
   String displayName(BuildContext context) {
     switch (this) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'target_color.dart';
+import 'target_jewel.dart';
 import 'target_shape.dart';
 import 'utils/colors.dart';
 
@@ -107,4 +108,67 @@ class ShapeSkin implements TargetSkin {
           opacity, () => Paint()..color = _color.withValues(alpha: opacity)),
     );
   }
+}
+
+/// A different [TargetJewel] for each slot, with no circle behind them.
+class JewelSkin implements TargetSkin {
+  /// Jewels are drawn a little smaller than their circle, so neighboring
+  /// jewels don't touch.
+  static const _sizeFactor = 0.92;
+
+  static const _sparkleColor = Color(0xE6FFFFFF);
+
+  /// Paints shared by every target drawn with this skin, keyed by slot and
+  /// opacity, in drawing order.
+  final _paints = <(int, double), _JewelPaints>{};
+
+  @override
+  Color colorOf(int index) => TargetJewel.of(index).color;
+
+  @override
+  void paint(
+    Canvas canvas, {
+    required int index,
+    required Offset center,
+    required double radius,
+    double opacity = 1,
+  }) {
+    var jewel = TargetJewel.of(index);
+    var paints = _paints.putIfAbsent(
+        (index, opacity), () => _JewelPaints(jewel, opacity, _sparkleColor));
+
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..scale(radius * _sizeFactor);
+    for (var i = 0; i < jewel.facets.length; i++) {
+      canvas.drawPath(jewel.facets[i].$1, paints.facets[i]);
+    }
+    canvas
+      ..drawPath(jewel.table, paints.table)
+      ..drawPath(jewel.sparkle, paints.sparkle)
+      ..drawPath(jewel.outline, paints.outline)
+      ..restore();
+  }
+}
+
+class _JewelPaints {
+  final List<Paint> facets;
+  final Paint table;
+  final Paint sparkle;
+  final Paint outline;
+
+  _JewelPaints(TargetJewel jewel, double opacity, Color sparkleColor)
+      : facets = jewel.facets
+            .map((facet) => _fill(facet.$2, opacity))
+            .toList(growable: false),
+        table = _fill(jewel.tableColor, opacity),
+        sparkle = _fill(sparkleColor, opacity),
+        outline = _fill(jewel.outlineColor, opacity)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = jewel.outlineWidth
+          ..strokeJoin = StrokeJoin.round;
+
+  static Paint _fill(Color color, double opacity) =>
+      Paint()..color = color.withValues(alpha: color.a * opacity);
 }

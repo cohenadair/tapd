@@ -13,15 +13,19 @@ class TargetCircle extends StatelessWidget {
   /// The width and height of the target; null to fill its parent.
   final double? size;
 
+  /// Draws the target in place of the player's skin, such as to preview a
+  /// type of target they haven't chosen.
+  final TargetSkin? skin;
+
   // Not const: the skin is read in build, so an identical const instance
   // would skip rebuilding when the player changes it.
   // ignore: prefer_const_constructors_in_immutables
-  TargetCircle(this.index, {super.key, this.size});
+  TargetCircle(this.index, {super.key, this.size, this.skin});
 
   @override
   Widget build(BuildContext context) {
     var paint = CustomPaint(
-      painter: _TargetPainter(PreferenceManager.get.targetSkin, index),
+      painter: _TargetPainter(skin ?? PreferenceManager.get.targetSkin, index),
     );
     return size == null
         ? SizedBox.expand(child: paint)

@@ -8,6 +8,7 @@ import '../managers/coins_manager.dart';
 import '../managers/preference_manager.dart';
 import '../target_palette.dart';
 import '../target_type.dart';
+import '../unlockable.dart';
 import '../utils/alert_utils.dart';
 import '../utils/colors.dart';
 import '../widgets/coin_balance.dart';
@@ -19,8 +20,8 @@ import '../widgets/custom_colors_sheet.dart';
 import '../widgets/target_row.dart';
 
 /// Lets players choose the type of targets and, for colored targets, a
-/// palette and, for the custom palette, individual colors. Some palettes are
-/// unlocked with coins.
+/// palette and, for the custom palette, individual colors. Some types and
+/// palettes are unlocked with coins.
 class TargetAppearancePage extends StatelessWidget {
   static const _previewTargetSize = 48.0;
   static const _paletteTargetSize = 20.0;
@@ -102,11 +103,53 @@ class TargetAppearancePage extends StatelessWidget {
   }
 
   Widget _buildType(BuildContext context, TargetType type) {
+    // Unlocking a type changes coins rather than how targets look, so it
+    // needs its own rebuild.
+    return StreamBuilder(
+      stream: CoinsManager.get.stream,
+      builder: (context, _) => _buildTypeOption(context, type),
+    );
+  }
+
+  Widget _buildTypeOption(BuildContext context, TargetType type) {
+    var skin = type.skin(PreferenceManager.get.targetColors);
     return _buildOption(
       context,
       title: type.displayName(context),
+      subtitle: Padding(
+        padding: insetsTopSmall,
+        child: TargetRow(
+          List.generate(
+            TargetPalette.colorCount,
+            (slot) => TargetCircle(slot, skin: skin),
+          ),
+          size: _paletteTargetSize,
+        ),
+      ),
       isSelected: PreferenceManager.get.targetType == type,
-      onTap: () => PreferenceManager.get.targetType = type,
+      trailing: _buildPrice(context, type),
+      onTap: () => _onTypeTapped(context, type),
+    );
+  }
+
+  void _onTypeTapped(BuildContext context, TargetType type) {
+    if (CoinsManager.get.isUnlocked(type)) {
+      PreferenceManager.get.targetType = type;
+      return;
+    }
+
+    _offerUnlock(
+      context,
+      item: type,
+      name: type.displayName(context),
+      message: Strings.of(context).unlockTargetTypeMessage(type.price),
+      onUnlocked: () {
+        AnalyticsWrapper.get.logEvent(
+          name: "target_type_unlocked",
+          parameters: {"target_type": type.name},
+        );
+        PreferenceManager.get.targetType = type;
+      },
     );
   }
 
@@ -155,9 +198,9 @@ class TargetAppearancePage extends StatelessWidget {
     );
   }
 
-  /// Shown in place of the checkmark on palettes that are still locked.
-  Widget? _buildPrice(BuildContext context, TargetPalette palette) {
-    if (CoinsManager.get.isUnlocked(palette)) {
+  /// Shown in place of the checkmark on options that are still locked.
+  Widget? _buildPrice(BuildContext context, Unlockable item) {
+    if (CoinsManager.get.isUnlocked(item)) {
       return null;
     }
 
@@ -169,7 +212,7 @@ class TargetAppearancePage extends StatelessWidget {
         const CoinIcon(),
         const SizedBox(width: paddingTiny),
         Text(
-          palette.price.toString(),
+          item.price.toString(),
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ],
@@ -180,7 +223,19 @@ class TargetAppearancePage extends StatelessWidget {
   /// it also opens them.
   void _onPaletteTapped(BuildContext context, TargetPalette palette) {
     if (!CoinsManager.get.isUnlocked(palette)) {
-      _offerUnlock(context, palette);
+      _offerUnlock(
+        context,
+        item: palette,
+        name: palette.displayName(context),
+        message: Strings.of(context).unlockPaletteMessage(palette.price),
+        onUnlocked: () {
+          AnalyticsWrapper.get.logEvent(
+            name: "palette_unlocked",
+            parameters: {"palette": palette.name},
+          );
+          PreferenceManager.get.selectTargetPalette(palette);
+        },
+      );
       return;
     }
 
@@ -190,35 +245,37 @@ class TargetAppearancePage extends StatelessWidget {
     }
   }
 
-  void _offerUnlock(BuildContext context, TargetPalette palette) {
+  /// Asks to spend coins on [item], named [name] and explained by [message],
+  /// or says how many more coins are needed. [onUnlocked] is called once
+  /// it's unlocked.
+  void _offerUnlock(
+    BuildContext context, {
+    required Unlockable item,
+    required String name,
+    required String message,
+    required VoidCallback onUnlocked,
+  }) {
     var coins = CoinsManager.get;
-    if (!coins.canAfford(palette)) {
+    if (!coins.canAfford(item)) {
       showInfoDialog(
         context,
-        Strings.of(context).unlockPaletteNotEnoughTitle,
+        Strings.of(context).unlockNotEnoughTitle,
         Strings.of(context)
-            .unlockPaletteNotEnoughMessage(palette.price - coins.balance),
+            .unlockNotEnoughMessage(item.price - coins.balance),
       );
       return;
     }
 
     showContinueDialog(
       context,
-      Strings.of(context).unlockPaletteTitle(palette.displayName(context)),
-      Strings.of(context).unlockPaletteMessage(palette.price),
-      onDismissed: () => _unlock(palette),
+      Strings.of(context).unlockTitle(name),
+      message,
+      onDismissed: () {
+        if (coins.unlock(item)) {
+          onUnlocked();
+        }
+      },
     );
-  }
-
-  void _unlock(TargetPalette palette) {
-    if (!CoinsManager.get.unlock(palette)) {
-      return;
-    }
-    AnalyticsWrapper.get.logEvent(
-      name: "palette_unlocked",
-      parameters: {"palette": palette.name},
-    );
-    PreferenceManager.get.selectTargetPalette(palette);
   }
 
   /// Only the checkmark marks the selected option; the row's text keeps its

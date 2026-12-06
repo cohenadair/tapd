@@ -10,11 +10,11 @@ import 'dart:typed_data' as _i36;
 import 'dart:ui' as _i9;
 
 import 'package:adair_flutter_lib/managers/email_manager.dart' as _i55;
-import 'package:adair_flutter_lib/managers/properties_manager.dart' as _i73;
+import 'package:adair_flutter_lib/managers/properties_manager.dart' as _i74;
 import 'package:adair_flutter_lib/managers/time_manager.dart' as _i32;
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart' as _i34;
 import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart' as _i51;
-import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart' as _i83;
+import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart' as _i84;
 import 'package:audioplayers/audioplayers.dart' as _i4;
 import 'package:confetti/confetti.dart' as _i19;
 import 'package:device_info_plus/device_info_plus.dart' as _i2;
@@ -22,7 +22,7 @@ import 'package:file/file.dart' as _i3;
 import 'package:flame/cache.dart' as _i13;
 import 'package:flame/camera.dart' as _i11;
 import 'package:flame/components.dart' as _i12;
-import 'package:flame/events.dart' as _i82;
+import 'package:flame/events.dart' as _i83;
 import 'package:flame/game.dart' as _i18;
 import 'package:flame/src/components/core/component_tree_root.dart' as _i45;
 import 'package:flame/src/game/game_render_box.dart' as _i15;
@@ -48,15 +48,16 @@ import 'package:mobile/managers/coins_manager.dart' as _i40;
 import 'package:mobile/managers/daily_reward_manager.dart' as _i43;
 import 'package:mobile/managers/orientation_manager.dart' as _i66;
 import 'package:mobile/managers/preference_manager.dart' as _i71;
-import 'package:mobile/managers/properties_manager.dart' as _i74;
-import 'package:mobile/managers/purchases_manager.dart' as _i75;
-import 'package:mobile/managers/stats_manager.dart' as _i81;
+import 'package:mobile/managers/properties_manager.dart' as _i75;
+import 'package:mobile/managers/purchases_manager.dart' as _i76;
+import 'package:mobile/managers/stats_manager.dart' as _i82;
 import 'package:mobile/tapd_game.dart' as _i30;
 import 'package:mobile/tapd_world.dart' as _i10;
 import 'package:mobile/target_color.dart' as _i17;
-import 'package:mobile/target_palette.dart' as _i41;
+import 'package:mobile/target_palette.dart' as _i72;
 import 'package:mobile/target_skin.dart' as _i24;
-import 'package:mobile/target_type.dart' as _i72;
+import 'package:mobile/target_type.dart' as _i73;
+import 'package:mobile/unlockable.dart' as _i41;
 import 'package:mobile/wrappers/audio_pool_wrapper.dart' as _i38;
 import 'package:mobile/wrappers/banner_ad_wrapper.dart' as _i39;
 import 'package:mobile/wrappers/confetti_wrapper.dart' as _i52;
@@ -69,9 +70,9 @@ import 'package:mobile/wrappers/in_app_review_wrapper.dart' as _i63;
 import 'package:mobile/wrappers/package_info_wrapper.dart' as _i67;
 import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart' as _i69;
 import 'package:mobile/wrappers/platform_wrapper.dart' as _i70;
-import 'package:mobile/wrappers/purchases_wrapper.dart' as _i76;
-import 'package:mobile/wrappers/rewarded_ad_wrapper.dart' as _i78;
-import 'package:mobile/wrappers/share_wrapper.dart' as _i80;
+import 'package:mobile/wrappers/purchases_wrapper.dart' as _i77;
+import 'package:mobile/wrappers/rewarded_ad_wrapper.dart' as _i79;
+import 'package:mobile/wrappers/share_wrapper.dart' as _i81;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i35;
 import 'package:package_info_plus/package_info_plus.dart' as _i23;
@@ -88,11 +89,11 @@ import 'package:purchases_flutter/models/subscription_info_wrapper.dart'
     as _i53;
 import 'package:purchases_flutter/models/verification_result.dart' as _i57;
 import 'package:purchases_flutter/object_wrappers.dart' as _i21;
-import 'package:purchases_flutter/purchases_flutter.dart' as _i77;
+import 'package:purchases_flutter/purchases_flutter.dart' as _i78;
 import 'package:share_plus/share_plus.dart' as _i27;
-import 'package:shared_preferences/shared_preferences.dart' as _i79;
+import 'package:shared_preferences/shared_preferences.dart' as _i80;
 import 'package:timezone/timezone.dart' as _i31;
-import 'package:url_launcher/url_launcher.dart' as _i84;
+import 'package:url_launcher/url_launcher.dart' as _i85;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -2753,28 +2754,28 @@ class MockCoinsManager extends _i1.Mock implements _i40.CoinsManager {
       );
 
   @override
-  bool isUnlocked(_i41.TargetPalette? palette) => (super.noSuchMethod(
+  bool isUnlocked(_i41.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #isUnlocked,
-          [palette],
+          [item],
         ),
         returnValue: false,
       ) as bool);
 
   @override
-  bool canAfford(_i41.TargetPalette? palette) => (super.noSuchMethod(
+  bool canAfford(_i41.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #canAfford,
-          [palette],
+          [item],
         ),
         returnValue: false,
       ) as bool);
 
   @override
-  bool unlock(_i41.TargetPalette? palette) => (super.noSuchMethod(
+  bool unlock(_i41.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #unlock,
-          [palette],
+          [item],
         ),
         returnValue: false,
       ) as bool);
@@ -6307,10 +6308,10 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       ) as _i28.Difficulty);
 
   @override
-  _i41.TargetPalette get targetPalette => (super.noSuchMethod(
+  _i72.TargetPalette get targetPalette => (super.noSuchMethod(
         Invocation.getter(#targetPalette),
-        returnValue: _i41.TargetPalette.standard,
-      ) as _i41.TargetPalette);
+        returnValue: _i72.TargetPalette.standard,
+      ) as _i72.TargetPalette);
 
   @override
   List<_i9.Color> get targetColors => (super.noSuchMethod(
@@ -6319,10 +6320,10 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       ) as List<_i9.Color>);
 
   @override
-  _i72.TargetType get targetType => (super.noSuchMethod(
+  _i73.TargetType get targetType => (super.noSuchMethod(
         Invocation.getter(#targetType),
-        returnValue: _i72.TargetType.colors,
-      ) as _i72.TargetType);
+        returnValue: _i73.TargetType.colors,
+      ) as _i73.TargetType);
 
   @override
   _i24.TargetSkin get targetSkin => (super.noSuchMethod(
@@ -6364,12 +6365,6 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       ) as int);
 
   @override
-  Set<int> get unlockedPaletteIndexes => (super.noSuchMethod(
-        Invocation.getter(#unlockedPaletteIndexes),
-        returnValue: <int>{},
-      ) as Set<int>);
-
-  @override
   int get dailyRewardStreak => (super.noSuchMethod(
         Invocation.getter(#dailyRewardStreak),
         returnValue: 0,
@@ -6400,7 +6395,7 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       );
 
   @override
-  set targetType(_i72.TargetType? value) => super.noSuchMethod(
+  set targetType(_i73.TargetType? value) => super.noSuchMethod(
         Invocation.setter(
           #targetType,
           value,
@@ -6473,15 +6468,6 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       );
 
   @override
-  set unlockedPaletteIndexes(Set<int>? value) => super.noSuchMethod(
-        Invocation.setter(
-          #unlockedPaletteIndexes,
-          value,
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
   set dailyRewardDay(int? value) => super.noSuchMethod(
         Invocation.setter(
           #dailyRewardDay,
@@ -6519,7 +6505,7 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       ) as _i5.Future<void>);
 
   @override
-  List<_i9.Color> colorsFor(_i41.TargetPalette? palette) => (super.noSuchMethod(
+  List<_i9.Color> colorsFor(_i72.TargetPalette? palette) => (super.noSuchMethod(
         Invocation.method(
           #colorsFor,
           [palette],
@@ -6528,7 +6514,7 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
       ) as List<_i9.Color>);
 
   @override
-  void selectTargetPalette(_i41.TargetPalette? palette) => super.noSuchMethod(
+  void selectTargetPalette(_i72.TargetPalette? palette) => super.noSuchMethod(
         Invocation.method(
           #selectTargetPalette,
           [palette],
@@ -6569,13 +6555,38 @@ class MockPreferenceManager extends _i1.Mock implements _i71.PreferenceManager {
         ),
         returnValueForMissingStub: null,
       );
+
+  @override
+  Set<int> unlockedIndexes(String? key) => (super.noSuchMethod(
+        Invocation.method(
+          #unlockedIndexes,
+          [key],
+        ),
+        returnValue: <int>{},
+      ) as Set<int>);
+
+  @override
+  void setUnlockedIndexes(
+    String? key,
+    Set<int>? value,
+  ) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #setUnlockedIndexes,
+          [
+            key,
+            value,
+          ],
+        ),
+        returnValueForMissingStub: null,
+      );
 }
 
 /// A class which mocks [PropertiesManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockLibPropertiesManager extends _i1.Mock
-    implements _i73.PropertiesManager {
+    implements _i74.PropertiesManager {
   MockLibPropertiesManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6682,7 +6693,7 @@ class MockLibPropertiesManager extends _i1.Mock
 /// A class which mocks [PropertiesManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPropertiesManager extends _i1.Mock implements _i74.PropertiesManager {
+class MockPropertiesManager extends _i1.Mock implements _i75.PropertiesManager {
   MockPropertiesManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6788,7 +6799,7 @@ class MockPurchaseResult extends _i1.Mock implements _i21.PurchaseResult {
 /// A class which mocks [PurchasesManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPurchasesManager extends _i1.Mock implements _i75.PurchasesManager {
+class MockPurchasesManager extends _i1.Mock implements _i76.PurchasesManager {
   MockPurchasesManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6835,25 +6846,25 @@ class MockPurchasesManager extends _i1.Mock implements _i75.PurchasesManager {
       ) as _i5.Future<_i65.Package?>);
 
   @override
-  _i5.Future<_i75.RemoveAdsResult> purchaseRemoveAds() => (super.noSuchMethod(
+  _i5.Future<_i76.RemoveAdsResult> purchaseRemoveAds() => (super.noSuchMethod(
         Invocation.method(
           #purchaseRemoveAds,
           [],
         ),
-        returnValue: _i5.Future<_i75.RemoveAdsResult>.value(
-            _i75.RemoveAdsResult.purchased),
-      ) as _i5.Future<_i75.RemoveAdsResult>);
+        returnValue: _i5.Future<_i76.RemoveAdsResult>.value(
+            _i76.RemoveAdsResult.purchased),
+      ) as _i5.Future<_i76.RemoveAdsResult>);
 
   @override
-  _i5.Future<_i75.RestorePurchasesResult> restorePurchases() =>
+  _i5.Future<_i76.RestorePurchasesResult> restorePurchases() =>
       (super.noSuchMethod(
         Invocation.method(
           #restorePurchases,
           [],
         ),
-        returnValue: _i5.Future<_i75.RestorePurchasesResult>.value(
-            _i75.RestorePurchasesResult.success),
-      ) as _i5.Future<_i75.RestorePurchasesResult>);
+        returnValue: _i5.Future<_i76.RestorePurchasesResult>.value(
+            _i76.RestorePurchasesResult.success),
+      ) as _i5.Future<_i76.RestorePurchasesResult>);
 
   @override
   _i5.Future<String> userId() => (super.noSuchMethod(
@@ -6874,7 +6885,7 @@ class MockPurchasesManager extends _i1.Mock implements _i75.PurchasesManager {
 /// A class which mocks [PurchasesWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPurchasesWrapper extends _i1.Mock implements _i76.PurchasesWrapper {
+class MockPurchasesWrapper extends _i1.Mock implements _i77.PurchasesWrapper {
   MockPurchasesWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -6891,7 +6902,7 @@ class MockPurchasesWrapper extends _i1.Mock implements _i76.PurchasesWrapper {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setLogLevel(_i77.LogLevel? logLevel) => (super.noSuchMethod(
+  _i5.Future<void> setLogLevel(_i78.LogLevel? logLevel) => (super.noSuchMethod(
         Invocation.method(
           #setLogLevel,
           [logLevel],
@@ -7078,7 +7089,7 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
 /// A class which mocks [RewardedAdWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockRewardedAdWrapper extends _i1.Mock implements _i78.RewardedAdWrapper {
+class MockRewardedAdWrapper extends _i1.Mock implements _i79.RewardedAdWrapper {
   MockRewardedAdWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -7107,7 +7118,7 @@ class MockRewardedAdWrapper extends _i1.Mock implements _i78.RewardedAdWrapper {
 /// A class which mocks [SharedPreferences].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockSharedPreferences extends _i1.Mock implements _i79.SharedPreferences {
+class MockSharedPreferences extends _i1.Mock implements _i80.SharedPreferences {
   MockSharedPreferences() {
     _i1.throwOnMissingStub(this);
   }
@@ -7288,7 +7299,7 @@ class MockSharedPreferences extends _i1.Mock implements _i79.SharedPreferences {
 /// A class which mocks [ShareWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockShareWrapper extends _i1.Mock implements _i80.ShareWrapper {
+class MockShareWrapper extends _i1.Mock implements _i81.ShareWrapper {
   MockShareWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -7318,7 +7329,7 @@ class MockShareWrapper extends _i1.Mock implements _i80.ShareWrapper {
 /// A class which mocks [StatsManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockStatsManager extends _i1.Mock implements _i81.StatsManager {
+class MockStatsManager extends _i1.Mock implements _i82.StatsManager {
   MockStatsManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -7457,7 +7468,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
 /// A class which mocks [TapDownEvent].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTapDownEvent extends _i1.Mock implements _i82.TapDownEvent {
+class MockTapDownEvent extends _i1.Mock implements _i83.TapDownEvent {
   MockTapDownEvent() {
     _i1.throwOnMissingStub(this);
   }
@@ -8119,7 +8130,7 @@ class MockTarget extends _i1.Mock implements _i48.Target {
       );
 
   @override
-  void onTapDown(_i82.TapDownEvent? event) => super.noSuchMethod(
+  void onTapDown(_i83.TapDownEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onTapDown,
           [event],
@@ -8759,7 +8770,7 @@ class MockTarget extends _i1.Mock implements _i48.Target {
       );
 
   @override
-  void onLongTapDown(_i82.TapDownEvent? event) => super.noSuchMethod(
+  void onLongTapDown(_i83.TapDownEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onLongTapDown,
           [event],
@@ -8768,7 +8779,7 @@ class MockTarget extends _i1.Mock implements _i48.Target {
       );
 
   @override
-  void onTapUp(_i82.TapUpEvent? event) => super.noSuchMethod(
+  void onTapUp(_i83.TapUpEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onTapUp,
           [event],
@@ -8777,7 +8788,7 @@ class MockTarget extends _i1.Mock implements _i48.Target {
       );
 
   @override
-  void onTapCancel(_i82.TapCancelEvent? event) => super.noSuchMethod(
+  void onTapCancel(_i83.TapCancelEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onTapCancel,
           [event],
@@ -10192,7 +10203,7 @@ class MockTimeManager extends _i1.Mock implements _i32.TimeManager {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockUrlLauncherWrapper extends _i1.Mock
-    implements _i83.UrlLauncherWrapper {
+    implements _i84.UrlLauncherWrapper {
   MockUrlLauncherWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -10209,11 +10220,11 @@ class MockUrlLauncherWrapper extends _i1.Mock
   @override
   _i5.Future<bool> launch(
     String? url, {
-    _i84.LaunchMode? mode = _i84.LaunchMode.platformDefault,
-    _i84.WebViewConfiguration? webViewConfiguration =
-        const _i84.WebViewConfiguration(),
-    _i84.BrowserConfiguration? browserConfiguration =
-        const _i84.BrowserConfiguration(),
+    _i85.LaunchMode? mode = _i85.LaunchMode.platformDefault,
+    _i85.WebViewConfiguration? webViewConfiguration =
+        const _i85.WebViewConfiguration(),
+    _i85.BrowserConfiguration? browserConfiguration =
+        const _i85.BrowserConfiguration(),
     String? webOnlyWindowName,
   }) =>
       (super.noSuchMethod(

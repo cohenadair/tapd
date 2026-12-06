@@ -332,11 +332,11 @@ abstract class Strings {
   /// **'Come back tomorrow for +{count}'**
   String dailyRewardClaimed(int count);
 
-  /// No description provided for @unlockPaletteTitle.
+  /// No description provided for @unlockTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock {palette}?'**
-  String unlockPaletteTitle(String palette);
+  /// **'Unlock {name}?'**
+  String unlockTitle(String name);
 
   /// No description provided for @unlockPaletteMessage.
   ///
@@ -344,17 +344,23 @@ abstract class Strings {
   /// **'Spend {price} coins to unlock this palette.'**
   String unlockPaletteMessage(int price);
 
-  /// No description provided for @unlockPaletteNotEnoughTitle.
+  /// No description provided for @unlockTargetTypeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend {price} coins to unlock these targets.'**
+  String unlockTargetTypeMessage(int price);
+
+  /// No description provided for @unlockNotEnoughTitle.
   ///
   /// In en, this message translates to:
   /// **'Not Enough Coins'**
-  String get unlockPaletteNotEnoughTitle;
+  String get unlockNotEnoughTitle;
 
-  /// No description provided for @unlockPaletteNotEnoughMessage.
+  /// No description provided for @unlockNotEnoughMessage.
   ///
   /// In en, this message translates to:
   /// **'You need {count} more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!'**
-  String unlockPaletteNotEnoughMessage(int count);
+  String unlockNotEnoughMessage(int count);
 
   /// No description provided for @popupNice.
   ///
@@ -427,6 +433,18 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Shape'**
   String get settingsChooseShapeTitle;
+
+  /// No description provided for @settingsChooseJewelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jewel'**
+  String get settingsChooseJewelTitle;
+
+  /// No description provided for @settingsChooseJewelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.'**
+  String get settingsChooseJewelMessage;
 
   /// No description provided for @settingsChooseShapeMessage.
   ///
@@ -775,6 +793,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Shapes'**
   String get targetTypeShapes;
+
+  /// No description provided for @targetTypeJewels.
+  ///
+  /// In en, this message translates to:
+  /// **'Jewels'**
+  String get targetTypeJewels;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {
