@@ -47,6 +47,25 @@ void main() {
     );
   });
 
+  testWidgets("Button is in the same row as the title", (tester) async {
+    // Aligned to the top, so the card is only as tall as its row.
+    await pumpContext(
+      tester,
+      (_) => const Scaffold(
+        body: Align(alignment: Alignment.topCenter, child: RemoveAdsCard()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    var button = tester.getRect(find.byType(FilledButton));
+    var title = tester.getRect(find.text("Go ad-free"));
+    var subtitle = tester.getRect(
+      find.text("No ads, plus 2x coins forever", findRichText: true),
+    );
+    expect(button.left, greaterThan(subtitle.right));
+    expect(button.top, lessThan(subtitle.bottom));
+    expect(button.bottom, greaterThan(title.top));
+  });
+
   testWidgets("Button is shown with price", (tester) async {
     await pumpCard(tester);
     expect(find.text("\$4.99"), findsOneWidget);
@@ -222,7 +241,7 @@ void main() {
 
     final loadingRight = tester.getTopRight(find.byType(Loading)).dx;
     final buttonLeft = tester.getTopLeft(find.byType(FilledButton)).dx;
-    expect(buttonLeft - loadingRight, paddingDefault);
+    expect(buttonLeft - loadingRight, paddingSmall);
 
     completer.complete(RemoveAdsResult.purchased);
     await tester.pumpAndSettle();

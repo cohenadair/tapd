@@ -109,6 +109,19 @@ void main() {
     );
   });
 
+  testWidgets("Remove Ads card fits on a narrow screen", (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    // A layout overflow would fail the test with an exception.
+    expect(tester.takeException(), isNull);
+    expect(find.text("Go ad-free"), findsOneWidget);
+  });
+
   testWidgets("Ad banner is at the top", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.pumpAndSettle();

@@ -12,8 +12,9 @@ import 'package:mobile/utils/colors.dart';
 import 'package:mobile/utils/text_utils.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-/// A card that offers the "Remove Ads" purchase, with its perks beside an icon
-/// and its price on a coin-colored button below them. Nothing is shown if the user has already purchased it. If
+/// A card that offers the "Remove Ads" purchase: an icon, its perks, and its
+/// price on a coin-colored button, in one row. Nothing is shown if the user
+/// has already purchased it. If
 /// the product couldn't be loaded (for example, when offline), the button is
 /// still shown without a price, and loading is retried when it is pressed.
 class RemoveAdsCard extends StatefulWidget {
@@ -64,38 +65,24 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
         margin: insetsZero,
         child: Padding(
           padding: insetsDefault,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(),
-              _buildPurchase(),
-            ],
-          ),
+          child: _buildContent(),
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  /// The perks take whatever width the icon and button leave, wrapping
+  /// onto more lines as needed.
+  Widget _buildContent() {
     return Row(
       children: [
         _buildIcon(),
         const SizedBox(width: paddingDefault),
         Expanded(child: _buildText()),
+        const SizedBox(width: paddingSmall),
+        _buildLoading(),
+        _buildButton(),
       ],
-    );
-  }
-
-  Widget _buildPurchase() {
-    return Padding(
-      padding: insetsTopSmall,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          _buildLoading(),
-          _buildButton(),
-        ],
-      ),
     );
   }
 
@@ -110,6 +97,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
 
   Widget _buildText() {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TitleMediumBoldText(Strings.of(context).menuRemoveAdsTitle),
@@ -167,7 +155,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
   Widget _buildLoading() {
     return EmptyOr(
       isShowing: _isPurchasing,
-      padding: insetsRightDefault,
+      padding: insetsRightSmall,
       builder: (_) => const Loading.minimized(),
     );
   }
