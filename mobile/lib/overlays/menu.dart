@@ -69,7 +69,6 @@ class _MenuState extends State<Menu> {
         childBuilder: (context) {
           _navigatorContext ??= context;
           return [
-            _buildAdBanner(),
             _buildTopBar(context),
             const Spacer(),
             _buildTitle(context),
@@ -82,6 +81,7 @@ class _MenuState extends State<Menu> {
             _buildOptions(context),
             _buildReward(),
             _buildStats(),
+            _buildAdBanner(),
             const Spacer(),
             _buildFeedbackButton(context),
           ];
@@ -92,7 +92,7 @@ class _MenuState extends State<Menu> {
 
   Widget _buildAdBanner() {
     return const Padding(
-      padding: insetsBottomSmall,
+      padding: insetsVerticalSmall,
       child: AdBanner(),
     );
   }

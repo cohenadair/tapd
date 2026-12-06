@@ -7,6 +7,7 @@ import 'package:mobile/overlays/menu.dart';
 import 'package:mobile/pages/feedback_page.dart';
 import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
+import 'package:mobile/widgets/ad_banner.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
@@ -104,6 +105,20 @@ void main() {
     expect(
       tester.getBottomLeft(find.text("Play")).dy,
       lessThan(tester.getTopLeft(find.text("Games (Normal)")).dy),
+    );
+  });
+
+  testWidgets("Ad banner is between the stats and feedback", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.byType(AdBanner)).dy,
+      greaterThan(tester.getBottomLeft(find.text("Games (Normal)")).dy),
+    );
+    expect(
+      tester.getBottomLeft(find.byType(AdBanner)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text("Send Feedback")).dy),
     );
   });
 
