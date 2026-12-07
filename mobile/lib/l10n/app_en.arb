@@ -257,6 +257,30 @@
   },
   "targetColorsUseDefaults": "Use Defaults",
   "targetColorsDone": "Done",
+  "targetAppearanceResetTitle": "Reset Targets?",
+  "targetAppearanceResetMessage": "Targets go back to the default colors, and your custom colors are erased.",
+  "targetChoiceLabel": "{choice} {number}",
+  "@targetChoiceLabel": {
+    "placeholders": {
+      "choice": {
+        "type": "String",
+        "example": "Shape"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "targetSwatchTitle": "Swatch {number}",
+  "@targetSwatchTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreboardPause": "Pause",
+  "scoreboardResume": "Resume",
   "targetPaletteStandard": "Default",
   "targetPaletteColorBlindFriendly": "Color-Blind Friendly",
   "targetPaletteCustom": "Custom",

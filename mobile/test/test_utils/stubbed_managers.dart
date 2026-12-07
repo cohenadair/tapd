@@ -67,6 +67,7 @@ class StubbedManagers {
   late final MockPackageInfoWrapper packageInfoWrapper;
   late final MockPlatformWrapper platformWrapper;
   late final MockPlatformDispatcherWrapper platformDispatcherWrapper;
+  late final MockAccessibilityFeatures accessibilityFeatures;
   late final MockPurchasesWrapper purchasesWrapper;
   late final MockRewardedAdWrapper rewardedAdWrapper;
   late final MockShareWrapper shareWrapper;
@@ -197,6 +198,11 @@ class StubbedManagers {
     PlatformWrapper.set(platformWrapper);
 
     platformDispatcherWrapper = MockPlatformDispatcherWrapper();
+    accessibilityFeatures = MockAccessibilityFeatures();
+    when(accessibilityFeatures.reduceMotion).thenReturn(false);
+    when(accessibilityFeatures.disableAnimations).thenReturn(false);
+    when(platformDispatcherWrapper.accessibilityFeatures)
+        .thenReturn(accessibilityFeatures);
     PlatformDispatcherWrapper.set(platformDispatcherWrapper);
 
     purchasesWrapper = MockPurchasesWrapper();

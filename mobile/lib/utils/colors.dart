@@ -3,7 +3,15 @@ import 'package:material_ui/material_ui.dart';
 const colorGame = Color(0xFF333333);
 const colorCard = Color(0xFF404040);
 const colorLightText = Color(0xFFFAF9F6);
-const colorErrorText = Colors.red;
+
+/// Light enough to read as small text on [colorGame].
+const colorErrorText = Color(0xFFEF9A9A);
+
+/// Dark enough for [colorLightText] to be read on it.
+const colorErrorBackground = Color(0xFFC62828);
+
+/// The app's lavender, lightened enough to read as small text on [colorCard].
+const colorPrimaryOnCard = Color(0xFFD0ACFF);
 const colorFps = Colors.green;
 
 /// Shapes are a little dimmer than text, so a screen full of them is easier on

@@ -449,6 +449,29 @@ class StringsEn extends Strings {
   String get targetColorsDone => 'Done';
 
   @override
+  String get targetAppearanceResetTitle => 'Reset Targets?';
+
+  @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colors, and your custom colors are erased.';
+
+  @override
+  String targetChoiceLabel(String choice, int number) {
+    return '$choice $number';
+  }
+
+  @override
+  String targetSwatchTitle(int number) {
+    return 'Swatch $number';
+  }
+
+  @override
+  String get scoreboardPause => 'Pause';
+
+  @override
+  String get scoreboardResume => 'Resume';
+
+  @override
   String get targetPaletteStandard => 'Default';
 
   @override
@@ -502,6 +525,10 @@ class StringsEnAu extends StringsEn {
   }
 
   @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colours, and your custom colours are erased.';
+
+  @override
   String get targetPaletteColorBlindFriendly => 'Colour-Blind Friendly';
 
   @override
@@ -528,6 +555,10 @@ class StringsEnCa extends StringsEn {
   }
 
   @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colours, and your custom colours are erased.';
+
+  @override
   String get targetPaletteColorBlindFriendly => 'Colour-Blind Friendly';
 
   @override
@@ -552,6 +583,10 @@ class StringsEnGb extends StringsEn {
   String targetColorTitle(int number) {
     return 'Colour $number';
   }
+
+  @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colours, and your custom colours are erased.';
 
   @override
   String get targetPaletteColorBlindFriendly => 'Colour-Blind Friendly';

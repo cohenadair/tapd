@@ -27,6 +27,10 @@ class TargetAppearancePage extends StatelessWidget {
   static const _paletteTargetSize = 20.0;
   static const _previewElevation = 0.0;
 
+  /// Stops the preview growing with a tablet's width, which would push the
+  /// options off the screen.
+  static const _previewMaxWidth = 400.0;
+
   /// The target slots in the preview, arranged like a few rows of a game.
   static const _previewSlots = [0, 3, 5, 1, 6, 2, 7, 4, 2, 0, 4, 6];
   static const _previewColumns = 4;
@@ -71,19 +75,24 @@ class TargetAppearancePage extends StatelessWidget {
   }
 
   Widget _buildPreview() {
-    return Card(
-      color: colorCard,
-      elevation: _previewElevation,
-      margin: insetsDefault,
-      child: Padding(
-        padding: insetsDefault,
-        child: CircleGrid(
-          _previewSlots
-              .map((slot) => Center(
-                    child: TargetCircle(slot, size: _previewTargetSize),
-                  ))
-              .toList(),
-          columns: _previewColumns,
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _previewMaxWidth),
+        child: Card(
+          color: colorCard,
+          elevation: _previewElevation,
+          margin: insetsDefault,
+          child: Padding(
+            padding: insetsDefault,
+            child: CircleGrid(
+              _previewSlots
+                  .map((slot) => Center(
+                        child: TargetCircle(slot, size: _previewTargetSize),
+                      ))
+                  .toList(),
+              columns: _previewColumns,
+            ),
+          ),
         ),
       ),
     );
@@ -300,6 +309,17 @@ class TargetAppearancePage extends StatelessWidget {
     );
   }
 
+  /// Asks first, since custom colors can't be brought back.
+  void _confirmReset(BuildContext context) {
+    showContinueDialog(
+      context,
+      Strings.of(context).targetAppearanceResetTitle,
+      Strings.of(context).targetAppearanceResetMessage,
+      continueLabel: Strings.of(context).targetAppearanceReset,
+      onDismissed: PreferenceManager.get.resetTargetAppearance,
+    );
+  }
+
   /// Resets everything on the page, so it's at the bottom of the page rather
   /// than in one of its sections: after the options, or at the bottom of the
   /// screen when they don't fill it.
@@ -313,8 +333,8 @@ class TargetAppearancePage extends StatelessWidget {
             bottom: paddingDefault + MediaQuery.of(context).padding.bottom,
           ),
           child: FilledButton(
-            onPressed: AudioManager.get
-                .onButtonPressed(PreferenceManager.get.resetTargetAppearance),
+            onPressed:
+                AudioManager.get.onButtonPressed(() => _confirmReset(context)),
             child: Text(Strings.of(context).targetAppearanceReset),
           ),
         ),

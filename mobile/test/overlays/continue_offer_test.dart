@@ -280,4 +280,16 @@ void main() {
 
     verify(world.declineContinue()).called(1);
   });
+
+  testWidgets("Offer scrolls when it doesn't fit", (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(320, 300);
+    addTearDown(tester.view.reset);
+    await pumpOffer(tester);
+
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text("No Thanks"));
+    await tapAndSettle(tester, find.text("No Thanks"));
+    verify(world.declineContinue()).called(1);
+  });
 }

@@ -8,6 +8,7 @@ import 'target_jewel.dart';
 import 'target_shape.dart';
 import 'target_sticker.dart';
 import 'utils/colors.dart';
+import 'utils/motion.dart';
 
 /// Draws targets. Everything that shows a target (the game, the scoreboard,
 /// and settings) draws it through the player's current skin, from
@@ -190,18 +191,25 @@ class JewelSkin extends TargetSkin {
       ..restore();
   }
 
-  /// Sparkles burst from the jewel.
+  /// Sparkles burst from the jewel, unless motion is reduced.
   @override
-  PositionComponent hitEffect({required int index, required double radius}) =>
-      JewelSparkle(jewel: TargetJewel.of(index), radius: radius);
+  PositionComponent? hitEffect({required int index, required double radius}) =>
+      isMotionReduced
+          ? null
+          : JewelSparkle(jewel: TargetJewel.of(index), radius: radius);
 
-  /// The jewel shatters.
+  /// The jewel shatters, unless motion is reduced.
   @override
-  PositionComponent breakEffect({
+  PositionComponent? breakEffect({
     required int index,
     required double radius,
   }) =>
-      JewelShatter(jewel: TargetJewel.of(index), radius: radius * _sizeFactor);
+      isMotionReduced
+          ? null
+          : JewelShatter(
+              jewel: TargetJewel.of(index),
+              radius: radius * _sizeFactor,
+            );
 }
 
 /// A different [TargetSticker] for each slot, with no circle behind them.

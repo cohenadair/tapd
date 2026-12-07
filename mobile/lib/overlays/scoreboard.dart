@@ -4,6 +4,7 @@ import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/utils/keys.dart';
 import 'package:mobile/utils/theme.dart';
@@ -144,14 +145,23 @@ class _ScoreboardState extends State<Scoreboard> {
       alignment: Alignment.centerRight,
       child: IconButton(
         key: keyPauseResume,
-        icon:
-            _isPaused ? const Icon(Icons.play_arrow) : const Icon(Icons.pause),
+        icon: Icon(
+          _isPaused ? Icons.play_arrow : Icons.pause,
+          semanticLabel: _pauseLabel,
+        ),
         iconSize: _iconSize,
         // The world notifies its listeners when paused, updating the icon.
         onPressed: AudioManager.get.onButtonPressed(
             () => _game.world.scrollingPaused = !_game.world.scrollingPaused),
       ),
     );
+  }
+
+  /// The scoreboard isn't under the app's localizations, so strings are
+  /// looked up directly. These two are the same in every English variant.
+  String get _pauseLabel {
+    var strings = lookupStrings(const Locale("en"));
+    return _isPaused ? strings.scoreboardResume : strings.scoreboardPause;
   }
 
   /// The world notifies on every target hit, but only pausing changes this

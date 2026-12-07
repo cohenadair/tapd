@@ -12,6 +12,7 @@ import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/page_utils.dart';
 import 'package:mobile/widgets/color_picker.dart';
+import 'package:mobile/widgets/preference_switch_tile.dart';
 import 'package:mobile/widgets/target_appearance_builder.dart';
 import 'package:mobile/wrappers/package_info_wrapper.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -45,7 +46,6 @@ class SettingsPage extends StatelessWidget {
             _buildMusic(context),
             _buildSoundEffects(context),
             _buildDailyRewardReminders(context),
-            _buildFps(context),
             _buildDataReset(context),
             const Divider(color: Colors.white10),
             _buildFontLicense(context),
@@ -83,7 +83,8 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
           contentPadding: insetsHorizontalDefault,
-          trailing: ColorPicker(),
+          // Under the title, where there's room for full size tap areas.
+          subtitle: ColorPicker(),
         );
       },
     );
@@ -117,15 +118,6 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFps(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
-      label: Strings.of(context).settingsFps,
-      value: () => PreferenceManager.get.isFpsOn,
-      setValue: (value) => PreferenceManager.get.isFpsOn = value,
-    );
-  }
-
   Widget _buildDataReset(BuildContext context) {
     return ListTile(
       title: Text(
@@ -139,6 +131,7 @@ class SettingsPage extends StatelessWidget {
         context,
         Strings.of(context).settingsResetTitle,
         Strings.of(context).settingsResetMessage,
+        continueLabel: Strings.of(context).targetAppearanceReset,
         onDismissed: () => StatsManager.get.reset(),
       ),
     );
@@ -150,19 +143,10 @@ class SettingsPage extends StatelessWidget {
     required bool Function() value,
     required void Function(bool) setValue,
   }) {
-    return ListTile(
-      contentPadding: insetsHorizontalDefault,
-      title: Text(label),
-      trailing: StreamBuilder(
-        stream: PreferenceManager.get.stream,
-        builder: (context, snapshot) {
-          return Switch(
-            value: value(),
-            onChanged: (value) =>
-                AudioManager.get.onButtonPressed(() => setValue(value))(),
-          );
-        },
-      ),
+    return PreferenceSwitchTile(
+      label: label,
+      value: value,
+      setValue: setValue,
     );
   }
 

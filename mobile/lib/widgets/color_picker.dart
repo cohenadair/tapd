@@ -1,6 +1,7 @@
 import 'package:adair_flutter_lib/res/anim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
+import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/target_color.dart';
 import 'package:mobile/utils/style.dart';
@@ -11,7 +12,6 @@ import 'target_circle.dart';
 
 class ColorPicker extends StatelessWidget {
   static const _colorSize = 30.0;
-  static const _colorSpacing = 5.0;
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +26,14 @@ class ColorPicker extends StatelessWidget {
         return AnimatedOpacity(
           opacity: isEnabled ? 1.0 : opacityDisabled,
           duration: animDurationDefault,
+          // No spacing: each circle's tap area already has space around it.
           child: Wrap(
-            runSpacing: _colorSpacing,
-            spacing: _colorSpacing,
-            children: Difficulty.veryEasy.colors().map((e) {
+            children: Difficulty.veryEasy.colors().indexed.map((e) {
               return _buildColor(
                 context,
-                e,
-                isSelected: e == selectedColor,
+                e.$2,
+                number: e.$1 + 1,
+                isSelected: e.$2 == selectedColor,
                 isEnabled: isEnabled,
               );
             }).toList(),
@@ -46,11 +46,16 @@ class ColorPicker extends StatelessWidget {
   Widget _buildColor(
     BuildContext context,
     TargetColor color, {
+    required int number,
     required bool isSelected,
     required bool isEnabled,
   }) {
     return SelectableCircle(
       TargetCircle(color.index),
+      label: Strings.of(context).targetChoiceLabel(
+        PreferenceManager.get.targetType.chooseTitle(context),
+        number,
+      ),
       size: _colorSize,
       isSelected: isSelected,
       onTap: isEnabled

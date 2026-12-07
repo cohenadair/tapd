@@ -149,4 +149,10 @@ void main() {
       [0, 2, 3, 4],
     );
   });
+
+  testWidgets("Circles are labelled by target type and number", (tester) async {
+    await pumpContext(tester, (_) => ColorPicker());
+    expect(find.bySemanticsLabel("Colour 1"), findsOneWidget);
+    expect(find.bySemanticsLabel("Colour 4"), findsOneWidget);
+  });
 }

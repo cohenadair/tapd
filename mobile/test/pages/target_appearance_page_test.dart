@@ -131,10 +131,22 @@ void main() {
     expect(paletteColors(tester, "Custom"), custom);
   });
 
-  testWidgets("Reset resets the page", (tester) async {
+  testWidgets("Confirming Reset resets the page", (tester) async {
     await pumpPage(tester);
     await tapAndSettle(tester, find.text("Reset"));
+    verifyNever(managers.preferenceManager.resetTargetAppearance());
+
+    await tapAndSettle(tester, find.widgetWithText(TextButton, "Reset"));
     verify(managers.preferenceManager.resetTargetAppearance()).called(1);
+  });
+
+  testWidgets("Cancelling Reset keeps the targets", (tester) async {
+    await pumpPage(tester);
+    await tapAndSettle(tester, find.text("Reset"));
+    expect(find.textContaining("custom colours are erased"), findsOneWidget);
+
+    await tapAndSettle(tester, find.text("Cancel"));
+    verifyNever(managers.preferenceManager.resetTargetAppearance());
   });
 
   testWidgets("Reset is shown for shapes", (tester) async {
@@ -434,5 +446,11 @@ void main() {
     await tapAndSettle(tester, find.text("Jewels"));
     expect(find.text("Unlock Jewels?"), findsNothing);
     verify(managers.preferenceManager.targetType = TargetType.jewels).called(1);
+  });
+
+  testWidgets("Preview doesn't grow with a wide screen", (tester) async {
+    await pumpPage(tester, size: const Size(1376, 2400));
+    expect(tester.getSize(find.byType(Card)).width, 400);
+    expect(tester.getCenter(find.byType(Card)).dx, 688);
   });
 }

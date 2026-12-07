@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// A circle the player can tap to select, outlined while selected, such as a
@@ -7,8 +9,11 @@ class SelectableCircle extends StatelessWidget {
 
   final Widget circle;
 
+  /// Read by screen readers, since a circle has no text of its own.
+  final String label;
+
   /// The circle's width and height; null to fill its parent, such as a grid
-  /// cell.
+  /// cell. A smaller circle still has a full size tap area around it.
   final double? size;
   final bool isSelected;
 
@@ -17,6 +22,7 @@ class SelectableCircle extends StatelessWidget {
 
   const SelectableCircle(
     this.circle, {
+    required this.label,
     this.size,
     required this.isSelected,
     this.onTap,
@@ -24,22 +30,45 @@ class SelectableCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : Colors.transparent,
-            width: _selectedBorderSize,
-          ),
-        ),
-        child: circle,
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      selected: isSelected,
+      label: label,
+      child: GestureDetector(
+        // So the space around a small circle is tappable too.
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: _buildTapArea(context),
       ),
+    );
+  }
+
+  Widget _buildTapArea(BuildContext context) {
+    if (size == null) {
+      return _buildCircle(context);
+    }
+
+    return SizedBox.square(
+      dimension: max(size!, kMinInteractiveDimension),
+      child: Center(child: _buildCircle(context)),
+    );
+  }
+
+  Widget _buildCircle(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : Colors.transparent,
+          width: _selectedBorderSize,
+        ),
+      ),
+      child: circle,
     );
   }
 }

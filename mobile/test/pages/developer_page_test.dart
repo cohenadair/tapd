@@ -8,7 +8,10 @@ import '../test_utils/test_utils.dart';
 void main() {
   late StubbedManagers managers;
 
-  setUp(() => managers = StubbedManagers());
+  setUp(() {
+    managers = StubbedManagers();
+    when(managers.preferenceManager.isFpsOn).thenReturn(false);
+  });
 
   Future<void> openResetDialog(WidgetTester tester) async {
     await pumpContext(tester, (_) => const DeveloperPage());
@@ -31,5 +34,11 @@ void main() {
     await openResetDialog(tester);
     await tapAndSettle(tester, find.text("Cancel"));
     verifyNever(managers.coinsManager.reset());
+  });
+
+  testWidgets("Show FPS can be turned on", (tester) async {
+    await pumpContext(tester, (_) => const DeveloperPage());
+    await tapAndSettle(tester, find.text("Show FPS"));
+    verify(managers.preferenceManager.isFpsOn = true).called(1);
   });
 }

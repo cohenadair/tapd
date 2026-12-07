@@ -50,6 +50,7 @@ import 'package:mockito/annotations.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+@GenerateMocks([AccessibilityFeatures])
 @GenerateMocks([AnalyticsWrapper])
 @GenerateMocks([AndroidFlutterLocalNotificationsPlugin])
 @GenerateMocks([AndroidBuildVersion])

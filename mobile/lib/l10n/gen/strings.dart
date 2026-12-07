@@ -842,6 +842,42 @@ abstract class Strings {
   /// **'Done'**
   String get targetColorsDone;
 
+  /// No description provided for @targetAppearanceResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Targets?'**
+  String get targetAppearanceResetTitle;
+
+  /// No description provided for @targetAppearanceResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets go back to the default colors, and your custom colors are erased.'**
+  String get targetAppearanceResetMessage;
+
+  /// No description provided for @targetChoiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{choice} {number}'**
+  String targetChoiceLabel(String choice, int number);
+
+  /// No description provided for @targetSwatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swatch {number}'**
+  String targetSwatchTitle(int number);
+
+  /// No description provided for @scoreboardPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get scoreboardPause;
+
+  /// No description provided for @scoreboardResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get scoreboardResume;
+
   /// No description provided for @targetPaletteStandard.
   ///
   /// In en, this message translates to:

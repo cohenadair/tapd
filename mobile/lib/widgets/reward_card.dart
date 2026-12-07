@@ -109,11 +109,16 @@ class RewardCard extends StatelessWidget {
 
     return Padding(
       padding: insetsTopDefault,
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: paddingSmall,
-        runSpacing: paddingSmall,
-        children: actions,
+      child: TextButtonTheme(
+        data: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: colorPrimaryOnCard),
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: paddingSmall,
+          runSpacing: paddingSmall,
+          children: actions,
+        ),
       ),
     );
   }

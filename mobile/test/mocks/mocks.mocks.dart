@@ -835,6 +835,82 @@ class _FakeTimeOfDay_67 extends _i1.SmartFake implements _i34.TimeOfDay {
         );
 }
 
+/// A class which mocks [AccessibilityFeatures].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAccessibilityFeatures extends _i1.Mock
+    implements _i9.AccessibilityFeatures {
+  MockAccessibilityFeatures() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  bool get accessibleNavigation => (super.noSuchMethod(
+        Invocation.getter(#accessibleNavigation),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get invertColors => (super.noSuchMethod(
+        Invocation.getter(#invertColors),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get disableAnimations => (super.noSuchMethod(
+        Invocation.getter(#disableAnimations),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get boldText => (super.noSuchMethod(
+        Invocation.getter(#boldText),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get reduceMotion => (super.noSuchMethod(
+        Invocation.getter(#reduceMotion),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get highContrast => (super.noSuchMethod(
+        Invocation.getter(#highContrast),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get onOffSwitchLabels => (super.noSuchMethod(
+        Invocation.getter(#onOffSwitchLabels),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get supportsAnnounce => (super.noSuchMethod(
+        Invocation.getter(#supportsAnnounce),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get autoPlayAnimatedImages => (super.noSuchMethod(
+        Invocation.getter(#autoPlayAnimatedImages),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get autoPlayVideos => (super.noSuchMethod(
+        Invocation.getter(#autoPlayVideos),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get deterministicCursor => (super.noSuchMethod(
+        Invocation.getter(#deterministicCursor),
+        returnValue: false,
+      ) as bool);
+}
+
 /// A class which mocks [AnalyticsWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
@@ -7197,6 +7273,15 @@ class MockPlatformDispatcherWrapper extends _i1.Mock
   MockPlatformDispatcherWrapper() {
     _i1.throwOnMissingStub(this);
   }
+
+  @override
+  _i9.AccessibilityFeatures get accessibilityFeatures => (super.noSuchMethod(
+        Invocation.getter(#accessibilityFeatures),
+        returnValue: _FakeAccessibilityFeatures_47(
+          this,
+          Invocation.getter(#accessibilityFeatures),
+        ),
+      ) as _i9.AccessibilityFeatures);
 
   @override
   _i9.Size get displaySize => (super.noSuchMethod(

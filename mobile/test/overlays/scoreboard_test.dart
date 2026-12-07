@@ -274,4 +274,15 @@ void main() {
     await tapAndSettle(tester, find.byIcon(Icons.pause));
     verify(world.scrollingPaused = true).called(1);
   });
+
+  testWidgets("Pause button is labelled while running", (tester) async {
+    when(world.scrollingPaused).thenReturn(false);
+    await pumpContext(tester, (context) => Scoreboard(game));
+    expect(find.bySemanticsLabel("Pause"), findsOneWidget);
+  });
+
+  testWidgets("Pause button is labelled while paused", (tester) async {
+    await pumpContext(tester, (context) => Scoreboard(game));
+    expect(find.bySemanticsLabel("Resume"), findsOneWidget);
+  });
 }

@@ -7,7 +7,7 @@ const _colorScheme = ColorScheme.dark(
   surface: colorGame,
   onSurface: colorLightText,
   error: colorErrorText,
-  onError: colorLightText,
+  onError: colorGame,
 );
 
 /// [style] in the bundled Quicksand Bold. The theme's font family only

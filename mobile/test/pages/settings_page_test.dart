@@ -180,12 +180,12 @@ void main() {
   testWidgets("Stats reset dialog is shown", (tester) async {
     await pumpContext(tester, (_) => SettingsPage());
     await tapAndSettle(tester, find.text("Reset Stats"));
-    expect(find.text("Continue"), findsOneWidget);
+    expect(find.text("Reset"), findsOneWidget);
 
     // Clear dialog.
     when(managers.statsManager.reset()).thenAnswer((_) {});
-    await tapAndSettle(tester, find.text("Continue"));
-    expect(find.text("Continue"), findsNothing);
+    await tapAndSettle(tester, find.text("Reset"));
+    expect(find.text("Reset"), findsNothing);
     verify(managers.statsManager.reset()).called(1);
   });
 
@@ -267,5 +267,16 @@ void main() {
     completer.complete(RestorePurchasesResult.success);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets("Tapping a switch row toggles it", (tester) async {
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Music"));
+    verify(managers.preferenceManager.isMusicOn = true).called(1);
+  });
+
+  testWidgets("Show FPS isn't a player setting", (tester) async {
+    await pumpSettings(tester);
+    expect(find.text("Show FPS"), findsNothing);
   });
 }

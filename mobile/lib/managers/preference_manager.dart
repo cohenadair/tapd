@@ -28,7 +28,10 @@ class PreferenceManager {
   static const keyUserEmail = "user_email";
   static const keyMusicOn = "is_music_on";
   static const keySoundOn = "is_sound_on";
-  static const keyFpsOn = "is_fps_on";
+
+  /// Not the key of the "Show FPS" setting players used to have, so anyone
+  /// who turned it on isn't left unable to turn it off.
+  static const keyFpsOn = "preferenceKeyDeveloperFpsOn";
   static const keyDifficultyStats = "difficulty_stats";
   static const keyDidOnboard = "did_onboard_user";
   static const keyTargetPalette = "target_palette";

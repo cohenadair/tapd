@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/game_popup.dart';
 import 'package:mobile/tapd_world.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/utils/motion.dart';
 import 'package:mobile/utils/theme.dart';
 import 'package:mobile/widgets/localized_material_app.dart';
 
@@ -20,7 +21,8 @@ class GamePopups extends StatefulWidget {
   State<GamePopups> createState() => _GamePopupsState();
 }
 
-class _GamePopupsState extends State<GamePopups> {
+class _GamePopupsState extends State<GamePopups>
+    with SingleTickerProviderStateMixin {
   static const _duration = Duration(milliseconds: 900);
 
   /// Where the popup is shown: centered, a little above the middle of the
@@ -54,21 +56,27 @@ class _GamePopupsState extends State<GamePopups> {
 
   late final StreamSubscription<GamePopup> _subscription;
 
-  GamePopup? _popup;
+  /// Keeps its length when the system turns animations off. It would
+  /// otherwise be cut so short that the popup couldn't be read.
+  late final AnimationController _controller;
 
-  /// Changes with every popup, so a popup shown twice in a row animates
-  /// again.
-  var _popupCount = 0;
+  GamePopup? _popup;
 
   @override
   void initState() {
     super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: _duration,
+      animationBehavior: AnimationBehavior.preserve,
+    )..addStatusListener(_onAnimationStatus);
     _subscription = widget.world.popups.listen(_onPopup);
   }
 
   @override
   void dispose() {
     _subscription.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -87,24 +95,31 @@ class _GamePopupsState extends State<GamePopups> {
 
     return Align(
       alignment: _alignment,
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey(_popupCount),
-        tween: Tween(begin: 0, end: 1),
-        duration: _duration,
-        onEnd: () => setState(() => _popup = null),
-        builder: (context, progress, child) => Opacity(
-          opacity: _opacity(progress),
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              _buildRing(context, popup, progress),
-              Transform.scale(scale: _scale(progress), child: child),
-            ],
-          ),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) => Opacity(
+          opacity: _opacity(_controller.value),
+          child: _buildMotion(context, popup, child!),
         ),
         child: _buildHalo(context, popup),
       ),
+    );
+  }
+
+  /// Pops the text in with a rippling ring, or only fades it away if motion
+  /// is reduced.
+  Widget _buildMotion(BuildContext context, GamePopup popup, Widget child) {
+    if (isMotionReduced) {
+      return child;
+    }
+
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        _buildRing(context, popup, _controller.value),
+        Transform.scale(scale: _scale(_controller.value), child: child),
+      ],
     );
   }
 
@@ -204,9 +219,13 @@ class _GamePopupsState extends State<GamePopups> {
     if (!mounted) {
       return;
     }
-    setState(() {
-      _popup = popup;
-      _popupCount++;
-    });
+    setState(() => _popup = popup);
+    _controller.forward(from: 0);
+  }
+
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      setState(() => _popup = null);
+    }
   }
 }

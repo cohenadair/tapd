@@ -70,8 +70,9 @@ class _ContinueOfferState extends State<ContinueOffer> {
     return OverlayScaffold(
       backgroundOpacity: _backgroundOpacity,
       builder: (context) => SafeArea(
+        // Scrolls if it doesn't fit, such as with large text on a small phone.
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: insetsDefault,
             child: Column(
               mainAxisSize: MainAxisSize.min,

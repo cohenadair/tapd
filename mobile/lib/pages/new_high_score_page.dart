@@ -8,6 +8,7 @@ import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/stats_manager.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/utils/motion.dart';
 import 'package:mobile/utils/share_utils.dart';
 import 'package:mobile/utils/theme.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
@@ -44,7 +45,9 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     super.initState();
     _confettiController =
         ConfettiWrapper.get.newConfettiController(duration: _confettiDuration);
-    _confettiController.play();
+    if (!isMotionReduced) {
+      _confettiController.play();
+    }
   }
 
   @override

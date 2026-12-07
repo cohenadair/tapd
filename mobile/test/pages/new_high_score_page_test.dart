@@ -112,4 +112,16 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     expect(find.byType(CloseButton), findsNothing);
   });
+
+  testWidgets("Confetti doesn't play when motion is reduced", (tester) async {
+    when(managers.accessibilityFeatures.reduceMotion).thenReturn(true);
+    await pumpPage(tester);
+    expect(
+      tester
+          .widget<ConfettiWidget>(find.byType(ConfettiWidget))
+          .confettiController
+          .state,
+      isNot(ConfettiControllerState.playing),
+    );
+  });
 }

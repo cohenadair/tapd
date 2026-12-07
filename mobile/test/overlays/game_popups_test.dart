@@ -12,11 +12,12 @@ import '../test_utils/stubbed_managers.dart';
 import '../test_utils/test_utils.dart';
 
 void main() {
+  late StubbedManagers managers;
   late MockTapdWorld world;
   late StreamController<GamePopup> controller;
 
   setUp(() {
-    StubbedManagers();
+    managers = StubbedManagers();
     controller = StreamController<GamePopup>.broadcast();
     world = MockTapdWorld();
     when(world.popups).thenAnswer((_) => controller.stream);
@@ -71,5 +72,39 @@ void main() {
     );
     expect(await colorOf(GamePopup.legendary, "Legendary!"), colorCoin);
     expect(await colorOf(GamePopup.newBest, "New Best!"), colorCoin);
+  });
+
+  testWidgets("Popup only fades when motion is reduced", (tester) async {
+    when(managers.accessibilityFeatures.reduceMotion).thenReturn(true);
+    await pumpContext(tester, (_) => GamePopups(world));
+    await tester.pumpAndSettle();
+
+    controller.add(GamePopup.nice);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text("Nice!"), findsOneWidget);
+    expect(
+      find.ancestor(of: find.text("Nice!"), matching: find.byType(Stack)),
+      isNot(findsWidgets),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text("Nice!"), findsNothing);
+  });
+
+  testWidgets("Popup stays readable with animations off", (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpContext(tester, (_) => GamePopups(world));
+    await tester.pumpAndSettle();
+
+    controller.add(GamePopup.nice);
+    // The animation starts timing on its first frame.
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text("Nice!"), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 }

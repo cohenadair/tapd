@@ -11,7 +11,7 @@ void showErrorSnackBar(BuildContext context, String errorMessage) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text(errorMessage, style: const TextStyle(color: colorLightText)),
     duration: const Duration(seconds: snackBarDurationDefault),
-    backgroundColor: Colors.red,
+    backgroundColor: colorErrorBackground,
   ));
 }
 

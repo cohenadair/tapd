@@ -1,3 +1,4 @@
+import 'test_utils/stubbed_managers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/components/jewel_shatter.dart';
@@ -205,5 +206,12 @@ void main() {
 
   test("JewelSkin shatters when broken", () {
     expect(JewelSkin().breakEffect(index: 2, radius: 5), isA<JewelShatter>());
+  });
+
+  test("JewelSkin has no effects when motion is reduced", () {
+    var managers = StubbedManagers();
+    when(managers.accessibilityFeatures.reduceMotion).thenReturn(true);
+    expect(JewelSkin().hitEffect(index: 2, radius: 5), isNull);
+    expect(JewelSkin().breakEffect(index: 2, radius: 5), isNull);
   });
 }
