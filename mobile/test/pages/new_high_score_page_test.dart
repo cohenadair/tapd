@@ -106,4 +106,10 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(NewHighScorePage), findsNothing);
   });
+
+  testWidgets("There's no app bar or close button", (tester) async {
+    await pumpPage(tester);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(CloseButton), findsNothing);
+  });
 }

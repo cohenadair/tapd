@@ -45,6 +45,19 @@ void main() {
     expect(find.byType(RewardedAdButton), findsNothing);
   });
 
+  testWidgets("Claim is a text button beside the ad option", (tester) async {
+    await pumpCard(tester);
+    expect(find.widgetWithText(TextButton, "Claim"), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, "Claim"), findsNothing);
+  });
+
+  testWidgets("Claim is the main button without the ad option", (tester) async {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    await pumpCard(tester);
+    await tapAndSettle(tester, find.widgetWithText(FilledButton, "Claim"));
+    verify(managers.dailyRewardManager.claim(multiplier: 1)).called(1);
+  });
+
   testWidgets("Claim claims the reward", (tester) async {
     await pumpCard(tester);
     await tapAndSettle(tester, find.text("Claim"));
@@ -152,5 +165,23 @@ void main() {
             of: find.byIcon(Icons.check), matching: find.byType(Container))
         .first);
     expect((container.decoration as BoxDecoration).color, colorCoin);
+  });
+
+  testWidgets("Space below the claim buttons matches the sides",
+      (tester) async {
+    await pumpContext(
+      tester,
+      (_) => const Scaffold(
+        // Unbounded height, as in the menu, so the card isn't stretched.
+        body: Column(children: [DailyRewardCard()]),
+      ),
+    );
+
+    var card = tester.getRect(find.byType(Card));
+    var button = tester.getRect(find
+        .descendant(
+            of: find.byType(RewardedAdButton), matching: find.byType(Material))
+        .first);
+    expect(card.bottom - button.bottom, card.right - button.right);
   });
 }

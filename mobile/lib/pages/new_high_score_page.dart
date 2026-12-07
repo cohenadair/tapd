@@ -14,7 +14,6 @@ import 'package:mobile/wrappers/confetti_wrapper.dart';
 
 import '../managers/audio_manager.dart';
 import '../tapd_game.dart';
-import '../widgets/audio_close_button.dart';
 import '../widgets/scroll_scaffold.dart';
 
 /// Celebrates a new high score with a trophy, the score in a gold card, and
@@ -59,13 +58,7 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     return Stack(
       children: [
         ScrollScaffold(
-          appBar: AppBar(
-            leading: const AudioCloseButton(),
-            backgroundColor: Colors.transparent,
-          ),
-          extendBodyBehindAppBar: true,
           childBuilder: (context) => [
-            const Spacer(),
             _buildTrophy(),
             _buildTitle(),
             _buildScoreCard(),

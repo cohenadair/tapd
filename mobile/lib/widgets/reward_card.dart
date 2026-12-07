@@ -8,6 +8,10 @@ class RewardCard extends StatelessWidget {
   static const _maxWidth = 400.0;
   static const _iconBackgroundAlpha = 0.18;
 
+  /// Buttons are shorter than their tap targets, which adds this much space
+  /// below them.
+  static const _tapTargetInset = 4.0;
+
   final Widget icon;
   final Widget title;
   final String subtitle;
@@ -34,7 +38,12 @@ class RewardCard extends StatelessWidget {
         elevation: 0,
         margin: insetsZero,
         child: Padding(
-          padding: insetsDefault,
+          padding: insetsDefault.copyWith(
+            // So the space below the buttons matches the sides.
+            bottom: actions.isEmpty
+                ? paddingDefault
+                : paddingDefault - _tapTargetInset,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

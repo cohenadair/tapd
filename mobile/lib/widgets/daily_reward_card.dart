@@ -76,19 +76,18 @@ class DailyRewardCard extends StatelessWidget {
     return _StreakDayState.claimed;
   }
 
+  /// Claiming is the main button, unless doubling the reward is offered.
   List<Widget> _buildActions(BuildContext context) {
-    var claim = TextButton(
-      // Claiming plays a fanfare in place of the button's tap.
-      onPressed: () => _claim(context, 1),
-      child: Text(Strings.of(context).dailyRewardClaim),
-    );
+    // Claiming plays a fanfare in place of the button's tap.
+    void onClaim() => _claim(context, 1);
+    var claim = Text(Strings.of(context).dailyRewardClaim);
 
     if (PurchasesManager.get.hasRemovedAds) {
-      return [claim];
+      return [FilledButton(onPressed: onClaim, child: claim)];
     }
 
     return [
-      claim,
+      TextButton(onPressed: onClaim, child: claim),
       RewardedAdButton(
         label: Strings.of(context).dailyRewardClaimDouble,
         onRewarded: () => _claim(context, _adMultiplier),

@@ -49,6 +49,9 @@ class _MenuState extends State<Menu> {
   static const _gamesPlayedReviewThreshold = 15;
   static const _badgeSize = 10.0;
 
+  /// Puts the badge on its button's rounded outline.
+  static const _badgeOffset = Offset(-1, 2);
+
   /// Everything on the targets page that's unlocked with coins.
   static const _targetUnlockables = <Unlockable>[
     ...TargetType.values,
@@ -225,32 +228,38 @@ class _MenuState extends State<Menu> {
   }
 
   /// The difficulty and targets, the two things players change between
-  /// games.
+  /// games. They split the width of the sections around them.
   ///
-  /// Only padded on top: chips already have space around them for their
+  /// Only padded on top: buttons already have space around them for their
   /// tap targets, which the next section's padding adds to, so this keeps the
   /// gaps above and below them equal.
   Widget _buildOptions(BuildContext context) {
-    return Padding(
+    return _MenuSection(
       padding: insetsTopSmall,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         spacing: paddingSmall,
         children: [
-          _buildDifficultyChip(context),
-          _buildTargetsChip(context),
+          Expanded(child: _buildDifficultyButton(context)),
+          Expanded(child: _buildTargetsButton(context)),
         ],
       ),
     );
   }
 
-  Widget _buildDifficultyChip(BuildContext context) {
+  /// Outlined in the app's color, to match the buttons' icons and text.
+  ButtonStyle _optionStyle(BuildContext context) {
+    return OutlinedButton.styleFrom(
+      side: BorderSide(color: Theme.of(context).colorScheme.primary),
+    );
+  }
+
+  Widget _buildDifficultyButton(BuildContext context) {
     return StreamBuilder(
       stream: PreferenceManager.get.stream,
       builder: (context, _) => PopupMenuButton<Difficulty>(
         key: _difficultyMenuKey,
-        // The chip opens the menu itself, so its ink stays inside its shape.
-        // The button's own ink would draw on the menu behind the chip, past
+        // The button inside opens the menu itself, so its ink stays inside
+        // its shape. This one's ink would draw on the menu behind it, past
         // its edges.
         enabled: false,
         tooltip: Strings.of(context).menuDifficulty,
@@ -263,31 +272,35 @@ class _MenuState extends State<Menu> {
                   child: Text(difficulty.displayName(context)),
                 ))
             .toList(),
-        child: ActionChip(
-          avatar: const Icon(Icons.speed),
+        child: OutlinedButton.icon(
+          style: _optionStyle(context),
+          icon: const Icon(Icons.speed),
           label: _buildDifficultyLabel(context),
-          backgroundColor: colorCard,
-          side: BorderSide.none,
           onPressed: () => _difficultyMenuKey.currentState?.showButtonMenu(),
         ),
       ),
     );
   }
 
-  /// The difficulty, with a drop-down arrow that's part of the chip, so
+  /// The difficulty, with a drop-down arrow that's part of the button, so
   /// tapping it opens the menu too.
   Widget _buildDifficultyLabel(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      // Makes the gap before the arrow look the same as the one after the
+      // button's icon. The two icons have different blank space built in.
+      spacing: paddingTiny,
       children: [
-        Text(PreferenceManager.get.difficulty.displayName(context)),
+        Flexible(
+          child: Text(PreferenceManager.get.difficulty.displayName(context)),
+        ),
         const Icon(Icons.arrow_drop_down),
       ],
     );
   }
 
   /// Badged in gold when the player has enough coins to unlock new targets.
-  Widget _buildTargetsChip(BuildContext context) {
+  Widget _buildTargetsButton(BuildContext context) {
     // CoinsManager.stream only emits on change, so a plain StreamBuilder
     // builds from the current balance before the first change.
     return StreamBuilder(
@@ -295,14 +308,24 @@ class _MenuState extends State<Menu> {
       builder: (context, _) => Badge(
         isLabelVisible: CoinsManager.get.canUnlockAny(_targetUnlockables),
         backgroundColor: colorCoin,
-        smallSize: _badgeSize,
-        child: ActionChip(
-          avatar: const Icon(Icons.adjust),
-          label: Text(Strings.of(context).menuTargets),
-          backgroundColor: colorCard,
-          side: BorderSide.none,
-          onPressed:
-              AudioManager.get.onButtonPressed(() => _openTargets(context)),
+        // An empty label, because badges without one can't be moved.
+        label: const SizedBox(),
+        largeSize: _badgeSize,
+        padding: insetsZero,
+        offset: _badgeOffset,
+        child: Tooltip(
+          message: Strings.of(context).menuTargets,
+          // The badge doesn't pass its width on to its child.
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: _optionStyle(context),
+              icon: const Icon(Icons.adjust),
+              label: Text(Strings.of(context).menuTargets),
+              onPressed:
+                  AudioManager.get.onButtonPressed(() => _openTargets(context)),
+            ),
+          ),
         ),
       ),
     );

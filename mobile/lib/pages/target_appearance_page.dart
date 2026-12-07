@@ -289,6 +289,7 @@ class TargetAppearancePage extends StatelessWidget {
   }) {
     return ListTile(
       contentPadding: insetsHorizontalDefault,
+      minVerticalPadding: paddingDefault,
       title: Text(title),
       subtitle: subtitle,
       trailing: trailing ??

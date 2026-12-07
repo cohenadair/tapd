@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:async';
 
 import 'package:confetti/confetti.dart';
+import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/overlays/menu.dart';
@@ -139,7 +140,7 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
   });
 
-  testWidgets("Difficulty chip changes the difficulty", (tester) async {
+  testWidgets("Difficulty button changes the difficulty", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tapAndSettle(tester, find.text("Normal"));
     await tapAndSettle(tester, find.text("Easy").last);
@@ -149,7 +150,7 @@ void main() {
     verify(managers.preferenceManager.colorIndex = null).called(1);
   });
 
-  testWidgets("Difficulty chip's arrow opens the menu", (tester) async {
+  testWidgets("Difficulty button's arrow opens the menu", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tapAndSettle(tester, find.byIcon(Icons.arrow_drop_down));
     expect(find.text("Very Easy"), findsOneWidget);
@@ -454,7 +455,7 @@ void main() {
     expect(find.byType(TargetAppearancePage), findsOneWidget);
   });
 
-  testWidgets("Gaps above and below the option chips are equal",
+  testWidgets("Gaps above and below the option buttons are equal",
       (tester) async {
     await pumpContext(tester, (_) => Menu.main(game));
     await tester.pumpAndSettle();
@@ -462,18 +463,18 @@ void main() {
     var play = tester.getRect(find
         .ancestor(of: find.text("Play"), matching: find.byType(Material))
         .first);
-    var chip = tester.getRect(find
+    var button = tester.getRect(find
         .descendant(
             of: find.ancestor(
                 of: find.byIcon(Icons.speed),
-                matching: find.byType(ActionChip)),
+                matching: find.bySubtype<OutlinedButton>()),
             matching: find.byType(Material))
         .first);
     var card = tester.getRect(find
         .descendant(
             of: find.byType(DailyRewardCard), matching: find.byType(Card))
         .first);
-    expect(chip.top - play.bottom, card.top - chip.bottom);
+    expect(button.top - play.bottom, card.top - button.bottom);
   });
 
   testWidgets("Game over without coins leaves out the run's coins",
@@ -482,7 +483,7 @@ void main() {
     expect(find.byType(RunRewardCard), findsNothing);
   });
 
-  testWidgets("Gaps around the option chips are equal on game over",
+  testWidgets("Gaps around the option buttons are equal on game over",
       (tester) async {
     when(managers.dailyRewardManager.isAvailable).thenReturn(true);
     await pumpContext(tester, (_) => Menu.gameOver(game));
@@ -491,17 +492,56 @@ void main() {
     var play = tester.getRect(find
         .ancestor(of: find.text("Play Again"), matching: find.byType(Material))
         .first);
-    var chip = tester.getRect(find
+    var button = tester.getRect(find
         .descendant(
             of: find.ancestor(
                 of: find.byIcon(Icons.speed),
-                matching: find.byType(ActionChip)),
+                matching: find.bySubtype<OutlinedButton>()),
             matching: find.byType(Material))
         .first);
     var card = tester.getRect(find
         .descendant(
             of: find.byType(DailyRewardCard), matching: find.byType(Card))
         .first);
-    expect(chip.top - play.bottom, card.top - chip.bottom);
+    expect(button.top - play.bottom, card.top - button.bottom);
+  });
+
+  testWidgets("Targets button has a tooltip", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(find.byTooltip("Targets"), findsOneWidget);
+  });
+
+  testWidgets("Difficulty arrow is next to its label", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byIcon(Icons.arrow_drop_down)).left -
+          tester.getRect(find.text("Normal")).right,
+      paddingTiny,
+    );
+  });
+
+  testWidgets("Option buttons are outlined and equally wide", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    Finder button(IconData icon) => find.ancestor(
+        of: find.byIcon(icon), matching: find.bySubtype<OutlinedButton>());
+    expect(
+      tester.getSize(button(Icons.speed)).width,
+      tester.getSize(button(Icons.adjust)).width,
+    );
+  });
+
+  testWidgets("Option buttons are outlined in the theme color", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    var primary =
+        Theme.of(tester.element(find.text("Normal"))).colorScheme.primary;
+    var buttons =
+        tester.widgetList<OutlinedButton>(find.bySubtype<OutlinedButton>());
+    expect(buttons.length, 2);
+    for (var button in buttons) {
+      expect(button.style?.side?.resolve({})?.color, primary);
+    }
   });
 }
