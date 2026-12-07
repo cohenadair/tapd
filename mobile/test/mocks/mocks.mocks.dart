@@ -1860,10 +1860,10 @@ class MockAudioManager extends _i1.Mock implements _i38.AudioManager {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> playCorrectHit() => (super.noSuchMethod(
+  _i5.Future<void> playCorrectHit(int? index) => (super.noSuchMethod(
         Invocation.method(
           #playCorrectHit,
-          [],
+          [index],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
@@ -1880,9 +1880,9 @@ class MockAudioManager extends _i1.Mock implements _i38.AudioManager {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> playSwitchTarget() => (super.noSuchMethod(
+  _i5.Future<void> playBreak() => (super.noSuchMethod(
         Invocation.method(
-          #playSwitchTarget,
+          #playBreak,
           [],
         ),
         returnValue: _i5.Future<void>.value(),
@@ -7528,6 +7528,24 @@ class MockPreferenceManager extends _i1.Mock implements _i75.PreferenceManager {
   set dailyRewardDay(int? value) => super.noSuchMethod(
         Invocation.setter(
           #dailyRewardDay,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set dailyRewardTimestamp(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #dailyRewardTimestamp,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set rewardIntervalMinutes(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #rewardIntervalMinutes,
           value,
         ),
         returnValueForMissingStub: null,

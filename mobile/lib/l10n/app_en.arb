@@ -13,16 +13,33 @@
   "menuMainPlay": "Play",
   "menuGameOverTitle": "Game Over",
   "menuGameOverPlayAgain": "Play Again",
-  "menuRemoveAdsTitle": "Go ad-free",
-  "menuRemoveAdsSubtitle": "No ads, {bonus} forever",
-  "@menuRemoveAdsSubtitle": {
+  "menuRemoveAdsTitle": "Upgrade",
+  "menuRemoveAdsNoAds": "No ads",
+  "menuRemoveAdsGameCoins": "{bonus} game coins",
+  "@menuRemoveAdsGameCoins": {
     "placeholders": {
       "bonus": {
         "type": "String"
       }
     }
   },
-  "menuRemoveAdsBonus": "2x coins",
+  "menuRemoveAdsDailyReward": "{bonus} daily reward",
+  "@menuRemoveAdsDailyReward": {
+    "placeholders": {
+      "bonus": {
+        "type": "String"
+      }
+    }
+  },
+  "menuRemoveAdsMultiplier": "{count}x",
+  "@menuRemoveAdsMultiplier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuRemoveAdsOneTime": "One-time purchase",
   "menuRemoveAdsBuy": "Buy",
   "menuRemoveAdsError": "Unable to load the purchase. Please check your connection and try again.",
   "menuRemoveAdsPurchaseError": "Unable to complete the purchase. Please check your connection and try again.",
@@ -95,7 +112,7 @@
     }
   },
   "dailyRewardClaim": "Claim",
-  "dailyRewardClaimDouble": "Claim x2",
+  "dailyRewardClaimWithAd": "Claim x5",
   "dailyRewardClaimed": "Come back tomorrow for +{count}",
   "@dailyRewardClaimed": {
     "placeholders": {
@@ -105,6 +122,7 @@
     }
   },
   "dailyRewardRemindersTitle": "Daily Reward Reminders",
+  "dailyRewardRemindersDialogTitle": "Reminders",
   "dailyRewardRemindersMessage": "Get a reminder when your next daily reward is ready, so you never lose your streak.",
   "dailyRewardRemindersAccept": "Remind Me",
   "dailyRewardRemindersDecline": "Not Now",
@@ -177,7 +195,8 @@
   "settingsSoundEffects": "Sound Effects",
   "settingsFps": "Show FPS",
   "settingsFontLicense": "Font License",
-  "settingsAudioLicense": "Music & Sound by ZapSplat",
+  "settingsAudioLicense": "Music by ZapSplat",
+  "settingsSoundEffectLicense": "Sound effects by Pixabay",
   "settingsPrivacy": "Privacy Policy",
   "settingsVersion": "Version",
   "settingsRestorePurchases": "Restore Purchases",
@@ -188,6 +207,16 @@
   "settingsResetMessage": "Games played and high scores for all difficulties will be reset to 0. This cannot be undone.",
 
   "developerTitle": "Developer",
+  "developerRewardInterval": "Reward Interval",
+  "developerRewardIntervalDaily": "Daily",
+  "developerRewardIntervalMinutes": "{minutes} min",
+  "@developerRewardIntervalMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "developerAddCoins": "Add {amount} Coins",
   "@developerAddCoins": {
     "placeholders": {

@@ -216,15 +216,15 @@ class TapdWorld extends World with HasGameRef, Notifier {
         _color = TargetColor.random(exclude: _color);
         _placeMissToleranceLine(_difficulty.missToleranceFactor);
         _updateColorResetMod();
-        AudioManager.get.playSwitchTarget();
 
         // Passing the high score is the bigger news.
         _targetChanges++;
         if (!isBeatingBest) {
           _showPopup(GamePopup.forTargetChange(_targetChanges));
         }
-      } else {
-        AudioManager.get.playCorrectHit();
+      } else if (!isBeatingBest) {
+        // Otherwise, only the popup's sound is played.
+        AudioManager.get.playCorrectHit(_color.index);
       }
     } else if (_canOfferContinue) {
       // The run isn't over until the player declines the continue, or fails to

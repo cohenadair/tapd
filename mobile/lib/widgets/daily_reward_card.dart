@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,16 +16,38 @@ import 'package:mobile/widgets/reward_card.dart';
 import 'package:mobile/widgets/rewarded_ad_button.dart';
 
 /// Offers today's [DailyRewardManager] reward, which players who haven't
-/// purchased "Remove Ads" can double by watching an ad. Once claimed, it shows
-/// tomorrow's reward instead.
+/// purchased "Remove Ads" can multiply by watching an ad. Once claimed, it
+/// shows tomorrow's reward instead.
 ///
 /// A strip of the streak's days shows which are claimed, so players can see
 /// what they'd lose by missing a day.
-class DailyRewardCard extends StatelessWidget {
-  /// Multiplies the reward when the player watches an ad.
-  static const _adMultiplier = 2;
-
+class DailyRewardCard extends StatefulWidget {
   const DailyRewardCard();
+
+  @override
+  State<DailyRewardCard> createState() => _DailyRewardCardState();
+}
+
+class _DailyRewardCardState extends State<DailyRewardCard> {
+  /// How often the card checks for a new reward while a developer's reward
+  /// interval is set, so it appears without leaving the menu.
+  static const _intervalRefresh = Duration(seconds: 1);
+
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (PreferenceManager.get.rewardIntervalMinutes != null) {
+      _refreshTimer = Timer.periodic(_intervalRefresh, (_) => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +57,12 @@ class DailyRewardCard extends StatelessWidget {
       stream: DailyRewardManager.get.stream,
       builder: (context, _) => StreamBuilder(
         stream: PurchasesManager.get.stream,
-        builder: (context, _) => _buildCard(context),
+        builder: (context, _) => _buildCard(),
       ),
     );
   }
 
-  Widget _buildCard(BuildContext context) {
+  Widget _buildCard() {
     var manager = DailyRewardManager.get;
     var isAvailable = manager.isAvailable;
     return RewardCard(
@@ -51,7 +75,7 @@ class DailyRewardCard extends StatelessWidget {
           : Strings.of(context).dailyRewardClaimed(
               manager.coinsForStreakDay(manager.nextStreakDay)),
       content: _buildStreak(),
-      actions: isAvailable ? _buildActions(context) : const [],
+      actions: isAvailable ? _buildActions() : const [],
     );
   }
 
@@ -76,10 +100,10 @@ class DailyRewardCard extends StatelessWidget {
     return _StreakDayState.claimed;
   }
 
-  /// Claiming is the main button, unless doubling the reward is offered.
-  List<Widget> _buildActions(BuildContext context) {
+  /// Claiming is the main button, unless multiplying the reward is offered.
+  List<Widget> _buildActions() {
     // Claiming plays a fanfare in place of the button's tap.
-    void onClaim() => _claim(context, 1);
+    void onClaim() => _claim(1);
     var claim = Text(Strings.of(context).dailyRewardClaim);
 
     if (PurchasesManager.get.hasRemovedAds) {
@@ -89,13 +113,13 @@ class DailyRewardCard extends StatelessWidget {
     return [
       TextButton(onPressed: onClaim, child: claim),
       RewardedAdButton(
-        label: Strings.of(context).dailyRewardClaimDouble,
-        onRewarded: () => _claim(context, _adMultiplier),
+        label: Strings.of(context).dailyRewardClaimWithAd,
+        onRewarded: () => _claim(DailyRewardManager.bonusMultiplier),
       ),
     ];
   }
 
-  void _claim(BuildContext context, int multiplier) {
+  void _claim(int multiplier) {
     var coins = DailyRewardManager.get.claim(multiplier: multiplier);
     if (coins <= 0) {
       return;
@@ -108,13 +132,13 @@ class DailyRewardCard extends StatelessWidget {
         "multiplier": multiplier,
       },
     );
-    _remindOfNextReward(context);
+    _remindOfNextReward();
   }
 
   /// Reminds the player when tomorrow's reward is ready. The first time a
   /// reward is claimed, asks whether they want to be reminded.
-  void _remindOfNextReward(BuildContext context) {
-    if (!context.mounted) {
+  void _remindOfNextReward() {
+    if (!mounted) {
       return;
     }
 
@@ -126,7 +150,7 @@ class DailyRewardCard extends StatelessWidget {
 
     showContinueDialog(
       context,
-      strings.dailyRewardRemindersTitle,
+      strings.dailyRewardRemindersDialogTitle,
       strings.dailyRewardRemindersMessage,
       continueLabel: strings.dailyRewardRemindersAccept,
       cancelLabel: strings.dailyRewardRemindersDecline,

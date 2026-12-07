@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/game_popup.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
+import 'package:mobile/target_type.dart';
 import 'package:mockito/mockito.dart';
 
 import '../mocks/mocks.mocks.dart';
@@ -17,9 +18,11 @@ void main() {
   late MockAudioPool buttonTapPool;
   late MockAudioPool targetCorrectPool;
   late MockAudioPool targetIncorrectPool;
-  late MockAudioPool targetSwitchPool;
+  late MockAudioPool jewelShatterPool;
+  late MockAudioPool fruitSquishPool;
   late MockAudioPool popupCheerPool;
   late MockAudioPool popupBestPool;
+  late Map<String, MockAudioPool> animalPools;
   late MockAudioPlayer gamePlayer;
   late MockAudioPlayer menuPlayer;
 
@@ -88,12 +91,15 @@ void main() {
 
   setUp(() {
     managers = StubbedManagers();
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.colors);
     buttonTapPool = stubAudioPool();
     targetCorrectPool = stubAudioPool();
     targetIncorrectPool = stubAudioPool();
-    targetSwitchPool = stubAudioPool();
+    jewelShatterPool = stubAudioPool();
+    fruitSquishPool = stubAudioPool();
     popupCheerPool = stubAudioPool();
     popupBestPool = stubAudioPool();
+    animalPools = {};
     gamePlayer = stubAudioPlayer();
     menuPlayer = stubAudioPlayer();
 
@@ -117,13 +123,18 @@ void main() {
           return Future.value(targetCorrectPool);
         case "target-incorrect.mp3":
           return Future.value(targetIncorrectPool);
-        case "target-switch.mp3":
-          return Future.value(targetSwitchPool);
+        case "jewel-shatter.mp3":
+          return Future.value(jewelShatterPool);
+        case "fruit-squish.mp3":
+          return Future.value(fruitSquishPool);
         case "popup-cheer.mp3":
           return Future.value(popupCheerPool);
         case "popup-best.mp3":
           return Future.value(popupBestPool);
         default:
+          if (fileName.startsWith("animal-")) {
+            return Future.value(animalPools[fileName] = stubAudioPool());
+          }
           fail("Unknown audio pool file name: $fileName");
       }
     });
@@ -167,7 +178,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 6);
+    expect(contexts.length, 7);
     for (var context in contexts) {
       expect(
         (context as AudioContext).android.audioFocus,
@@ -187,7 +198,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 6);
+    expect(contexts.length, 7);
     expect(contexts.every((context) => context == null), isTrue);
   });
 
@@ -196,7 +207,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 6);
+    expect(modes.length, 7);
     expect(modes.every((mode) => mode == PlayerMode.lowLatency), isTrue);
   });
 
@@ -204,7 +215,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 6);
+    expect(modes.length, 7);
     expect(modes.every((mode) => mode == PlayerMode.mediaPlayer), isTrue);
   });
 
@@ -216,7 +227,7 @@ void main() {
         .thenAnswer((_) => Future.value(() async => stopped = true));
 
     await initAudioManager();
-    await AudioManager.get.playCorrectHit();
+    await AudioManager.get.playCorrectHit(0);
     expect(stopped, isFalse);
 
     await Future.delayed(const Duration(milliseconds: 200));
@@ -229,7 +240,7 @@ void main() {
         .thenAnswer((_) => Future.value(() async => stopped = true));
 
     await initAudioManager();
-    await AudioManager.get.playCorrectHit();
+    await AudioManager.get.playCorrectHit(0);
     await Future.delayed(const Duration(milliseconds: 200));
 
     expect(stopped, isFalse);
@@ -240,12 +251,17 @@ void main() {
     await initAudioManager();
     verifySoundPoolCreated("button-tap.mp3", 3);
     verifySoundPoolCreated("target-correct.mp3", 3);
+    verifySoundPoolCreated("fruit-squish.mp3", 3);
+  });
+
+  test("Jewel sounds preload extra players since they're long", () async {
+    await initAudioManager();
+    verifySoundPoolCreated("jewel-shatter.mp3", 5);
   });
 
   test("Other sound effects preload a single player", () async {
     await initAudioManager();
     verifySoundPoolCreated("target-incorrect.mp3", 1);
-    verifySoundPoolCreated("target-switch.mp3", 1);
     verifySoundPoolCreated("popup-cheer.mp3", 1);
     verifySoundPoolCreated("popup-best.mp3", 1);
   });
@@ -510,14 +526,84 @@ void main() {
 
   test("Correct hit plays right sound", () async {
     await initAudioManager();
-    await AudioManager.get.playCorrectHit();
+    await AudioManager.get.playCorrectHit(0);
     verify(targetCorrectPool.start(volume: anyNamed("volume"))).called(1);
   });
 
-  test("Switch target plays right sound", () async {
+  test("Correct hit on a jewel plays the shatter sound", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.jewels);
     await initAudioManager();
-    await AudioManager.get.playSwitchTarget();
-    verify(targetSwitchPool.start(volume: anyNamed("volume"))).called(1);
+    await AudioManager.get.playCorrectHit(0);
+    verify(jewelShatterPool.start(volume: anyNamed("volume"))).called(1);
+    verifyNever(targetCorrectPool.start(volume: anyNamed("volume")));
+  });
+
+  test("Correct hit on fruit plays the squish sound", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.fruit);
+    await initAudioManager();
+    await AudioManager.get.playCorrectHit(0);
+    verify(fruitSquishPool.start(volume: anyNamed("volume"))).called(1);
+    verifyNever(targetCorrectPool.start(volume: anyNamed("volume")));
+  });
+
+  test("Correct hit on an animal plays that animal's call", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.animals);
+    await initAudioManager();
+    await AudioManager.get.playCorrectHit(1);
+    verify(animalPools["animal-cat.mp3"]!.start(volume: anyNamed("volume")))
+        .called(1);
+    verifyNever(
+        animalPools["animal-pig.mp3"]!.start(volume: anyNamed("volume")));
+    verifyNever(targetCorrectPool.start(volume: anyNamed("volume")));
+  });
+
+  test("Animal calls load at startup if animals are chosen", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.animals);
+    await initAudioManager();
+    expect(animalPools.length, 8);
+  });
+
+  test("Animal calls aren't loaded for other targets", () async {
+    await initAudioManager();
+    expect(animalPools, isEmpty);
+  });
+
+  test("Animal calls load once when animals are chosen later", () async {
+    var controller = StreamController<String>.broadcast();
+    when(managers.preferenceManager.stream)
+        .thenAnswer((_) => controller.stream);
+    await initAudioManager();
+    clearInteractions(managers.audioPoolWrapper);
+
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.animals);
+    controller.add(PreferenceManager.keyTargetType);
+    controller.add(PreferenceManager.keyTargetType);
+    await Future.delayed(const Duration(milliseconds: 50));
+
+    expect(capturePlayerModes().length, 8);
+    verifyNever(menuPlayer.resume());
+  });
+
+  test("Incorrect hit on a jewel only pauses music", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.jewels);
+    await initAudioManager();
+    await playMenuMusic();
+    await AudioManager.get.playIncorrectHit();
+    verify(menuPlayer.pause()).called(1);
+    verifyNever(targetIncorrectPool.start(volume: anyNamed("volume")));
+  });
+
+  test("Breaking a jewel plays the shatter sound", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.jewels);
+    await initAudioManager();
+    await AudioManager.get.playBreak();
+    verify(jewelShatterPool.start(volume: anyNamed("volume"))).called(1);
+  });
+
+  test("Breaking other targets is silent", () async {
+    await initAudioManager();
+    await AudioManager.get.playBreak();
+    verifyNever(jewelShatterPool.start(volume: anyNamed("volume")));
   });
 
   test("Streak popups play the cheer sound", () async {

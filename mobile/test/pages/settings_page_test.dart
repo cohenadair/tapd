@@ -121,6 +121,25 @@ void main() {
     );
   });
 
+  testWidgets("Music credit link opens ZapSplat", (tester) async {
+    await pumpSettings(tester);
+    await tester.ensureVisible(find.text("Music by ZapSplat"));
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text("Music by ZapSplat"));
+
+    verify(managers.urlLauncherWrapper.launch("https://www.zapsplat.com"))
+        .called(1);
+  });
+
+  testWidgets("Sound effect credit link opens Pixabay", (tester) async {
+    await pumpSettings(tester);
+    await tester.ensureVisible(find.text("Sound effects by Pixabay"));
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text("Sound effects by Pixabay"));
+
+    verify(managers.urlLauncherWrapper.launch("https://pixabay.com")).called(1);
+  });
+
   testWidgets("Privacy link opens privacy policy", (tester) async {
     await pumpSettings(tester);
     await tapAndSettle(tester, find.text("Privacy Policy"));

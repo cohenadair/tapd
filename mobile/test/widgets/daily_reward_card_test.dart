@@ -74,14 +74,14 @@ void main() {
     await tapAndSettle(tester, find.text("Claim"));
     verify(managers.notificationManager.updateDailyRewardReminder(any))
         .called(1);
-    expect(find.text("Daily Reward Reminders"), findsNothing);
+    expect(find.text("Reminders"), findsNothing);
   });
 
   testWidgets("First claim asks about reminders", (tester) async {
     when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
     await pumpCard(tester);
     await tapAndSettle(tester, find.text("Claim"));
-    expect(find.text("Daily Reward Reminders"), findsOneWidget);
+    expect(find.text("Reminders"), findsOneWidget);
 
     await tapAndSettle(tester, find.text("Remind Me"));
     verify(managers.notificationManager.setDailyRewardRemindersOn(true, any))
@@ -112,10 +112,10 @@ void main() {
     ));
   });
 
-  testWidgets("Watching the ad claims double", (tester) async {
+  testWidgets("Watching the ad claims five times the reward", (tester) async {
     await pumpCard(tester);
     tester.widget<RewardedAdButton>(find.byType(RewardedAdButton)).onRewarded();
-    verify(managers.dailyRewardManager.claim(multiplier: 2)).called(1);
+    verify(managers.dailyRewardManager.claim(multiplier: 5)).called(1);
     verify(managers.audioManager.playReward()).called(1);
   });
 
@@ -183,5 +183,17 @@ void main() {
             of: find.byType(RewardedAdButton), matching: find.byType(Material))
         .first);
     expect(card.bottom - button.bottom, card.right - button.right);
+  });
+
+  testWidgets("A reward interval refreshes the card as time passes",
+      (tester) async {
+    when(managers.preferenceManager.rewardIntervalMinutes).thenReturn(10);
+    when(managers.dailyRewardManager.isAvailable).thenReturn(false);
+    await pumpCard(tester);
+    expect(find.text("Claim"), findsNothing);
+
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text("Claim"), findsOneWidget);
   });
 }

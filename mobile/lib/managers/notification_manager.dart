@@ -107,9 +107,15 @@ class NotificationManager {
   }
 
   /// Tomorrow, at the time it is now, kept between [_earliestHour] and
-  /// [_latestHour].
+  /// [_latestHour]. If a developer's reward interval is set, exactly when the
+  /// next reward is ready.
   TZDateTime _dailyRewardReminderTime() {
     var now = TimeManager.get.currentDateTime;
+    var next = DailyRewardManager.get.nextIntervalRewardTimestamp;
+    if (next != null) {
+      return TZDateTime.fromMillisecondsSinceEpoch(now.location, next);
+    }
+
     var hour = now.hour.clamp(_earliestHour, _latestHour);
     return TZDateTime(
       now.location,

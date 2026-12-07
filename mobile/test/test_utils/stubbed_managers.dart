@@ -98,6 +98,7 @@ class StubbedManagers {
     when(dailyRewardManager.isAvailable).thenReturn(false);
     when(dailyRewardManager.streakDay).thenReturn(1);
     when(dailyRewardManager.nextStreakDay).thenReturn(2);
+    when(dailyRewardManager.nextIntervalRewardTimestamp).thenReturn(null);
     when(dailyRewardManager.coinsForStreakDay(any)).thenAnswer(
         (invocation) => (invocation.positionalArguments.first as int) * 10);
     DailyRewardManager.set(dailyRewardManager);
@@ -118,6 +119,9 @@ class StubbedManagers {
     when(preferenceManager.init()).thenAnswer((_) => Future.value());
     when(preferenceManager.stream).thenAnswer((_) => const Stream.empty());
     when(preferenceManager.isDailyRewardRemindersOn).thenReturn(false);
+    when(preferenceManager.colorIndex).thenReturn(null);
+    when(preferenceManager.rewardIntervalMinutes).thenReturn(null);
+    when(preferenceManager.dailyRewardTimestamp).thenReturn(null);
     when(preferenceManager.targetPalette).thenReturn(TargetPalette.standard);
     when(preferenceManager.targetColors)
         .thenReturn(TargetPalette.standard.colors!);

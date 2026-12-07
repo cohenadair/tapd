@@ -43,15 +43,28 @@ class StringsEn extends Strings {
   String get menuGameOverPlayAgain => 'Play Again';
 
   @override
-  String get menuRemoveAdsTitle => 'Go ad-free';
+  String get menuRemoveAdsTitle => 'Upgrade';
 
   @override
-  String menuRemoveAdsSubtitle(String bonus) {
-    return 'No ads, $bonus forever';
+  String get menuRemoveAdsNoAds => 'No ads';
+
+  @override
+  String menuRemoveAdsGameCoins(String bonus) {
+    return '$bonus game coins';
   }
 
   @override
-  String get menuRemoveAdsBonus => '2x coins';
+  String menuRemoveAdsDailyReward(String bonus) {
+    return '$bonus daily reward';
+  }
+
+  @override
+  String menuRemoveAdsMultiplier(int count) {
+    return '${count}x';
+  }
+
+  @override
+  String get menuRemoveAdsOneTime => 'One-time purchase';
 
   @override
   String get menuRemoveAdsBuy => 'Buy';
@@ -151,7 +164,7 @@ class StringsEn extends Strings {
   String get dailyRewardClaim => 'Claim';
 
   @override
-  String get dailyRewardClaimDouble => 'Claim x2';
+  String get dailyRewardClaimWithAd => 'Claim x5';
 
   @override
   String dailyRewardClaimed(int count) {
@@ -160,6 +173,9 @@ class StringsEn extends Strings {
 
   @override
   String get dailyRewardRemindersTitle => 'Daily Reward Reminders';
+
+  @override
+  String get dailyRewardRemindersDialogTitle => 'Reminders';
 
   @override
   String get dailyRewardRemindersMessage =>
@@ -277,7 +293,10 @@ class StringsEn extends Strings {
   String get settingsFontLicense => 'Font License';
 
   @override
-  String get settingsAudioLicense => 'Music & Sound by ZapSplat';
+  String get settingsAudioLicense => 'Music by ZapSplat';
+
+  @override
+  String get settingsSoundEffectLicense => 'Sound effects by Pixabay';
 
   @override
   String get settingsPrivacy => 'Privacy Policy';
@@ -309,6 +328,17 @@ class StringsEn extends Strings {
 
   @override
   String get developerTitle => 'Developer';
+
+  @override
+  String get developerRewardInterval => 'Reward Interval';
+
+  @override
+  String get developerRewardIntervalDaily => 'Daily';
+
+  @override
+  String developerRewardIntervalMinutes(int minutes) {
+    return '$minutes min';
+  }
 
   @override
   String developerAddCoins(int amount) {

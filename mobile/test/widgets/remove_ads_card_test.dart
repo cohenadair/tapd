@@ -35,19 +35,18 @@ void main() {
     when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
     await pumpCard(tester);
     expect(find.byType(FilledButton), findsNothing);
-    expect(find.text("Go ad-free"), findsNothing);
+    expect(find.text("One-time purchase"), findsNothing);
   });
 
-  testWidgets("Title and subtitle are shown", (tester) async {
+  testWidgets("Each perk is shown without a title", (tester) async {
     await pumpCard(tester);
-    expect(find.text("Go ad-free"), findsOneWidget);
-    expect(
-      find.text("No ads, 2x coins forever", findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.text("Upgrade"), findsNothing);
+    for (var perk in ["No ads", "2x game coins", "5x daily reward"]) {
+      expect(find.text(perk, findRichText: true), findsOneWidget);
+    }
   });
 
-  testWidgets("Button is in the same row as the title", (tester) async {
+  testWidgets("Button is in the same row as the perks", (tester) async {
     // Aligned to the top, so the card is only as tall as its row.
     await pumpContext(
       tester,
@@ -57,13 +56,23 @@ void main() {
     );
     await tester.pumpAndSettle();
     var button = tester.getRect(find.byType(FilledButton));
-    var title = tester.getRect(find.text("Go ad-free"));
-    var subtitle = tester.getRect(
-      find.text("No ads, 2x coins forever", findRichText: true),
+    var firstPerk = tester.getRect(
+      find.text("No ads", findRichText: true),
     );
-    expect(button.left, greaterThan(subtitle.right));
-    expect(button.top, lessThan(subtitle.bottom));
-    expect(button.bottom, greaterThan(title.top));
+    var lastPerk = tester.getRect(
+      find.text("5x daily reward", findRichText: true),
+    );
+    expect(button.left, greaterThan(lastPerk.right));
+    expect(button.top, lessThan(lastPerk.bottom));
+    expect(button.bottom, greaterThan(firstPerk.top));
+  });
+
+  testWidgets("One-time purchase is shown below the button", (tester) async {
+    await pumpCard(tester);
+    var note = tester.getRect(find.text("One-time purchase"));
+    var button = tester.getRect(find.byType(FilledButton));
+    expect(note.top, greaterThanOrEqualTo(button.bottom));
+    expect(note.center.dx, moreOrLessEquals(button.center.dx));
   });
 
   testWidgets("Button is shown with price", (tester) async {

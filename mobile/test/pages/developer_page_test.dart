@@ -41,4 +41,15 @@ void main() {
     await tapAndSettle(tester, find.text("Show FPS"));
     verify(managers.preferenceManager.isFpsOn = true).called(1);
   });
+
+  testWidgets("Choosing a reward interval reschedules the reminder",
+      (tester) async {
+    await pumpContext(tester, (_) => const DeveloperPage());
+    await tapAndSettle(tester, find.text("Daily"));
+    await tapAndSettle(tester, find.text("10 min").last);
+
+    verify(managers.preferenceManager.rewardIntervalMinutes = 10).called(1);
+    verify(managers.notificationManager.updateDailyRewardReminder(any))
+        .called(1);
+  });
 }

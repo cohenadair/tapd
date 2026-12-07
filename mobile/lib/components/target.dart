@@ -108,7 +108,10 @@ class Target extends PositionComponent
 
   @override
   void onTapDown(TapDownEvent event) {
-    if (world.scrollingPaused || _wasHit || !PreferenceManager.get.didOnboard) {
+    if (world.scrollingPaused ||
+        _wasHit ||
+        _isBroken ||
+        !PreferenceManager.get.didOnboard) {
       return;
     }
 
@@ -214,7 +217,6 @@ class Target extends PositionComponent
         priority = 0;
         _board.priority = priority;
         _break();
-        world.handleTargetHit(isCorrect: false);
       },
     ));
     priority = 1;
@@ -223,15 +225,20 @@ class Target extends PositionComponent
   }
 
   /// Replaces this target with the skin's [TargetSkin.breakEffect], if it
-  /// has one.
+  /// has one, and ends the run once it has played.
   void _break() {
+    AudioManager.get.playBreak();
+
     var effect = PreferenceManager.get.targetSkin
         .breakEffect(index: _color.index, radius: _circleRadius);
     if (effect == null) {
+      world.handleTargetHit(isCorrect: false);
       return;
     }
+
     _isBroken = true;
     _addToBoard(effect);
+    effect.removed.then((_) => world.handleTargetHit(isCorrect: false));
   }
 
   /// Adds [effect] to the board at this target's center, so it scrolls with

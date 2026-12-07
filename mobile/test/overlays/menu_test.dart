@@ -100,7 +100,7 @@ void main() {
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.pumpAndSettle();
 
-    expect(find.text("Go ad-free"), findsOneWidget);
+    expect(find.text("One-time purchase"), findsOneWidget);
     expect(
       tester.getTopLeft(find.byType(RemoveAdsCard)).dy,
       greaterThan(tester.getBottomLeft(find.text("Games (Normal)")).dy),
@@ -121,7 +121,7 @@ void main() {
 
     // A layout overflow would fail the test with an exception.
     expect(tester.takeException(), isNull);
-    expect(find.text("Go ad-free"), findsOneWidget);
+    expect(find.text("One-time purchase"), findsOneWidget);
   });
 
   testWidgets("Ad banner is at the top", (tester) async {

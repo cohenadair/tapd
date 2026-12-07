@@ -232,7 +232,7 @@ void main() {
     expect(world.score > startScore, true);
     expect(world.color == startColor, true);
     expect(notified, true);
-    verify(managers.audioManager.playCorrectHit()).called(1);
+    verify(managers.audioManager.playCorrectHit(any)).called(1);
     verifyNever(managers.audioManager.playIncorrectHit());
   });
 
@@ -245,8 +245,9 @@ void main() {
       world.handleTargetHit(isCorrect: true);
     }
     expect(world.color != startColor, true);
-    verify(managers.audioManager.playSwitchTarget()).called(1);
-    verify(managers.audioManager.playCorrectHit()).called(9);
+    // The tap that changes the target only plays the popup's sound.
+    verify(managers.audioManager.playPopup(GamePopup.nice)).called(1);
+    verify(managers.audioManager.playCorrectHit(any)).called(9);
     verifyNever(managers.audioManager.playIncorrectHit());
   });
 
@@ -298,9 +299,8 @@ void main() {
       world.handleTargetHit(isCorrect: true);
     }
     expect(world.color == startColor, true);
-    verify(managers.audioManager.playCorrectHit()).called(10);
+    verify(managers.audioManager.playCorrectHit(any)).called(10);
     verifyNever(managers.audioManager.playIncorrectHit());
-    verifyNever(managers.audioManager.playSwitchTarget());
   });
 
   testWidgets("Incorrect hit ends game", (tester) async {
@@ -327,7 +327,7 @@ void main() {
     verify(managers.statsManager.updateCurrentHighScore(any)).called(1);
     verify(managers.statsManager.incCurrentGamesPlayed()).called(1);
     verify(managers.orientationManager.reset()).called(1);
-    verifyNever(managers.audioManager.playCorrectHit());
+    verifyNever(managers.audioManager.playCorrectHit(any));
 
     await tester.pump();
     expect(find.text("Game Over"), findsOneWidget);
@@ -345,7 +345,7 @@ void main() {
 
     world.handleTargetHit(isCorrect: false);
     verify(managers.audioManager.playMenuBackground()).called(1);
-    verifyNever(managers.audioManager.playCorrectHit());
+    verifyNever(managers.audioManager.playCorrectHit(any));
     verify(managers.statsManager.updateCurrentHighScore(any)).called(1);
     verify(managers.statsManager.incCurrentGamesPlayed()).called(1);
   });
@@ -375,7 +375,7 @@ void main() {
     expect(board.priority, 1);
 
     verify(managers.audioManager.playIncorrectHit()).called(1);
-    verifyNever(managers.audioManager.playCorrectHit());
+    verifyNever(managers.audioManager.playCorrectHit(any));
   });
 
   testWidgets("Play starts the game", (tester) async {
@@ -808,5 +808,17 @@ void main() {
 
     expect(popups, isEmpty);
     verifyNever(managers.audioManager.playPopup(any));
+  });
+
+  testWidgets("Beating the best only plays the popup's sound", (tester) async {
+    when(managers.statsManager.currentHighScore).thenReturn(1);
+    await pumpWorld(tester);
+
+    world.handleTargetHit(isCorrect: true);
+    clearInteractions(managers.audioManager);
+    world.handleTargetHit(isCorrect: true);
+
+    verify(managers.audioManager.playPopup(GamePopup.newBest)).called(1);
+    verifyNever(managers.audioManager.playCorrectHit(any));
   });
 }

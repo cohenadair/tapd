@@ -6,17 +6,19 @@ import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
+import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
-import 'package:mobile/utils/text_utils.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-/// A card that offers the "Remove Ads" purchase: an icon, its perks, and its
-/// price on a coin-colored button, in one row. Nothing is shown if the user
-/// has already purchased it. If
-/// the product couldn't be loaded (for example, when offline), the button is
-/// still shown without a price, and loading is retried when it is pressed.
+/// A card that offers the "Remove Ads" purchase as an upgrade: an icon, its
+/// perks on their own lines, and its price on a coin-colored button, in one
+/// row. Below the button, it says the purchase is only made once. Nothing is
+/// shown if the user has already purchased it. If the product couldn't be
+/// loaded (for example, when offline), the button is still shown without a
+/// price, and loading is retried when it is pressed.
 class RemoveAdsCard extends StatefulWidget {
   const RemoveAdsCard();
 
@@ -78,55 +80,100 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
       children: [
         _buildIcon(),
         const SizedBox(width: paddingDefault),
-        Expanded(child: _buildText()),
+        Expanded(child: _buildPerks()),
         const SizedBox(width: paddingSmall),
-        _buildLoading(),
-        _buildButton(),
+        _buildPurchase(),
       ],
     );
   }
 
   Widget _buildIcon() {
-    final primary = Theme.of(context).colorScheme.primary;
     return CircleAvatar(
-      backgroundColor: primary.withValues(alpha: _iconBackgroundAlpha),
-      foregroundColor: primary,
-      child: const Icon(Icons.web_asset_off),
+      backgroundColor: colorCoin.withValues(alpha: _iconBackgroundAlpha),
+      foregroundColor: colorCoin,
+      child: const Icon(Icons.workspace_premium),
     );
   }
 
-  Widget _buildText() {
+  Widget _buildPerks() {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TitleMediumBoldText(Strings.of(context).menuRemoveAdsTitle),
-        _buildSubtitle(),
+        _buildPerk(Strings.of(context).menuRemoveAdsNoAds),
+        _buildBonusPerk(
+          CoinsManager.adFreeMultiplier,
+          Strings.of(context).menuRemoveAdsGameCoins,
+        ),
+        _buildBonusPerk(
+          DailyRewardManager.bonusMultiplier,
+          Strings.of(context).menuRemoveAdsDailyReward,
+        ),
       ],
     );
   }
 
-  /// The perks, with the coin bonus highlighted in the coin color.
-  Widget _buildSubtitle() {
-    var bonus = Strings.of(context).menuRemoveAdsBonus;
-    var parts = Strings.of(context).menuRemoveAdsSubtitle(bonus).split(bonus);
+  /// A perk that multiplies coins, with its [multiplier] highlighted in the
+  /// coin color. [label] builds the whole line around it.
+  Widget _buildBonusPerk(int multiplier, String Function(String) label) {
+    var bonus = Strings.of(context).menuRemoveAdsMultiplier(multiplier);
+    var parts = label(bonus).split(bonus);
+    return _buildPerk(
+      parts.first,
+      highlighted: bonus,
+      suffix: parts.skip(1).join(bonus),
+    );
+  }
+
+  Widget _buildPerk(String text, {String? highlighted, String? suffix}) {
     return Text.rich(
       TextSpan(
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
         children: [
-          TextSpan(text: parts.first),
+          TextSpan(text: text),
           TextSpan(
-            text: bonus,
+            text: highlighted,
             style: const TextStyle(
               color: colorCoin,
               fontWeight: fontWeightBold,
             ),
           ),
-          TextSpan(text: parts.skip(1).join(bonus)),
+          TextSpan(text: suffix),
         ],
       ),
+    );
+  }
+
+  Widget _buildPurchase() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildButtonRow(),
+        _buildOneTimeNote(),
+      ],
+    );
+  }
+
+  /// The loading indicator is beside the button, rather than the note, which
+  /// can be wider than the button.
+  Widget _buildButtonRow() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildLoading(),
+        _buildButton(),
+      ],
+    );
+  }
+
+  Widget _buildOneTimeNote() {
+    return Text(
+      Strings.of(context).menuRemoveAdsOneTime,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
     );
   }
 

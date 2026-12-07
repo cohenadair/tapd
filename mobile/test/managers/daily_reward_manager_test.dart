@@ -63,9 +63,14 @@ void main() {
         DailyRewardManager.get.nextStreakDay, DailyRewardManager.maxStreakDay);
   });
 
-  test("coinsForStreakDay includes the bonus", () {
-    when(managers.coinsManager.withBonus(30)).thenReturn(60);
-    expect(DailyRewardManager.get.coinsForStreakDay(3), 60);
+  test("coinsForStreakDay is multiplied if ads were removed", () {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    expect(DailyRewardManager.get.coinsForStreakDay(3), 150);
+  });
+
+  test("coinsForStreakDay isn't multiplied with ads", () {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(false);
+    expect(DailyRewardManager.get.coinsForStreakDay(3), 30);
   });
 
   test("claim does nothing if already claimed today", () {
@@ -77,10 +82,13 @@ void main() {
 
   test("claim earns coins and saves the streak", () {
     stubLastClaim(today - 1, 2);
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(false);
+    when(managers.timeManager.currentTimestamp).thenReturn(1000);
     expect(DailyRewardManager.get.claim(multiplier: 2), 60);
     verify(managers.coinsManager.earn(60)).called(1);
     verify(managers.preferenceManager.dailyRewardDay = today).called(1);
     verify(managers.preferenceManager.dailyRewardStreak = 3).called(1);
+    verify(managers.preferenceManager.dailyRewardTimestamp = 1000).called(1);
   });
 
   test("stream only emits claims", () async {
@@ -88,5 +96,52 @@ void main() {
         (_) => Stream.fromIterable(["coins", "daily_reward_streak"]));
     expect(
         await DailyRewardManager.get.stream.toList(), ["daily_reward_streak"]);
+  });
+
+  void stubInterval({int? claimedMinutesAgo, int streak = 3}) {
+    var now = DateTime.utc(2026, 12, 6, 15, 30).millisecondsSinceEpoch;
+    when(managers.timeManager.currentTimestamp).thenReturn(now);
+    when(managers.preferenceManager.rewardIntervalMinutes).thenReturn(10);
+    when(managers.preferenceManager.dailyRewardStreak).thenReturn(streak);
+    when(managers.preferenceManager.dailyRewardTimestamp).thenReturn(
+        claimedMinutesAgo == null
+            ? null
+            : now - claimedMinutesAgo * Duration.millisecondsPerMinute);
+  }
+
+  test("Interval reward is available if never claimed", () {
+    stubInterval();
+    expect(DailyRewardManager.get.isAvailable, true);
+    expect(DailyRewardManager.get.streakDay, 1);
+    expect(DailyRewardManager.get.nextIntervalRewardTimestamp, isNull);
+  });
+
+  test("Interval reward isn't available before the interval passes", () {
+    stubInterval(claimedMinutesAgo: 9);
+    expect(DailyRewardManager.get.isAvailable, false);
+    expect(DailyRewardManager.get.streakDay, 3);
+  });
+
+  test("Interval streak grows after one interval", () {
+    stubInterval(claimedMinutesAgo: 10);
+    expect(DailyRewardManager.get.isAvailable, true);
+    expect(DailyRewardManager.get.streakDay, 4);
+  });
+
+  test("Interval streak starts over after a missed interval", () {
+    stubInterval(claimedMinutesAgo: 20);
+    expect(DailyRewardManager.get.streakDay, 1);
+  });
+
+  test("Next interval reward is one interval after the claim", () {
+    stubInterval(claimedMinutesAgo: 4);
+    expect(
+      DailyRewardManager.get.nextIntervalRewardTimestamp,
+      DateTime.utc(2026, 12, 6, 15, 36).millisecondsSinceEpoch,
+    );
+  });
+
+  test("There's no next interval timestamp for daily rewards", () {
+    expect(DailyRewardManager.get.nextIntervalRewardTimestamp, isNull);
   });
 }

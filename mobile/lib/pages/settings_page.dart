@@ -25,6 +25,7 @@ import '../widgets/audio_close_button.dart';
 class SettingsPage extends StatelessWidget {
   static const _urlFontLicense = "https://tapd.ca/font-license.txt";
   static const _urlAudioLicense = "https://www.zapsplat.com";
+  static const _urlSoundEffectLicense = "https://pixabay.com";
   static const _urlPrivacyPolicy = "https://tapd.ca/privacy.html";
 
   static const _log = Log("SettingsPage");
@@ -50,6 +51,7 @@ class SettingsPage extends StatelessWidget {
             const Divider(color: Colors.white10),
             _buildFontLicense(context),
             _buildAudioLicense(context),
+            _buildSoundEffectLicense(context),
             const Divider(color: Colors.white10),
             _buildPrivacy(context),
             const _RestorePurchasesTile(),
@@ -165,6 +167,16 @@ class SettingsPage extends StatelessWidget {
       contentPadding: insetsHorizontalDefault,
       trailing: const Icon(Icons.open_in_new),
       onTap: AudioManager.get.onButtonPressed(() => _launch(_urlAudioLicense)),
+    );
+  }
+
+  Widget _buildSoundEffectLicense(BuildContext context) {
+    return ListTile(
+      title: Text(Strings.of(context).settingsSoundEffectLicense),
+      contentPadding: insetsHorizontalDefault,
+      trailing: const Icon(Icons.open_in_new),
+      onTap: AudioManager.get
+          .onButtonPressed(() => _launch(_urlSoundEffectLicense)),
     );
   }
 

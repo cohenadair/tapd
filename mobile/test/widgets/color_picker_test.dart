@@ -60,9 +60,9 @@ void main() {
             widget.constraints?.minWidth == 30 &&
             widget.constraints?.minHeight == 30))
         .toList();
-    expect(colors.length, 4);
+    expect(colors.length, 8);
     expect(
-      (colors[1].decoration as BoxDecoration).border!.bottom.color,
+      (colors[2].decoration as BoxDecoration).border!.bottom.color,
       Theme.of(context).colorScheme.primary,
     );
   });
@@ -78,7 +78,7 @@ void main() {
             widget.constraints?.minWidth == 30 &&
             widget.constraints?.minHeight == 30))
         .toList();
-    expect(colors.length, 4);
+    expect(colors.length, 8);
 
     // No check icons are visible.
     for (var widget in colors.sublist(1)) {
@@ -91,7 +91,7 @@ void main() {
 
   testWidgets("All expected colors are shown", (tester) async {
     await pumpContext(tester, (_) => ColorPicker());
-    expect(findCircles(), findsNWidgets(TargetColor.veryEasy().length));
+    expect(findCircles(), findsNWidgets(TargetColor.all().length));
   });
 
   testWidgets("Picking a color updates preferences", (tester) async {
@@ -146,7 +146,7 @@ void main() {
       tester
           .widgetList<TargetCircle>(find.byType(TargetCircle))
           .map((e) => e.index),
-      [0, 2, 3, 4],
+      [0, 1, 2, 3, 4, 5, 6, 7],
     );
   });
 

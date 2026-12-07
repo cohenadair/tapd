@@ -42,6 +42,8 @@ class PreferenceManager {
   static const keyUnlockedTargetTypes = "unlocked_target_types";
   static const keyDailyRewardDay = "daily_reward_day";
   static const keyDailyRewardStreak = "daily_reward_streak";
+  static const keyDailyRewardTimestamp = "daily_reward_timestamp";
+  static const keyRewardIntervalMinutes = "developer_reward_interval_minutes";
   static const keyDailyRewardRemindersOn = "daily_reward_reminders_on";
 
   /// The key previously used to store the number of lives a player had. It is
@@ -226,6 +228,30 @@ class PreferenceManager {
       _remove(keyDailyRewardDay);
     } else {
       _setInt(keyDailyRewardDay, value);
+    }
+  }
+
+  /// When the daily reward was last claimed, in milliseconds since the Unix
+  /// epoch, or null if it hasn't been since this was first stored.
+  int? get dailyRewardTimestamp => _prefs.getInt(keyDailyRewardTimestamp);
+
+  set dailyRewardTimestamp(int? value) {
+    if (value == null) {
+      _remove(keyDailyRewardTimestamp);
+    } else {
+      _setInt(keyDailyRewardTimestamp, value);
+    }
+  }
+
+  /// A developer's replacement for the day between daily rewards, in minutes;
+  /// null to keep them daily.
+  int? get rewardIntervalMinutes => _prefs.getInt(keyRewardIntervalMinutes);
+
+  set rewardIntervalMinutes(int? value) {
+    if (value == null) {
+      _remove(keyRewardIntervalMinutes);
+    } else {
+      _setInt(keyRewardIntervalMinutes, value);
     }
   }
 

@@ -32,7 +32,8 @@ and harder difficulties fall faster.
 - Coins come from play and a daily reward streak; they unlock palettes and target
   types.
 - Revenue: banner ads, rewarded ads (continue, double coins) and a Remove Ads
-  purchase that also doubles coins.
+  purchase that also doubles game coins and gives the 5x daily reward without
+  an ad.
 - Optional daily reward reminder notifications; score sharing; high scores.
 - Built with Flutter and Flame. English, with AU, CA and GB variants.
 

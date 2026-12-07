@@ -167,20 +167,38 @@ abstract class Strings {
   /// No description provided for @menuRemoveAdsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Go ad-free'**
+  /// **'Upgrade'**
   String get menuRemoveAdsTitle;
 
-  /// No description provided for @menuRemoveAdsSubtitle.
+  /// No description provided for @menuRemoveAdsNoAds.
   ///
   /// In en, this message translates to:
-  /// **'No ads, {bonus} forever'**
-  String menuRemoveAdsSubtitle(String bonus);
+  /// **'No ads'**
+  String get menuRemoveAdsNoAds;
 
-  /// No description provided for @menuRemoveAdsBonus.
+  /// No description provided for @menuRemoveAdsGameCoins.
   ///
   /// In en, this message translates to:
-  /// **'2x coins'**
-  String get menuRemoveAdsBonus;
+  /// **'{bonus} game coins'**
+  String menuRemoveAdsGameCoins(String bonus);
+
+  /// No description provided for @menuRemoveAdsDailyReward.
+  ///
+  /// In en, this message translates to:
+  /// **'{bonus} daily reward'**
+  String menuRemoveAdsDailyReward(String bonus);
+
+  /// No description provided for @menuRemoveAdsMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}x'**
+  String menuRemoveAdsMultiplier(int count);
+
+  /// No description provided for @menuRemoveAdsOneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase'**
+  String get menuRemoveAdsOneTime;
 
   /// No description provided for @menuRemoveAdsBuy.
   ///
@@ -320,11 +338,11 @@ abstract class Strings {
   /// **'Claim'**
   String get dailyRewardClaim;
 
-  /// No description provided for @dailyRewardClaimDouble.
+  /// No description provided for @dailyRewardClaimWithAd.
   ///
   /// In en, this message translates to:
-  /// **'Claim x2'**
-  String get dailyRewardClaimDouble;
+  /// **'Claim x5'**
+  String get dailyRewardClaimWithAd;
 
   /// No description provided for @dailyRewardClaimed.
   ///
@@ -337,6 +355,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Daily Reward Reminders'**
   String get dailyRewardRemindersTitle;
+
+  /// No description provided for @dailyRewardRemindersDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get dailyRewardRemindersDialogTitle;
 
   /// No description provided for @dailyRewardRemindersMessage.
   ///
@@ -539,8 +563,14 @@ abstract class Strings {
   /// No description provided for @settingsAudioLicense.
   ///
   /// In en, this message translates to:
-  /// **'Music & Sound by ZapSplat'**
+  /// **'Music by ZapSplat'**
   String get settingsAudioLicense;
+
+  /// No description provided for @settingsSoundEffectLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects by Pixabay'**
+  String get settingsSoundEffectLicense;
 
   /// No description provided for @settingsPrivacy.
   ///
@@ -595,6 +625,24 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Developer'**
   String get developerTitle;
+
+  /// No description provided for @developerRewardInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward Interval'**
+  String get developerRewardInterval;
+
+  /// No description provided for @developerRewardIntervalDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get developerRewardIntervalDaily;
+
+  /// No description provided for @developerRewardIntervalMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String developerRewardIntervalMinutes(int minutes);
 
   /// No description provided for @developerAddCoins.
   ///

@@ -14,6 +14,7 @@ void main() {
   setUp(() {
     preferenceManager = MockPreferenceManager();
     when(preferenceManager.difficulty).thenReturn(Difficulty.normal);
+    when(preferenceManager.colorIndex).thenReturn(null);
     when(preferenceManager.targetColors)
         .thenReturn(TargetPalette.standard.colors!);
     PreferenceManager.set(preferenceManager);
@@ -73,5 +74,22 @@ void main() {
   test("gradientFor starts at the given color", () {
     const color = Color(0xFF123456);
     expect(TargetColor.gradientFor(color).colors.first, isSameColorAs(color));
+  });
+
+  test("veryEasy swaps in a chosen target for the one most like it", () {
+    for (var (chosen, indexes) in [
+      (1, [0, 1, 3, 4]),
+      (5, [0, 2, 3, 5]),
+      (6, [0, 2, 3, 6]),
+      (7, [0, 2, 7, 4]),
+    ]) {
+      when(preferenceManager.colorIndex).thenReturn(chosen);
+      expect(TargetColor.veryEasy().map((e) => e.index), indexes);
+    }
+  });
+
+  test("veryEasy is unchanged when the chosen target is already in it", () {
+    when(preferenceManager.colorIndex).thenReturn(3);
+    expect(TargetColor.veryEasy().map((e) => e.index), [0, 2, 3, 4]);
   });
 }

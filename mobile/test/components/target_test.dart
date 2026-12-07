@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/game.dart';
+import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/components/jewel_shatter.dart';
@@ -305,6 +306,7 @@ main() {
     expect(result.captured.first, false);
 
     verify(managers.audioManager.playIncorrectHit()).called(1);
+    verify(managers.audioManager.playBreak()).called(1);
   });
 
   test("update is a no-op if passed the bottom of the screen", () {
@@ -596,5 +598,36 @@ main() {
 
     target.reset();
     expect(target.isBroken, isFalse);
+  });
+
+  test("A breaking target doesn't end the run until it has broken", () {
+    stubBreakingSkin();
+    hitIncorrectlyAndFinishPulse(buildTarget());
+    verifyNever(world.handleTargetHit(isCorrect: anyNamed("isCorrect")));
+  });
+
+  testWithFlameGame("The run ends once the break effect finishes",
+      (flameGame) async {
+    stubBreakingSkin();
+    var target = buildTarget();
+    hitIncorrectlyAndFinishPulse(target);
+    var effect = verify(board.add(captureAny)).captured.single as JewelShatter;
+
+    await flameGame.ensureAdd(effect);
+    flameGame.update(1);
+    flameGame.update(0);
+    await effect.removed;
+
+    verify(world.handleTargetHit(isCorrect: false)).called(1);
+  });
+
+  test("A broken target ignores taps", () {
+    stubBreakingSkin();
+    var target = buildTarget();
+    hitIncorrectlyAndFinishPulse(target);
+    clearInteractions(managers.audioManager);
+
+    target.onTapDown(MockTapDownEvent());
+    verifyNever(managers.audioManager.playIncorrectHit());
   });
 }

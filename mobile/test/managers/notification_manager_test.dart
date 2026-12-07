@@ -89,6 +89,14 @@ void main() {
     expect(verifyScheduled(), TZDateTime(UTC, 2026, 12, 7, 15, 30));
   });
 
+  testWidgets("Reminder follows a developer's reward interval", (tester) async {
+    when(managers.dailyRewardManager.nextIntervalRewardTimestamp).thenReturn(
+        TZDateTime(UTC, 2026, 12, 6, 23, 40).millisecondsSinceEpoch);
+    await NotificationManager.get
+        .updateDailyRewardReminder(await strings(tester));
+    expect(verifyScheduled(), TZDateTime(UTC, 2026, 12, 6, 23, 40));
+  });
+
   testWidgets("Reminder isn't sent early in the morning", (tester) async {
     when(managers.timeManager.currentDateTime)
         .thenReturn(TZDateTime(UTC, 2026, 12, 6, 2, 15));

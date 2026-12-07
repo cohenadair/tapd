@@ -461,6 +461,22 @@ void main() {
     expect(PreferenceManager.get.dailyRewardDay, isNull);
   });
 
+  test("dailyRewardTimestamp is saved and removed", () async {
+    await stubValues({});
+    PreferenceManager.get.dailyRewardTimestamp = 100;
+    expect(PreferenceManager.get.dailyRewardTimestamp, 100);
+    PreferenceManager.get.dailyRewardTimestamp = null;
+    expect(PreferenceManager.get.dailyRewardTimestamp, isNull);
+  });
+
+  test("rewardIntervalMinutes is saved and removed", () async {
+    await stubValues({});
+    PreferenceManager.get.rewardIntervalMinutes = 10;
+    expect(PreferenceManager.get.rewardIntervalMinutes, 10);
+    PreferenceManager.get.rewardIntervalMinutes = null;
+    expect(PreferenceManager.get.rewardIntervalMinutes, isNull);
+  });
+
   test("dailyRewardStreak defaults to 0 and is saved", () async {
     await stubValues({});
     expect(PreferenceManager.get.dailyRewardStreak, 0);
