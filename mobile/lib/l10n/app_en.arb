@@ -187,6 +187,18 @@
   "settingsResetTitle": "Reset Stats",
   "settingsResetMessage": "Games played and high scores for all difficulties will be reset to 0. This cannot be undone.",
 
+  "developerTitle": "Developer",
+  "developerAddCoins": "Add {amount} Coins",
+  "@developerAddCoins": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "developerResetTitle": "Reset Coins and Unlocks",
+  "developerResetMessage": "Coins will be set to 0, and everything bought with them will be locked again.",
+
   "continueOfferTitle": "Continue?",
   "continueOfferMessage": "Watch a short ad to pick up right where you left off.",
   "continueOfferMessageNoAd": "Pick up right where you left off.",

@@ -1,3 +1,4 @@
+import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
@@ -7,7 +8,9 @@ import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/utils/alert_utils.dart';
+import 'package:mobile/utils/page_utils.dart';
 import 'package:mobile/widgets/color_picker.dart';
 import 'package:mobile/widgets/target_appearance_builder.dart';
 import 'package:mobile/wrappers/package_info_wrapper.dart';
@@ -50,7 +53,7 @@ class SettingsPage extends StatelessWidget {
             const Divider(color: Colors.white10),
             _buildPrivacy(context),
             const _RestorePurchasesTile(),
-            _buildVersion(context),
+            const _VersionTile(),
           ],
         ),
       ),
@@ -190,22 +193,6 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildVersion(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsVersion),
-      contentPadding: insetsHorizontalDefault,
-      trailing: FutureBuilder<PackageInfo>(
-        future: PackageInfoWrapper.get.fromPlatform(),
-        builder: (context, snapshot) => Text(
-          snapshot.hasData
-              ? "${snapshot.data!.version} (${snapshot.data!.buildNumber})"
-              : "",
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ),
-    );
-  }
-
   /// Opens [url] in the in-app browser. On iOS, a page that fails to load
   /// (e.g. offline) throws, but the browser stays open on its own error
   /// page, where the user can retry, so there's nothing more to show here.
@@ -269,6 +256,66 @@ class _RestorePurchasesTileState extends State<_RestorePurchasesTile> {
         return Strings.of(context).purchasePending;
       case RestorePurchasesResult.error:
         return Strings.of(context).settingsRestorePurchasesError;
+    }
+  }
+}
+
+/// Shows the app version. Tapping it [_developerTapCount] times in quick
+/// succession opens the developer menu, for users granted access to it.
+class _VersionTile extends StatefulWidget {
+  const _VersionTile();
+
+  @override
+  State<_VersionTile> createState() => _VersionTileState();
+}
+
+class _VersionTileState extends State<_VersionTile> {
+  static const _developerTapCount = 10;
+
+  /// The longest pause between taps that are counted together.
+  static const _maxTapInterval = Duration(seconds: 1);
+
+  var _tapCount = 0;
+  var _lastTapTimestamp = 0;
+  var _isCheckingAccess = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(Strings.of(context).settingsVersion),
+      contentPadding: insetsHorizontalDefault,
+      trailing: FutureBuilder<PackageInfo>(
+        future: PackageInfoWrapper.get.fromPlatform(),
+        builder: (context, snapshot) => Text(
+          snapshot.hasData
+              ? "${snapshot.data!.version} (${snapshot.data!.buildNumber})"
+              : "",
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
+      // No sound or haptics, so the taps don't hint at anything hidden.
+      enableFeedback: false,
+      onTap: _onTap,
+    );
+  }
+
+  Future<void> _onTap() async {
+    var now = TimeManager.get.currentTimestamp;
+    var isQuick = now - _lastTapTimestamp <= _maxTapInterval.inMilliseconds;
+    _tapCount = isQuick ? _tapCount + 1 : 1;
+    _lastTapTimestamp = now;
+
+    if (_tapCount < _developerTapCount || _isCheckingAccess) {
+      return;
+    }
+
+    _tapCount = 0;
+    _isCheckingAccess = true;
+    var isDeveloper = await PurchasesManager.get.checkDeveloperAccess();
+    _isCheckingAccess = false;
+
+    if (isDeveloper && mounted) {
+      push(context, const DeveloperPage());
     }
   }
 }

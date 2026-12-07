@@ -590,6 +590,30 @@ abstract class Strings {
   /// **'Games played and high scores for all difficulties will be reset to 0. This cannot be undone.'**
   String get settingsResetMessage;
 
+  /// No description provided for @developerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developerTitle;
+
+  /// No description provided for @developerAddCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} Coins'**
+  String developerAddCoins(int amount);
+
+  /// No description provided for @developerResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Coins and Unlocks'**
+  String get developerResetTitle;
+
+  /// No description provided for @developerResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins will be set to 0, and everything bought with them will be locked again.'**
+  String get developerResetMessage;
+
   /// No description provided for @continueOfferTitle.
   ///
   /// In en, this message translates to:

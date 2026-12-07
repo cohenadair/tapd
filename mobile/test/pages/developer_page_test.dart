@@ -1,0 +1,35 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/pages/developer_page.dart';
+import 'package:mockito/mockito.dart';
+
+import '../test_utils/stubbed_managers.dart';
+import '../test_utils/test_utils.dart';
+
+void main() {
+  late StubbedManagers managers;
+
+  setUp(() => managers = StubbedManagers());
+
+  Future<void> openResetDialog(WidgetTester tester) async {
+    await pumpContext(tester, (_) => const DeveloperPage());
+    await tapAndSettle(tester, find.text("Reset Coins and Unlocks"));
+  }
+
+  testWidgets("Adds coins", (tester) async {
+    await pumpContext(tester, (_) => const DeveloperPage());
+    await tapAndSettle(tester, find.text("Add 10000 Coins"));
+    verify(managers.coinsManager.earn(10000)).called(1);
+  });
+
+  testWidgets("Continuing resets coins", (tester) async {
+    await openResetDialog(tester);
+    await tapAndSettle(tester, find.text("Continue"));
+    verify(managers.coinsManager.reset()).called(1);
+  });
+
+  testWidgets("Cancelling keeps coins", (tester) async {
+    await openResetDialog(tester);
+    await tapAndSettle(tester, find.text("Cancel"));
+    verifyNever(managers.coinsManager.reset());
+  });
+}

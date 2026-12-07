@@ -21,6 +21,9 @@ class PurchasesWrapper {
 
   Future<CustomerInfo> getCustomerInfo() => Purchases.getCustomerInfo();
 
+  Future<void> invalidateCustomerInfoCache() =>
+      Purchases.invalidateCustomerInfoCache();
+
   Future<PurchaseResult> purchase(PurchaseParams params) =>
       Purchases.purchase(params);
 

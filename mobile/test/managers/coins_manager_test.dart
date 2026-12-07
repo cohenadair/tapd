@@ -144,4 +144,22 @@ void main() {
       ["coins", "unlocked_palettes", "unlocked_target_types"],
     );
   });
+
+  test("reset empties the balance", () {
+    CoinsManager.get.reset();
+    verify(managers.preferenceManager.coins = 0).called(1);
+  });
+
+  test("reset locks palettes and target types", () {
+    CoinsManager.get.reset();
+    verify(managers.preferenceManager
+        .setUnlockedIndexes(PreferenceManager.keyUnlockedPalettes, {}));
+    verify(managers.preferenceManager
+        .setUnlockedIndexes(PreferenceManager.keyUnlockedTargetTypes, {}));
+  });
+
+  test("reset goes back to the standard targets", () {
+    CoinsManager.get.reset();
+    verify(managers.preferenceManager.resetTargetAppearance()).called(1);
+  });
 }

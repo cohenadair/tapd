@@ -3180,6 +3180,15 @@ class MockCoinsManager extends _i1.Mock implements _i42.CoinsManager {
       );
 
   @override
+  void reset() => super.noSuchMethod(
+        Invocation.method(
+          #reset,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
   bool isUnlocked(_i43.Unlockable? item) => (super.noSuchMethod(
         Invocation.method(
           #isUnlocked,
@@ -7809,6 +7818,15 @@ class MockPurchasesManager extends _i1.Mock implements _i80.PurchasesManager {
       ) as _i5.Future<void>);
 
   @override
+  _i5.Future<bool> checkDeveloperAccess() => (super.noSuchMethod(
+        Invocation.method(
+          #checkDeveloperAccess,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
   _i5.Future<_i69.Package?> removeAdsPackage() => (super.noSuchMethod(
         Invocation.method(
           #removeAdsPackage,
@@ -7912,6 +7930,16 @@ class MockPurchasesWrapper extends _i1.Mock implements _i81.PurchasesWrapper {
           ),
         )),
       ) as _i5.Future<_i26.CustomerInfo>);
+
+  @override
+  _i5.Future<void> invalidateCustomerInfoCache() => (super.noSuchMethod(
+        Invocation.method(
+          #invalidateCustomerInfoCache,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
 
   @override
   _i5.Future<_i22.PurchaseResult> purchase(_i22.PurchaseParams? params) =>

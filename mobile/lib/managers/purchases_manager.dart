@@ -68,6 +68,11 @@ class PurchasesManager {
   /// the RevenueCat dashboard. This _cannot_ change.
   static const entitlementRemoveAds = "remove_ads";
 
+  /// The entitlement that unlocks the developer menu. It's only granted by hand,
+  /// from the RevenueCat dashboard; no product grants it. Equal to the ID in
+  /// the dashboard.
+  static const entitlementDeveloper = "developer";
+
   /// The ID of the "Remove Ads" offering. Equal to the ID in the RevenueCat
   /// dashboard. This _cannot_ change. Note that this offering is intentionally
   /// not the "current" offering; that is reserved for the lives packages, which
@@ -87,6 +92,8 @@ class PurchasesManager {
   final _controller = StreamController.broadcast();
 
   var _hasRemovedAds = false;
+
+  var _isDeveloper = false;
 
   Package? _removeAdsPackage;
 
@@ -125,6 +132,19 @@ class PurchasesManager {
       // Expected when offline; the cached value is kept.
       _log.d("Error fetching customer info: ${e.message}");
     }
+  }
+
+  /// Returns true if the user has been granted [entitlementDeveloper]. Skips
+  /// the SDK's cache, so a grant made while the app is running is seen. Never
+  /// throws; on error, the previously fetched value is returned.
+  Future<bool> checkDeveloperAccess() async {
+    try {
+      await PurchasesWrapper.get.invalidateCustomerInfoCache();
+    } on PlatformException catch (e) {
+      _log.d("Error invalidating customer info: ${e.message}");
+    }
+    await refreshEntitlements();
+    return _isDeveloper;
   }
 
   /// Returns the "Remove Ads" package, or null if it can't be found, such as
@@ -216,6 +236,8 @@ class PurchasesManager {
   }
 
   void _updateEntitlements(CustomerInfo info) {
+    _isDeveloper = info.entitlements.active.containsKey(entitlementDeveloper);
+
     var hasRemovedAds =
         info.entitlements.active.containsKey(entitlementRemoveAds);
     if (hasRemovedAds == _hasRemovedAds) {

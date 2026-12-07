@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mockito/mockito.dart';
@@ -73,6 +74,17 @@ void main() {
     when(exception.message).thenReturn("Test error");
     when(managers.purchasesWrapper.purchase(any)).thenThrow(exception);
     return exception;
+  }
+
+  void stubDeveloperAccess() {
+    final info = MockCustomerInfo();
+    when(info.entitlements).thenReturn(EntitlementInfos(const {}, {
+      PurchasesManager.entitlementDeveloper: MockEntitlementInfo(),
+    }));
+    when(managers.purchasesWrapper.getCustomerInfo())
+        .thenAnswer((_) => Future.value(info));
+    when(managers.purchasesWrapper.invalidateCustomerInfoCache())
+        .thenAnswer((_) => Future.value());
   }
 
   test("init verbose log", () async {
@@ -403,5 +415,25 @@ void main() {
         .thenAnswer((_) => Future.value(info));
 
     expect(await PurchasesManager.get.userId(), "user-id");
+  });
+
+  test("checkDeveloperAccess is true if granted", () async {
+    stubDeveloperAccess();
+    expect(await PurchasesManager.get.checkDeveloperAccess(), true);
+    verify(managers.purchasesWrapper.invalidateCustomerInfoCache()).called(1);
+    expect(PurchasesManager.get.hasRemovedAds, false);
+  });
+
+  test("checkDeveloperAccess is false if not granted", () async {
+    when(managers.purchasesWrapper.invalidateCustomerInfoCache())
+        .thenAnswer((_) => Future.value());
+    expect(await PurchasesManager.get.checkDeveloperAccess(), false);
+  });
+
+  test("checkDeveloperAccess still fetches if invalidating fails", () async {
+    stubDeveloperAccess();
+    when(managers.purchasesWrapper.invalidateCustomerInfoCache())
+        .thenThrow(PlatformException(code: "0"));
+    expect(await PurchasesManager.get.checkDeveloperAccess(), true);
   });
 }

@@ -308,6 +308,21 @@ class StringsEn extends Strings {
       'Games played and high scores for all difficulties will be reset to 0. This cannot be undone.';
 
   @override
+  String get developerTitle => 'Developer';
+
+  @override
+  String developerAddCoins(int amount) {
+    return 'Add $amount Coins';
+  }
+
+  @override
+  String get developerResetTitle => 'Reset Coins and Unlocks';
+
+  @override
+  String get developerResetMessage =>
+      'Coins will be set to 0, and everything bought with them will be locked again.';
+
+  @override
   String get continueOfferTitle => 'Continue?';
 
   @override

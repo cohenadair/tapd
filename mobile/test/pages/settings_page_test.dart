@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/target_type.dart';
 import 'package:mockito/mockito.dart';
@@ -34,6 +35,62 @@ void main() {
     tester.view.physicalSize = const Size(800, 2000);
     await pumpContext(tester, (_) => wrapper ?? SettingsPage());
   }
+
+  // Taps the version row [count] times, [interval] apart.
+  Future<void> tapVersion(
+    WidgetTester tester,
+    int count, {
+    Duration interval = const Duration(milliseconds: 100),
+  }) async {
+    var now = DateTime(2026);
+    when(managers.timeManager.currentTimestamp).thenAnswer((_) {
+      now = now.add(interval);
+      return now.millisecondsSinceEpoch;
+    });
+    for (var i = 0; i < count; i++) {
+      await tester.tap(find.text("Version"));
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets("Ten quick version taps open the developer menu", (tester) async {
+    when(managers.purchasesManager.checkDeveloperAccess())
+        .thenAnswer((_) => Future.value(true));
+    await pumpSettings(tester);
+    await tapVersion(tester, 10);
+    expect(find.byType(DeveloperPage), findsOneWidget);
+  });
+
+  testWidgets("Developer menu stays closed without access", (tester) async {
+    when(managers.purchasesManager.checkDeveloperAccess())
+        .thenAnswer((_) => Future.value(false));
+    await pumpSettings(tester);
+    await tapVersion(tester, 10);
+    expect(find.byType(DeveloperPage), findsNothing);
+  });
+
+  testWidgets("Nine version taps don't check for access", (tester) async {
+    await pumpSettings(tester);
+    await tapVersion(tester, 9);
+    verifyNever(managers.purchasesManager.checkDeveloperAccess());
+  });
+
+  testWidgets("Slow version taps don't check for access", (tester) async {
+    await pumpSettings(tester);
+    await tapVersion(tester, 10, interval: const Duration(seconds: 2));
+    verifyNever(managers.purchasesManager.checkDeveloperAccess());
+  });
+
+  testWidgets("Taps during an access check don't start another",
+      (tester) async {
+    var access = Completer<bool>();
+    when(managers.purchasesManager.checkDeveloperAccess())
+        .thenAnswer((_) => access.future);
+    await pumpSettings(tester);
+    await tapVersion(tester, 20);
+    verify(managers.purchasesManager.checkDeveloperAccess()).called(1);
+    access.complete(false);
+  });
 
   testWidgets("Daily reward reminders switch turns them on", (tester) async {
     when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);

@@ -42,6 +42,16 @@ class CoinsManager {
     PreferenceManager.get.coins = balance + amount;
   }
 
+  /// Empties the balance, locks everything bought with coins, and goes back to
+  /// the standard targets, since the selected ones may now be locked.
+  void reset() {
+    var prefs = PreferenceManager.get;
+    prefs.coins = 0;
+    prefs.setUnlockedIndexes(PreferenceManager.keyUnlockedPalettes, {});
+    prefs.setUnlockedIndexes(PreferenceManager.keyUnlockedTargetTypes, {});
+    prefs.resetTargetAppearance();
+  }
+
   bool isUnlocked(Unlockable item) =>
       item.isFree ||
       PreferenceManager.get
