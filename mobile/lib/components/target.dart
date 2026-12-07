@@ -10,6 +10,7 @@ import 'package:mobile/tapd_world.dart';
 import '../managers/audio_manager.dart';
 import '../managers/preference_manager.dart';
 import '../target_color.dart';
+import '../target_skin.dart';
 import 'target_board.dart';
 
 class Target extends PositionComponent
@@ -42,6 +43,10 @@ class Target extends PositionComponent
   var _isPassedBottom = false;
   var _wasHit = false;
 
+  /// True if this target ended the run and is hidden behind the skin's
+  /// [TargetSkin.breakEffect], until it's reset.
+  var _isBroken = false;
+
   /// True if this target is the one that ended the current run, either by
   /// being tapped when it shouldn't have been, or by being missed.
   var _endedRun = false;
@@ -61,6 +66,9 @@ class Target extends PositionComponent
 
   @visibleForTesting
   bool get endedRun => _endedRun;
+
+  @visibleForTesting
+  bool get isBroken => _isBroken;
 
   /// The absolute Y position of this target's center. Unlike
   /// [absolutePosition], this doesn't allocate, so it's cheap to use every
@@ -164,6 +172,9 @@ class Target extends PositionComponent
   /// shows right away, even mid-game.
   @override
   void render(Canvas canvas) {
+    if (_isBroken) {
+      return;
+    }
     PreferenceManager.get.targetSkin.paint(
       canvas,
       index: _color.index,
@@ -178,6 +189,8 @@ class Target extends PositionComponent
       Vector2.all(_scaleDownBy),
       EffectController(duration: _scaleDownDuration),
     ));
+    _addToBoard(PreferenceManager.get.targetSkin
+        .hitEffect(index: _color.index, radius: _circleRadius));
 
     world.handleTargetHit(isCorrect: true);
   }
@@ -200,12 +213,35 @@ class Target extends PositionComponent
       onComplete: () {
         priority = 0;
         _board.priority = priority;
+        _break();
         world.handleTargetHit(isCorrect: false);
       },
     ));
     priority = 1;
     _board.priority = priority;
     world.scrollingPaused = true;
+  }
+
+  /// Replaces this target with the skin's [TargetSkin.breakEffect], if it
+  /// has one.
+  void _break() {
+    var effect = PreferenceManager.get.targetSkin
+        .breakEffect(index: _color.index, radius: _circleRadius);
+    if (effect == null) {
+      return;
+    }
+    _isBroken = true;
+    _addToBoard(effect);
+  }
+
+  /// Adds [effect] to the board at this target's center, so it scrolls with
+  /// the board and isn't scaled with this target. Does nothing if [effect] is
+  /// null.
+  void _addToBoard(PositionComponent? effect) {
+    if (effect == null) {
+      return;
+    }
+    _board.add(effect..position.setFrom(position));
   }
 
   /// Fades miss-tolerated targets that match the current color, so players can
@@ -227,6 +263,7 @@ class Target extends PositionComponent
     _isPassedBottom = false;
     _wasHit = false;
     _endedRun = false;
+    _isBroken = false;
     _isMissTolerated = false;
     _isFaded = false;
     _color = TargetColor.random();

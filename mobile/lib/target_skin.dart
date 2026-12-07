@@ -1,5 +1,8 @@
+import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'components/jewel_shatter.dart';
+import 'components/jewel_sparkle.dart';
 import 'target_color.dart';
 import 'target_jewel.dart';
 import 'target_shape.dart';
@@ -33,10 +36,26 @@ abstract class TargetSkin {
     required double radius,
     double opacity = 1,
   });
+
+  /// The effect shown where the target for the slot at [index] was hit
+  /// correctly, or null for none. [radius] is the radius of the target's
+  /// circle. The effect is centered on its position and removes itself when
+  /// done.
+  PositionComponent? hitEffect({required int index, required double radius}) =>
+      null;
+
+  /// The effect shown in place of the target for the slot at [index] when it
+  /// ends the run, or null for none. The target is hidden while the effect
+  /// plays, until it's reset. Otherwise the same as [hitEffect].
+  PositionComponent? breakEffect({
+    required int index,
+    required double radius,
+  }) =>
+      null;
 }
 
 /// Circles filled with a palette's [colors].
-class PaletteSkin implements TargetSkin {
+class PaletteSkin extends TargetSkin {
   final List<Color> colors;
 
   /// The circle every fill is built for. Targets are scaled to their size
@@ -87,7 +106,7 @@ class PaletteSkin implements TargetSkin {
 
 /// A different [TargetShape] for each slot, all in one light color, with no
 /// circle behind them.
-class ShapeSkin implements TargetSkin {
+class ShapeSkin extends TargetSkin {
   static const _color = colorShape;
 
   /// Shapes are drawn a little smaller than their circle, so neighboring
@@ -123,7 +142,7 @@ class ShapeSkin implements TargetSkin {
 }
 
 /// A different [TargetJewel] for each slot, with no circle behind them.
-class JewelSkin implements TargetSkin {
+class JewelSkin extends TargetSkin {
   /// Jewels are drawn a little smaller than their circle, so neighboring
   /// jewels don't touch.
   static const _sizeFactor = 0.92;
@@ -169,6 +188,19 @@ class JewelSkin implements TargetSkin {
       ..drawPath(jewel.outline, paints.outline)
       ..restore();
   }
+
+  /// Sparkles burst from the jewel.
+  @override
+  PositionComponent hitEffect({required int index, required double radius}) =>
+      JewelSparkle(jewel: TargetJewel.of(index), radius: radius);
+
+  /// The jewel shatters.
+  @override
+  PositionComponent breakEffect({
+    required int index,
+    required double radius,
+  }) =>
+      JewelShatter(jewel: TargetJewel.of(index), radius: radius * _sizeFactor);
 }
 
 class _JewelPaints {

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/components/jewel_shatter.dart';
+import 'package:mobile/components/jewel_sparkle.dart';
 import 'package:mobile/target_jewel.dart';
 import 'package:mobile/target_palette.dart';
 import 'package:mobile/target_skin.dart';
@@ -145,5 +147,29 @@ void main() {
     expect(drawnPaints().first, same(first));
     paint(skin, opacity: 0.5);
     expect(drawnPaints().first, isNot(same(first)));
+  });
+
+  test("hitEffect is null for skins without one", () {
+    expect(
+        PaletteSkin(TargetPalette.standard.colors!)
+            .hitEffect(index: 2, radius: 5),
+        isNull);
+    expect(ShapeSkin().hitEffect(index: 2, radius: 5), isNull);
+  });
+
+  test("breakEffect is null for skins without one", () {
+    expect(
+        PaletteSkin(TargetPalette.standard.colors!)
+            .breakEffect(index: 2, radius: 5),
+        isNull);
+    expect(ShapeSkin().breakEffect(index: 2, radius: 5), isNull);
+  });
+
+  test("JewelSkin sparkles when hit", () {
+    expect(JewelSkin().hitEffect(index: 2, radius: 5), isA<JewelSparkle>());
+  });
+
+  test("JewelSkin shatters when broken", () {
+    expect(JewelSkin().breakEffect(index: 2, radius: 5), isA<JewelShatter>());
   });
 }

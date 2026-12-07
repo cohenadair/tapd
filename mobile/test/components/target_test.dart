@@ -3,9 +3,13 @@ import 'package:flame/effects.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/components/jewel_shatter.dart';
+import 'package:mobile/components/jewel_sparkle.dart';
 import 'package:mobile/components/target.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/target_color.dart';
+import 'package:mobile/target_jewel.dart';
+import 'package:mobile/target_skin.dart';
 import 'package:mockito/mockito.dart';
 
 import '../mocks/mocks.mocks.dart';
@@ -73,6 +77,29 @@ main() {
   void stubFadeOnUpdate(Target target) {
     when(world.color).thenReturn(target.color);
     target.updateMissTolerance(target.absolutePosition.y - 1);
+  }
+
+  /// Taps [target] while it isn't the world's color, and finishes the pulse
+  /// that follows, which ends the run.
+  void hitIncorrectlyAndFinishPulse(Target target) {
+    stubDifferentWorldColor(target);
+    when(world.scrollingPaused).thenReturn(false);
+    when(world.handleTargetHit(isCorrect: anyNamed("isCorrect")))
+        .thenAnswer((_) {});
+    when(board.priority = any).thenAnswer((_) {});
+    when(world.scrollingPaused = any).thenAnswer((_) {});
+    when(board.add(any)).thenAnswer((_) {});
+    target.onTapDown(MockTapDownEvent());
+    target.children.whereType<ScaleEffect>().last.onComplete?.call();
+  }
+
+  /// Stubs a skin that shatters targets when they're broken.
+  MockTargetSkin stubBreakingSkin() {
+    var skin = MockTargetSkin();
+    when(skin.breakEffect(index: anyNamed("index"), radius: anyNamed("radius")))
+        .thenAnswer((_) => JewelShatter(jewel: TargetJewel.of(0), radius: 1));
+    when(managers.preferenceManager.targetSkin).thenReturn(skin);
+    return skin;
   }
 
   test("render paints the target with the player's skin", () async {
@@ -503,5 +530,71 @@ main() {
     target.resetIfEndedRun();
     // Resetting would have cleared the fade.
     expect(target.opacity, closeTo(0.5, 0.01));
+  });
+
+  test("Correct hit adds the skin's hit effect at the target's center", () {
+    when(managers.preferenceManager.targetSkin).thenReturn(JewelSkin());
+    var target = Target(Vector2(30, 40), 50, board)
+      ..world = world
+      ..game = game;
+    when(world.scrollingPaused).thenReturn(false);
+    when(world.color).thenReturn(target.color);
+    when(world.handleTargetHit(isCorrect: anyNamed("isCorrect")))
+        .thenAnswer((_) {});
+    when(board.add(any)).thenAnswer((_) {});
+
+    target.onTapDown(MockTapDownEvent());
+    var effect = verify(board.add(captureAny)).captured.single;
+    expect(effect, isA<JewelSparkle>());
+    expect((effect as JewelSparkle).position, Vector2(30, 40));
+  });
+
+  test("Correct hit adds nothing to the board for a skin without a hit effect",
+      () {
+    var target = buildTarget();
+    when(world.scrollingPaused).thenReturn(false);
+    when(world.color).thenReturn(target.color);
+    when(world.handleTargetHit(isCorrect: anyNamed("isCorrect")))
+        .thenAnswer((_) {});
+
+    target.onTapDown(MockTapDownEvent());
+    verifyNever(board.add(any));
+  });
+
+  test("Ending the run breaks a target whose skin has a break effect", () {
+    var skin = stubBreakingSkin();
+    var target = buildTarget();
+    hitIncorrectlyAndFinishPulse(target);
+
+    expect(target.isBroken, isTrue);
+    expect(verify(board.add(captureAny)).captured.single, isA<JewelShatter>());
+
+    target.render(MockCanvas());
+    verifyNever(skin.paint(
+      any,
+      index: anyNamed("index"),
+      center: anyNamed("center"),
+      radius: anyNamed("radius"),
+      opacity: anyNamed("opacity"),
+    ));
+  });
+
+  test(
+      "Ending the run leaves a target unbroken for a skin without a break effect",
+      () {
+    var target = buildTarget();
+    hitIncorrectlyAndFinishPulse(target);
+    expect(target.isBroken, isFalse);
+    verifyNever(board.add(any));
+  });
+
+  test("reset unbreaks the target", () {
+    stubBreakingSkin();
+    var target = buildTarget();
+    hitIncorrectlyAndFinishPulse(target);
+    expect(target.isBroken, isTrue);
+
+    target.reset();
+    expect(target.isBroken, isFalse);
   });
 }
