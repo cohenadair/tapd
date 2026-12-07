@@ -5,6 +5,7 @@ import 'package:mobile/components/jewel_sparkle.dart';
 import 'package:mobile/target_jewel.dart';
 import 'package:mobile/target_palette.dart';
 import 'package:mobile/target_skin.dart';
+import 'package:mobile/target_sticker.dart';
 import 'package:mobile/utils/colors.dart';
 import 'package:mockito/mockito.dart';
 
@@ -163,6 +164,39 @@ void main() {
             .breakEffect(index: 2, radius: 5),
         isNull);
     expect(ShapeSkin().breakEffect(index: 2, radius: 5), isNull);
+  });
+
+  test("Sticker skins use their sticker's color", () {
+    expect(FruitSkin().colorOf(4), TargetSticker.fruit[4].color);
+    expect(AnimalSkin().colorOf(4), TargetSticker.animals[4].color);
+  });
+
+  test("Sticker skins don't grow in previews", () {
+    expect(FruitSkin().previewRadiusBonus, 0);
+    expect(AnimalSkin().previewRadiusBonus, 0);
+  });
+
+  test("A sticker is scaled to its circle", () {
+    paint(FruitSkin());
+    verify(canvas.scale(any)).called(1);
+    expect(drawnPaints().length, TargetSticker.fruit[2].paths.length);
+  });
+
+  test("An opaque sticker doesn't use a layer", () {
+    paint(AnimalSkin());
+    verifyNever(canvas.saveLayer(any, any));
+  });
+
+  test("A faded sticker is faded as one layer", () {
+    paint(AnimalSkin(), opacity: 0.5);
+    var layer = verify(canvas.saveLayer(any, captureAny)).captured.single;
+    expect((layer as Paint).color.a, closeTo(0.5, 0.01));
+    verify(canvas.restore()).called(2);
+  });
+
+  test("Sticker skins have no effects", () {
+    expect(FruitSkin().hitEffect(index: 2, radius: 5), isNull);
+    expect(AnimalSkin().breakEffect(index: 2, radius: 5), isNull);
   });
 
   test("JewelSkin sparkles when hit", () {

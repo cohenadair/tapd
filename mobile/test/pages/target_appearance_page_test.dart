@@ -356,6 +356,8 @@ void main() {
     for (var (name, skinType) in [
       ("Colours", PaletteSkin),
       ("Shapes", ShapeSkin),
+      ("Fruit", FruitSkin),
+      ("Animals", AnimalSkin),
       ("Jewels", JewelSkin),
     ]) {
       var circles = tester.widgetList<TargetCircle>(find.descendant(
@@ -373,7 +375,7 @@ void main() {
     await pumpPage(tester);
 
     expect(
-      find.descendant(of: typeTile("Jewels"), matching: find.text("5000")),
+      find.descendant(of: typeTile("Jewels"), matching: find.text("7500")),
       findsOneWidget,
     );
     expect(
@@ -384,7 +386,7 @@ void main() {
   });
 
   testWidgets("Tapping unaffordable jewels explains why", (tester) async {
-    when(managers.coinsManager.balance).thenReturn(4950);
+    when(managers.coinsManager.balance).thenReturn(7450);
     when(managers.coinsManager.isUnlocked(TargetType.jewels)).thenReturn(false);
     when(managers.coinsManager.canAfford(TargetType.jewels)).thenReturn(false);
     await pumpPage(tester);
@@ -405,7 +407,7 @@ void main() {
     await tapAndSettle(tester, find.text("Jewels"));
     expect(find.text("Unlock Jewels?"), findsOneWidget);
     expect(
-        find.text("Spend 5000 coins to unlock these targets."), findsOneWidget);
+        find.text("Spend 7500 coins to unlock these targets."), findsOneWidget);
     await tapAndSettle(tester, find.text("Continue"));
 
     verify(managers.preferenceManager.targetType = TargetType.jewels).called(1);

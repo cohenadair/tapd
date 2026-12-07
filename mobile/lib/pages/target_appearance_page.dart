@@ -56,7 +56,7 @@ class TargetAppearancePage extends StatelessWidget {
                     _buildPreview(),
                     _buildHeader(
                         context, Strings.of(context).targetAppearanceType),
-                    ...TargetType.values
+                    ...TargetType.displayOrder
                         .map((type) => _buildType(context, type)),
                     _buildColorOptions(context),
                   ],

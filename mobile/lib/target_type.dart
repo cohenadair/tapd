@@ -18,7 +18,16 @@ enum TargetType with Unlockable {
   shapes,
 
   /// Jewels, each with its own cut and color. Unlocked with coins.
-  jewels(price: 5000);
+  jewels(price: 7500),
+
+  /// Fruit, each with its own shape and color. Unlocked with coins.
+  fruit(price: 2500),
+
+  /// Animal faces. Unlocked with coins.
+  animals(price: 5000);
+
+  /// The order types are listed in: free ones first, then by price.
+  static const displayOrder = [colors, shapes, fruit, animals, jewels];
 
   @override
   final int price;
@@ -38,6 +47,10 @@ enum TargetType with Unlockable {
         return ShapeSkin();
       case TargetType.jewels:
         return JewelSkin();
+      case TargetType.fruit:
+        return FruitSkin();
+      case TargetType.animals:
+        return AnimalSkin();
     }
   }
 
@@ -49,6 +62,10 @@ enum TargetType with Unlockable {
         return Strings.of(context).targetTypeShapes;
       case TargetType.jewels:
         return Strings.of(context).targetTypeJewels;
+      case TargetType.fruit:
+        return Strings.of(context).targetTypeFruit;
+      case TargetType.animals:
+        return Strings.of(context).targetTypeAnimals;
     }
   }
 
@@ -61,6 +78,10 @@ enum TargetType with Unlockable {
         return Strings.of(context).settingsChooseShapeTitle;
       case TargetType.jewels:
         return Strings.of(context).settingsChooseJewelTitle;
+      case TargetType.fruit:
+        return Strings.of(context).settingsChooseFruitTitle;
+      case TargetType.animals:
+        return Strings.of(context).settingsChooseAnimalTitle;
     }
   }
 
@@ -73,6 +94,10 @@ enum TargetType with Unlockable {
         return Strings.of(context).settingsChooseShapeMessage;
       case TargetType.jewels:
         return Strings.of(context).settingsChooseJewelMessage;
+      case TargetType.fruit:
+        return Strings.of(context).settingsChooseFruitMessage;
+      case TargetType.animals:
+        return Strings.of(context).settingsChooseAnimalMessage;
     }
   }
 }

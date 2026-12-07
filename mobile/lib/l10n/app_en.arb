@@ -168,6 +168,10 @@
   "settingsChooseShapeTitle": "Shape",
   "settingsChooseJewelTitle": "Jewel",
   "settingsChooseJewelMessage": "Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.",
+  "settingsChooseFruitTitle": "Fruit",
+  "settingsChooseFruitMessage": "Selecting a fruit ensures the same target fruit is always used in the game. If none is selected, a random fruit is used. This option is only available in the Very Easy difficulty.",
+  "settingsChooseAnimalTitle": "Animal",
+  "settingsChooseAnimalMessage": "Selecting an animal ensures the same target animal is always used in the game. If none is selected, a random animal is used. This option is only available in the Very Easy difficulty.",
   "settingsChooseShapeMessage": "Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.",
   "settingsMusic": "Music",
   "settingsSoundEffects": "Sound Effects",
@@ -249,5 +253,7 @@
   "targetPalettePastel": "Pastel",
   "targetTypeColors": "Colors",
   "targetTypeShapes": "Shapes",
-  "targetTypeJewels": "Jewels"
+  "targetTypeJewels": "Jewels",
+  "targetTypeFruit": "Fruit",
+  "targetTypeAnimals": "Animals"
 }

@@ -247,6 +247,20 @@ class StringsEn extends Strings {
       'Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.';
 
   @override
+  String get settingsChooseFruitTitle => 'Fruit';
+
+  @override
+  String get settingsChooseFruitMessage =>
+      'Selecting a fruit ensures the same target fruit is always used in the game. If none is selected, a random fruit is used. This option is only available in the Very Easy difficulty.';
+
+  @override
+  String get settingsChooseAnimalTitle => 'Animal';
+
+  @override
+  String get settingsChooseAnimalMessage =>
+      'Selecting an animal ensures the same target animal is always used in the game. If none is selected, a random animal is used. This option is only available in the Very Easy difficulty.';
+
+  @override
   String get settingsChooseShapeMessage =>
       'Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.';
 
@@ -445,6 +459,12 @@ class StringsEn extends Strings {
 
   @override
   String get targetTypeJewels => 'Jewels';
+
+  @override
+  String get targetTypeFruit => 'Fruit';
+
+  @override
+  String get targetTypeAnimals => 'Animals';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).

@@ -71,10 +71,50 @@ void main() {
         isA<JewelSkin>());
   });
 
-  test("Only jewels cost coins", () {
+  testWidgets("Strings for fruit", (tester) async {
+    var context = await pumpContext(tester, (_) => const SizedBox());
+    expect(TargetType.fruit.displayName(context), "Fruit");
+    expect(TargetType.fruit.chooseTitle(context), "Fruit");
+    expect(TargetType.fruit.chooseMessage(context),
+        startsWith("Selecting a fruit ensures"));
+  });
+
+  testWidgets("Strings for animals", (tester) async {
+    var context = await pumpContext(tester, (_) => const SizedBox());
+    expect(TargetType.animals.displayName(context), "Animals");
+    expect(TargetType.animals.chooseTitle(context), "Animal");
+    expect(TargetType.animals.chooseMessage(context),
+        startsWith("Selecting an animal ensures"));
+  });
+
+  test("skin for fruit draws fruit", () {
+    expect(TargetType.fruit.skin(TargetPalette.standard.colors!),
+        isA<FruitSkin>());
+  });
+
+  test("skin for animals draws animals", () {
+    expect(TargetType.animals.skin(TargetPalette.standard.colors!),
+        isA<AnimalSkin>());
+  });
+
+  test("Display order lists every type, from free to most expensive", () {
+    expect(TargetType.displayOrder.toSet(), TargetType.values.toSet());
+    var prices = TargetType.displayOrder.map((type) => type.price).toList();
+    expect(prices, [...prices]..sort());
+  });
+
+  test("Stored indexes of the original types don't change", () {
+    expect(TargetType.colors.index, 0);
+    expect(TargetType.shapes.index, 1);
+    expect(TargetType.jewels.index, 2);
+  });
+
+  test("Type prices", () {
     expect(TargetType.colors.isFree, true);
     expect(TargetType.shapes.isFree, true);
-    expect(TargetType.jewels.price, 5000);
+    expect(TargetType.fruit.price, 2500);
+    expect(TargetType.animals.price, 5000);
+    expect(TargetType.jewels.price, 7500);
     expect(TargetType.jewels.unlockedKey,
         PreferenceManager.keyUnlockedTargetTypes);
   });

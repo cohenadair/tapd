@@ -482,6 +482,30 @@ abstract class Strings {
   /// **'Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.'**
   String get settingsChooseJewelMessage;
 
+  /// No description provided for @settingsChooseFruitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit'**
+  String get settingsChooseFruitTitle;
+
+  /// No description provided for @settingsChooseFruitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Selecting a fruit ensures the same target fruit is always used in the game. If none is selected, a random fruit is used. This option is only available in the Very Easy difficulty.'**
+  String get settingsChooseFruitMessage;
+
+  /// No description provided for @settingsChooseAnimalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal'**
+  String get settingsChooseAnimalTitle;
+
+  /// No description provided for @settingsChooseAnimalMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Selecting an animal ensures the same target animal is always used in the game. If none is selected, a random animal is used. This option is only available in the Very Easy difficulty.'**
+  String get settingsChooseAnimalMessage;
+
   /// No description provided for @settingsChooseShapeMessage.
   ///
   /// In en, this message translates to:
@@ -847,6 +871,18 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Jewels'**
   String get targetTypeJewels;
+
+  /// No description provided for @targetTypeFruit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit'**
+  String get targetTypeFruit;
+
+  /// No description provided for @targetTypeAnimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get targetTypeAnimals;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

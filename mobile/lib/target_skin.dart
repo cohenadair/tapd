@@ -6,6 +6,7 @@ import 'components/jewel_sparkle.dart';
 import 'target_color.dart';
 import 'target_jewel.dart';
 import 'target_shape.dart';
+import 'target_sticker.dart';
 import 'utils/colors.dart';
 
 /// Draws targets. Everything that shows a target (the game, the scoreboard,
@@ -201,6 +202,56 @@ class JewelSkin extends TargetSkin {
     required double radius,
   }) =>
       JewelShatter(jewel: TargetJewel.of(index), radius: radius * _sizeFactor);
+}
+
+/// A different [TargetSticker] for each slot, with no circle behind them.
+abstract class StickerSkin extends TargetSkin {
+  final List<TargetSticker> _stickers;
+
+  StickerSkin(this._stickers);
+
+  @override
+  Color colorOf(int index) => _stickers[index].color;
+
+  @override
+  double get previewRadiusBonus => 0;
+
+  @override
+  void paint(
+    Canvas canvas, {
+    required int index,
+    required Offset center,
+    required double radius,
+    double opacity = 1,
+  }) {
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..scale(radius / TargetSticker.extent);
+    // Faded as one picture, so a sticker's lower layers don't show through
+    // its upper ones.
+    if (opacity < 1) {
+      canvas.saveLayer(
+        Rect.fromCircle(center: Offset.zero, radius: TargetSticker.extent),
+        Paint()..color = Colors.black.withValues(alpha: opacity),
+      );
+      _stickers[index].draw(canvas);
+      canvas.restore();
+    } else {
+      _stickers[index].draw(canvas);
+    }
+    canvas.restore();
+  }
+}
+
+/// A different fruit for each slot.
+class FruitSkin extends StickerSkin {
+  FruitSkin() : super(TargetSticker.fruit);
+}
+
+/// A different animal for each slot.
+class AnimalSkin extends StickerSkin {
+  AnimalSkin() : super(TargetSticker.animals);
 }
 
 class _JewelPaints {
