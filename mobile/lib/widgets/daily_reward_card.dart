@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/daily_reward_manager.dart';
+import 'package:mobile/managers/notification_manager.dart';
+import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
 import 'package:mobile/utils/text_utils.dart';
 import 'package:mobile/widgets/reward_card.dart';
@@ -75,7 +78,8 @@ class DailyRewardCard extends StatelessWidget {
 
   List<Widget> _buildActions(BuildContext context) {
     var claim = TextButton(
-      onPressed: AudioManager.get.onButtonPressed(() => _claim(1)),
+      // Claiming plays a fanfare in place of the button's tap.
+      onPressed: () => _claim(context, 1),
       child: Text(Strings.of(context).dailyRewardClaim),
     );
 
@@ -87,22 +91,49 @@ class DailyRewardCard extends StatelessWidget {
       claim,
       RewardedAdButton(
         label: Strings.of(context).dailyRewardClaimDouble,
-        onRewarded: () => _claim(_adMultiplier),
+        onRewarded: () => _claim(context, _adMultiplier),
       ),
     ];
   }
 
-  void _claim(int multiplier) {
+  void _claim(BuildContext context, int multiplier) {
     var coins = DailyRewardManager.get.claim(multiplier: multiplier);
     if (coins <= 0) {
       return;
     }
+    AudioManager.get.playReward();
     AnalyticsWrapper.get.logEvent(
       name: "daily_reward_claimed",
       parameters: {
         "streak_day": DailyRewardManager.get.streakDay,
         "multiplier": multiplier,
       },
+    );
+    _remindOfNextReward(context);
+  }
+
+  /// Reminds the player when tomorrow's reward is ready. The first time a
+  /// reward is claimed, asks whether they want to be reminded.
+  void _remindOfNextReward(BuildContext context) {
+    if (!context.mounted) {
+      return;
+    }
+
+    var strings = Strings.of(context);
+    if (PreferenceManager.get.isDailyRewardRemindersOn != null) {
+      NotificationManager.get.updateDailyRewardReminder(strings);
+      return;
+    }
+
+    showContinueDialog(
+      context,
+      strings.dailyRewardRemindersTitle,
+      strings.dailyRewardRemindersMessage,
+      continueLabel: strings.dailyRewardRemindersAccept,
+      cancelLabel: strings.dailyRewardRemindersDecline,
+      onDismissed: () =>
+          NotificationManager.get.setDailyRewardRemindersOn(true, strings),
+      onCancelled: () => PreferenceManager.get.isDailyRewardRemindersOn = false,
     );
   }
 }

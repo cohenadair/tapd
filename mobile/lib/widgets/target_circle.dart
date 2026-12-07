@@ -45,7 +45,7 @@ class _TargetPainter extends CustomPainter {
       canvas,
       index: index,
       center: size.center(Offset.zero),
-      radius: size.shortestSide / 2,
+      radius: size.shortestSide / 2 + skin.previewRadiusBonus,
     );
   }
 

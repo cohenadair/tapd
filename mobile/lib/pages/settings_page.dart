@@ -1,20 +1,15 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
-import 'package:adair_flutter_lib/utils/page.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/difficulty.dart';
 import 'package:mobile/l10n/gen/strings.dart';
+import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
-import 'package:mobile/pages/target_appearance_page.dart';
-import 'package:mobile/target_palette.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/widgets/color_picker.dart';
 import 'package:mobile/widgets/target_appearance_builder.dart';
-import 'package:mobile/widgets/target_circle.dart';
-import 'package:mobile/widgets/target_row.dart';
 import 'package:mobile/wrappers/package_info_wrapper.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -27,7 +22,6 @@ class SettingsPage extends StatelessWidget {
   static const _urlFontLicense = "https://tapd.ca/font-license.txt";
   static const _urlAudioLicense = "https://www.zapsplat.com";
   static const _urlPrivacyPolicy = "https://tapd.ca/privacy.html";
-  static const _targetsTargetSize = 18.0;
 
   static const _log = Log("SettingsPage");
 
@@ -44,11 +38,10 @@ class SettingsPage extends StatelessWidget {
         bottom: false,
         child: ListView(
           children: [
-            _buildDifficulty(context),
-            _buildTargets(context),
             _buildColorSelection(context),
             _buildMusic(context),
             _buildSoundEffects(context),
+            _buildDailyRewardReminders(context),
             _buildFps(context),
             _buildDataReset(context),
             const Divider(color: Colors.white10),
@@ -60,72 +53,6 @@ class SettingsPage extends StatelessWidget {
             _buildVersion(context),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildDifficulty(BuildContext context) {
-    return StreamBuilder(
-      stream: PreferenceManager.get.stream,
-      builder: (context, _) {
-        return ListTile(
-          title: Text(Strings.of(context).settingsDifficulty),
-          contentPadding: insetsHorizontalDefault,
-          trailing: DropdownButton<Difficulty>(
-            value: PreferenceManager.get.difficulty,
-            items: Difficulty.values.map((e) {
-              return DropdownMenuItem<Difficulty>(
-                value: e,
-                onTap: AudioManager.get.onButtonPressed(),
-                child: _buildDifficultyItem(context, e),
-              );
-            }).toList(),
-            selectedItemBuilder: (context) => Difficulty.values.map((e) {
-              return Padding(
-                padding: insetsHorizontalSmall,
-                child: Center(
-                  child: _buildDifficultyItem(context, e),
-                ),
-              );
-            }).toList(),
-            onChanged: (value) => (value ?? Difficulty.normal).select(),
-            onTap: AudioManager.get.onButtonPressed(),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildDifficultyItem(BuildContext context, Difficulty difficulty) {
-    return Text(
-      difficulty.displayName(context),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _buildTargets(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).targetsTitle),
-      contentPadding: insetsHorizontalDefault,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildTargetsPreview(),
-          // Matches the space between the chevron and the edge of the screen.
-          const SizedBox(width: paddingDefault),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
-      onTap: AudioManager.get
-          .onButtonPressed(() => push(context, TargetAppearancePage())),
-    );
-  }
-
-  Widget _buildTargetsPreview() {
-    return TargetAppearanceBuilder(
-      builder: (_) => TargetRow(
-        List.generate(TargetPalette.colorCount, TargetCircle.new),
-        size: _targetsTargetSize,
       ),
     );
   }
@@ -174,6 +101,16 @@ class SettingsPage extends StatelessWidget {
       label: Strings.of(context).settingsSoundEffects,
       value: () => PreferenceManager.get.isSoundOn,
       setValue: (value) => PreferenceManager.get.isSoundOn = value,
+    );
+  }
+
+  Widget _buildDailyRewardReminders(BuildContext context) {
+    return _buildPreferenceSwitch(
+      context,
+      label: Strings.of(context).dailyRewardRemindersTitle,
+      value: () => PreferenceManager.get.isDailyRewardRemindersOn ?? false,
+      setValue: (value) => NotificationManager.get
+          .setDailyRewardRemindersOn(value, Strings.of(context)),
     );
   }
 

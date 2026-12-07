@@ -7,6 +7,7 @@ import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/coins_manager.dart';
 import 'package:mobile/managers/daily_reward_manager.dart';
+import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
@@ -30,6 +31,7 @@ import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:mobile/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
 import 'package:mobile/wrappers/share_wrapper.dart';
+import 'package:mobile/wrappers/widget_image_wrapper.dart';
 import 'package:mockito/mockito.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -44,6 +46,7 @@ class StubbedManagers {
   late final MockAudioManager audioManager;
   late final MockCoinsManager coinsManager;
   late final MockDailyRewardManager dailyRewardManager;
+  late final MockNotificationManager notificationManager;
   late final MockOrientationManager orientationManager;
   late final MockPreferenceManager preferenceManager;
   late final MockPropertiesManager propertiesManager;
@@ -67,6 +70,7 @@ class StubbedManagers {
   late final MockPurchasesWrapper purchasesWrapper;
   late final MockRewardedAdWrapper rewardedAdWrapper;
   late final MockShareWrapper shareWrapper;
+  late final MockWidgetImageWrapper widgetImageWrapper;
   late final MockUrlLauncherWrapper urlLauncherWrapper;
 
   StubbedManagers() {
@@ -85,6 +89,7 @@ class StubbedManagers {
     when(coinsManager.withBonus(any)).thenAnswer(
         (invocation) => invocation.positionalArguments.first as int);
     when(coinsManager.isUnlocked(any)).thenReturn(true);
+    when(coinsManager.canUnlockAny(any)).thenReturn(false);
     CoinsManager.set(coinsManager);
 
     dailyRewardManager = MockDailyRewardManager();
@@ -95,6 +100,9 @@ class StubbedManagers {
     when(dailyRewardManager.coinsForStreakDay(any)).thenAnswer(
         (invocation) => (invocation.positionalArguments.first as int) * 10);
     DailyRewardManager.set(dailyRewardManager);
+
+    notificationManager = MockNotificationManager();
+    NotificationManager.set(notificationManager);
 
     audioManager = MockAudioManager();
     when(audioManager.onButtonPressed(any)).thenAnswer(
@@ -108,6 +116,7 @@ class StubbedManagers {
     preferenceManager = MockPreferenceManager();
     when(preferenceManager.init()).thenAnswer((_) => Future.value());
     when(preferenceManager.stream).thenAnswer((_) => const Stream.empty());
+    when(preferenceManager.isDailyRewardRemindersOn).thenReturn(false);
     when(preferenceManager.targetPalette).thenReturn(TargetPalette.standard);
     when(preferenceManager.targetColors)
         .thenReturn(TargetPalette.standard.colors!);
@@ -206,5 +215,14 @@ class StubbedManagers {
 
     shareWrapper = MockShareWrapper();
     ShareWrapper.set(shareWrapper);
+
+    widgetImageWrapper = MockWidgetImageWrapper();
+    when(widgetImageWrapper.toPng(
+      any,
+      view: anyNamed("view"),
+      size: anyNamed("size"),
+      pixelRatio: anyNamed("pixelRatio"),
+    )).thenAnswer((_) => Future.value(null));
+    WidgetImageWrapper.set(widgetImageWrapper);
   }
 }

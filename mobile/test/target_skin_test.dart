@@ -109,6 +109,12 @@ void main() {
   List<Paint> drawnPaints() =>
       verify(canvas.drawPath(any, captureAny)).captured.cast<Paint>();
 
+  test("Only JewelSkin grows in previews", () {
+    expect(PaletteSkin(TargetPalette.standard.colors!).previewRadiusBonus, 0);
+    expect(ShapeSkin().previewRadiusBonus, 0);
+    expect(JewelSkin().previewRadiusBonus, 1);
+  });
+
   test("JewelSkin color is the slot's jewel color", () {
     expect(JewelSkin().colorOf(4), isSameColorAs(TargetJewel.of(4).color));
   });

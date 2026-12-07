@@ -1,6 +1,5 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
-import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/l10n/gen/strings.dart';
@@ -9,17 +8,20 @@ import 'package:mobile/pages/new_high_score_page.dart';
 import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/tapd_game.dart';
+import 'package:mobile/target_palette.dart';
+import 'package:mobile/target_type.dart';
+import 'package:mobile/unlockable.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/utils/share_utils.dart';
 import 'package:mobile/widgets/coin_balance.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
 import 'package:mobile/widgets/menu_title.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
-import 'package:mobile/wrappers/share_wrapper.dart';
 
-import '../log.dart';
 import '../managers/audio_manager.dart';
+import '../managers/coins_manager.dart';
 import '../managers/daily_reward_manager.dart';
 import '../managers/stats_manager.dart';
 import '../pages/feedback_page.dart';
@@ -41,11 +43,19 @@ class Menu extends StatefulWidget {
 }
 
 class _MenuState extends State<Menu> {
-  static const _log = Log("_MenuState");
   static const _scoreSize = 100.0;
   static const _playHeight = 72.0;
   static const _playIconSize = 40.0;
   static const _gamesPlayedReviewThreshold = 15;
+  static const _badgeSize = 10.0;
+
+  /// Everything on the targets page that's unlocked with coins.
+  static const _targetUnlockables = <Unlockable>[
+    ...TargetType.values,
+    ...TargetPalette.values,
+  ];
+
+  final _difficultyMenuKey = GlobalKey<PopupMenuButtonState<Difficulty>>();
 
   BuildContext? _navigatorContext;
 
@@ -70,6 +80,9 @@ class _MenuState extends State<Menu> {
   Widget build(BuildContext context) {
     return LocalizedMaterialApp(
       (context) => ScrollScaffold(
+        // Less space on top, so the top bar sits close to the top of the
+        // screen.
+        padding: insetsDefault.copyWith(top: paddingSmall),
         childBuilder: (context) {
           _navigatorContext ??= context;
           return [
@@ -80,7 +93,7 @@ class _MenuState extends State<Menu> {
             _buildScore(),
             _buildBestGap(context),
             _buildShareButton(context),
-            const Spacer(),
+            _buildScoreSpacer(),
             _buildPlayButton(context),
             _buildOptions(context),
             _buildReward(),
@@ -104,6 +117,7 @@ class _MenuState extends State<Menu> {
   /// The coin balance and settings, out of the way of the main actions.
   Widget _buildTopBar(BuildContext context) {
     return _MenuSection(
+      padding: insetsBottomDefault,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -160,14 +174,28 @@ class _MenuState extends State<Menu> {
     }
 
     // A Builder, so the share sheet can be anchored to the button on iPads.
-    return Builder(
-      builder: (buttonContext) => TextButton.icon(
-        onPressed:
-            AudioManager.get.onButtonPressed(() => _share(buttonContext)),
-        icon: const Icon(Icons.ios_share),
-        label: Text(Strings.of(context).menuShare),
+    return Padding(
+      padding: insetsVerticalSmall,
+      child: Builder(
+        builder: (buttonContext) => TextButton.icon(
+          onPressed: AudioManager.get.onButtonPressed(
+              () => shareScore(buttonContext, _game.world.score)),
+          icon: const Icon(Icons.ios_share),
+          label: Text(Strings.of(context).menuShare),
+        ),
       ),
     );
+  }
+
+  /// On the main menu, the title floats in the space above the play button.
+  /// After a run, the score stays with the play button: with the share
+  /// button's padding, they're as far apart as the cards below are from each
+  /// other.
+  Widget _buildScoreSpacer() {
+    if (!_data.hideScore) {
+      return const SizedBox(height: paddingSmall);
+    }
+    return const Spacer();
   }
 
   /// Hides itself once ads are removed.
@@ -220,6 +248,11 @@ class _MenuState extends State<Menu> {
     return StreamBuilder(
       stream: PreferenceManager.get.stream,
       builder: (context, _) => PopupMenuButton<Difficulty>(
+        key: _difficultyMenuKey,
+        // The chip opens the menu itself, so its ink stays inside its shape.
+        // The button's own ink would draw on the menu behind the chip, past
+        // its edges.
+        enabled: false,
         tooltip: Strings.of(context).menuDifficulty,
         initialValue: PreferenceManager.get.difficulty,
         onOpened: AudioManager.get.onButtonPressed(),
@@ -230,26 +263,48 @@ class _MenuState extends State<Menu> {
                   child: Text(difficulty.displayName(context)),
                 ))
             .toList(),
-        child: Chip(
-          label: Text(PreferenceManager.get.difficulty.displayName(context)),
+        child: ActionChip(
           avatar: const Icon(Icons.speed),
-          deleteIcon: const Icon(Icons.arrow_drop_down),
-          // Only shows the drop-down icon; the menu button handles taps.
-          onDeleted: () {},
+          label: _buildDifficultyLabel(context),
           backgroundColor: colorCard,
           side: BorderSide.none,
+          onPressed: () => _difficultyMenuKey.currentState?.showButtonMenu(),
         ),
       ),
     );
   }
 
+  /// The difficulty, with a drop-down arrow that's part of the chip, so
+  /// tapping it opens the menu too.
+  Widget _buildDifficultyLabel(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(PreferenceManager.get.difficulty.displayName(context)),
+        const Icon(Icons.arrow_drop_down),
+      ],
+    );
+  }
+
+  /// Badged in gold when the player has enough coins to unlock new targets.
   Widget _buildTargetsChip(BuildContext context) {
-    return ActionChip(
-      avatar: const Icon(Icons.adjust),
-      label: Text(Strings.of(context).menuTargets),
-      backgroundColor: colorCard,
-      side: BorderSide.none,
-      onPressed: AudioManager.get.onButtonPressed(() => _openTargets(context)),
+    // CoinsManager.stream only emits on change, so a plain StreamBuilder
+    // builds from the current balance before the first change.
+    return StreamBuilder(
+      stream: CoinsManager.get.stream,
+      builder: (context, _) => Badge(
+        isLabelVisible: CoinsManager.get.canUnlockAny(_targetUnlockables),
+        backgroundColor: colorCoin,
+        smallSize: _badgeSize,
+        child: ActionChip(
+          avatar: const Icon(Icons.adjust),
+          label: Text(Strings.of(context).menuTargets),
+          backgroundColor: colorCard,
+          side: BorderSide.none,
+          onPressed:
+              AudioManager.get.onButtonPressed(() => _openTargets(context)),
+        ),
+      ),
     );
   }
 
@@ -346,25 +401,6 @@ class _MenuState extends State<Menu> {
 
   void _openTargets(BuildContext context) =>
       present(context, TargetAppearancePage());
-
-  Future<void> _share(BuildContext buttonContext) async {
-    var box = buttonContext.findRenderObject() as RenderBox?;
-    var text = Strings.of(buttonContext).menuShareText(
-      _game.world.score,
-      PreferenceManager.get.difficulty.displayName(buttonContext),
-    );
-    AnalyticsWrapper.get.logEvent(name: "score_shared");
-
-    try {
-      await ShareWrapper.get.share(
-        text,
-        sharePositionOrigin:
-            box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      );
-    } catch (e, stackTrace) {
-      _log.e(stackTrace, "Error sharing score: $e");
-    }
-  }
 
   Future<void> _showPostGameIfNeeded() async {
     // High score page.

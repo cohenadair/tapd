@@ -1,3 +1,109 @@
+import 'package:confetti/confetti.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile/difficulty.dart';
+import 'package:mobile/pages/new_high_score_page.dart';
+import 'package:mockito/mockito.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../mocks/mocks.mocks.dart';
+import '../test_utils/stubbed_managers.dart';
+import '../test_utils/test_utils.dart';
+
 void main() {
-  // Nothing to test.
+  late StubbedManagers managers;
+  late MockTapdGame game;
+  late MockTapdWorld world;
+
+  setUp(() {
+    managers = StubbedManagers();
+
+    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
+    when(managers.preferenceManager.isSoundOn).thenReturn(false);
+    when(managers.statsManager.currentHighScore).thenReturn(72);
+    when(managers.confettiWrapper
+            .newConfettiController(duration: anyNamed("duration")))
+        .thenAnswer((invocation) => ConfettiController(
+            duration: invocation.namedArguments[#duration] as Duration));
+
+    world = MockTapdWorld();
+    when(world.bestAtStart).thenReturn(58);
+
+    game = MockTapdGame();
+    when(game.world).thenReturn(world);
+  });
+
+  // The confetti loops forever, so these tests pump frames rather than
+  // settling.
+  Future<void> pumpPage(WidgetTester tester) async {
+    await pumpContext(tester, (_) => NewHighScorePage(game));
+    await tester.pump();
+  }
+
+  testWidgets("Score and difficulty are shown", (tester) async {
+    await pumpPage(tester);
+    expect(find.text("New High Score"), findsOneWidget);
+    expect(find.text("72"), findsOneWidget);
+    expect(find.text("Normal"), findsOneWidget);
+  });
+
+  testWidgets("Old best is shown", (tester) async {
+    await pumpPage(tester);
+    expect(find.text("Old best: 58"), findsOneWidget);
+  });
+
+  testWidgets("Old best is hidden on a first score", (tester) async {
+    when(world.bestAtStart).thenReturn(0);
+    await pumpPage(tester);
+    expect(find.textContaining("Old best"), findsNothing);
+  });
+
+  testWidgets("Confetti plays", (tester) async {
+    await pumpPage(tester);
+    expect(
+      tester
+          .widget<ConfettiWidget>(find.byType(ConfettiWidget))
+          .confettiController
+          .state,
+      ConfettiControllerState.playing,
+    );
+  });
+
+  testWidgets("Share shares the score", (tester) async {
+    when(managers.shareWrapper
+            .share(any, sharePositionOrigin: anyNamed("sharePositionOrigin")))
+        .thenAnswer(
+            (_) async => const ShareResult("", ShareResultStatus.success));
+    await pumpPage(tester);
+
+    await tester.ensureVisible(find.text("Share"));
+    await tester.tap(find.text("Share"));
+    await tester.pump();
+
+    verify(managers.shareWrapper.share(
+      "I scored 72 on Normal in Tapd! Can you beat me? https://tapd.ca",
+      sharePositionOrigin: anyNamed("sharePositionOrigin"),
+    )).called(1);
+  });
+
+  testWidgets("Continue closes the page", (tester) async {
+    await pumpContext(
+      tester,
+      (context) => TextButton(
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => NewHighScorePage(game))),
+        child: const Text("Open"),
+      ),
+    );
+    await tester.tap(find.text("Open"));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(NewHighScorePage), findsOneWidget);
+
+    await tester.ensureVisible(find.text("Continue"));
+    await tester.tap(find.text("Continue"));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(NewHighScorePage), findsNothing);
+  });
 }

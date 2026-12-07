@@ -64,6 +64,7 @@ void main() {
     world = MockTapdWorld();
     when(world.play()).thenAnswer((_) {});
     when(world.shouldShowNewHighScore).thenReturn(false);
+    when(world.bestAtStart).thenReturn(0);
     when(world.score).thenReturn(0);
     when(world.runCoins).thenReturn(0);
     when(world.canDoubleRunCoins).thenReturn(false);
@@ -146,6 +147,12 @@ void main() {
     verify(managers.preferenceManager.difficulty = Difficulty.easy).called(1);
     // Easy doesn't allow choosing a target color.
     verify(managers.preferenceManager.colorIndex = null).called(1);
+  });
+
+  testWidgets("Difficulty chip's arrow opens the menu", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.byIcon(Icons.arrow_drop_down));
+    expect(find.text("Very Easy"), findsOneWidget);
   });
 
   testWidgets("Feedback button opens the feedback page", (tester) async {
@@ -427,6 +434,19 @@ void main() {
     expect(find.byType(TargetAppearancePage), findsOneWidget);
   });
 
+  testWidgets("Targets button is badged when targets can be unlocked",
+      (tester) async {
+    when(managers.coinsManager.canUnlockAny(any)).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, true);
+  });
+
+  testWidgets("Targets button isn't badged when nothing can be unlocked",
+      (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, false);
+  });
+
   testWidgets("Coin balance opens the targets page", (tester) async {
     when(managers.coinsManager.balance).thenReturn(987);
     await pumpContext(tester, (context) => Menu.main(game));
@@ -443,7 +463,11 @@ void main() {
         .ancestor(of: find.text("Play"), matching: find.byType(Material))
         .first);
     var chip = tester.getRect(find
-        .descendant(of: find.byType(Chip), matching: find.byType(Material))
+        .descendant(
+            of: find.ancestor(
+                of: find.byIcon(Icons.speed),
+                matching: find.byType(ActionChip)),
+            matching: find.byType(Material))
         .first);
     var card = tester.getRect(find
         .descendant(
@@ -468,7 +492,11 @@ void main() {
         .ancestor(of: find.text("Play Again"), matching: find.byType(Material))
         .first);
     var chip = tester.getRect(find
-        .descendant(of: find.byType(Chip), matching: find.byType(Material))
+        .descendant(
+            of: find.ancestor(
+                of: find.byIcon(Icons.speed),
+                matching: find.byType(ActionChip)),
+            matching: find.byType(Material))
         .first);
     var card = tester.getRect(find
         .descendant(

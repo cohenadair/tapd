@@ -159,6 +159,30 @@ class StringsEn extends Strings {
   }
 
   @override
+  String get dailyRewardRemindersTitle => 'Daily Reward Reminders';
+
+  @override
+  String get dailyRewardRemindersMessage =>
+      'Get a reminder when your next daily reward is ready, so you never lose your streak.';
+
+  @override
+  String get dailyRewardRemindersAccept => 'Remind Me';
+
+  @override
+  String get dailyRewardRemindersDecline => 'Not Now';
+
+  @override
+  String get notificationDailyRewardTitle => 'Your daily reward is ready!';
+
+  @override
+  String notificationDailyRewardBody(int count) {
+    return 'Claim +$count coins and keep your streak going.';
+  }
+
+  @override
+  String get notificationChannelDailyReward => 'Daily rewards';
+
+  @override
   String unlockTitle(String name) {
     return 'Unlock $name?';
   }
@@ -204,9 +228,6 @@ class StringsEn extends Strings {
 
   @override
   String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsDifficulty => 'Difficulty';
 
   @override
   String get settingsChooseColorTitle => 'Color';
@@ -340,10 +361,18 @@ class StringsEn extends Strings {
       'Error sending feedback. Please try again later, or email %s directly.';
 
   @override
-  String get newHighScorePageTitle => 'High Score';
+  String get newHighScorePageTitle => 'New High Score';
 
   @override
-  String get newHighScorePageDifficulty => 'Difficulty';
+  String newHighScorePageOldBest(int score) {
+    return 'Old best: $score';
+  }
+
+  @override
+  String get newHighScorePageShare => 'Share';
+
+  @override
+  String get shareImageChallenge => 'Can you beat me?';
 
   @override
   String get instructionsResume => 'Resume Game';

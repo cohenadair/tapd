@@ -60,6 +60,28 @@ void main() {
     expect(CoinsManager.get.canAfford(TargetPalette.ocean), false);
   });
 
+  test("canUnlockAny is true for a locked, affordable item", () {
+    expect(
+      CoinsManager.get
+          .canUnlockAny([TargetPalette.standard, TargetPalette.neon]),
+      true,
+    );
+  });
+
+  test("canUnlockAny is false for items that are too expensive", () {
+    expect(
+      CoinsManager.get.canUnlockAny([TargetPalette.ocean, TargetType.jewels]),
+      false,
+    );
+  });
+
+  test("canUnlockAny is false for items already unlocked", () {
+    when(managers.preferenceManager
+            .unlockedIndexes(PreferenceManager.keyUnlockedPalettes))
+        .thenReturn({TargetPalette.neon.index});
+    expect(CoinsManager.get.canUnlockAny([TargetPalette.neon]), false);
+  });
+
   test("unlock does nothing for an unlocked palette", () {
     expect(CoinsManager.get.unlock(TargetPalette.standard), true);
     verifyNever(managers.preferenceManager.coins = any);

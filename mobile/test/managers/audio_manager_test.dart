@@ -533,4 +533,10 @@ void main() {
     verify(popupBestPool.start(volume: anyNamed("volume"))).called(1);
     verifyNever(popupCheerPool.start(volume: anyNamed("volume")));
   });
+
+  test("Rewards play the new best's fanfare", () async {
+    await initAudioManager();
+    await AudioManager.get.playReward();
+    verify(popupBestPool.start(volume: anyNamed("volume"))).called(1);
+  });
 }

@@ -20,6 +20,7 @@ void main() {
     when(managers.dailyRewardManager.nextStreakDay).thenReturn(4);
     when(managers.dailyRewardManager.claim(multiplier: anyNamed("multiplier")))
         .thenReturn(30);
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(true);
   });
 
   Future<void> pumpCard(WidgetTester tester) async {
@@ -48,10 +49,41 @@ void main() {
     await pumpCard(tester);
     await tapAndSettle(tester, find.text("Claim"));
     verify(managers.dailyRewardManager.claim(multiplier: 1)).called(1);
+    verify(managers.audioManager.playReward()).called(1);
     verify(managers.analyticsWrapper.logEvent(
       name: "daily_reward_claimed",
       parameters: anyNamed("parameters"),
     )).called(1);
+  });
+
+  testWidgets("Claiming updates the reminder", (tester) async {
+    await pumpCard(tester);
+    await tapAndSettle(tester, find.text("Claim"));
+    verify(managers.notificationManager.updateDailyRewardReminder(any))
+        .called(1);
+    expect(find.text("Daily Reward Reminders"), findsNothing);
+  });
+
+  testWidgets("First claim asks about reminders", (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    await pumpCard(tester);
+    await tapAndSettle(tester, find.text("Claim"));
+    expect(find.text("Daily Reward Reminders"), findsOneWidget);
+
+    await tapAndSettle(tester, find.text("Remind Me"));
+    verify(managers.notificationManager.setDailyRewardRemindersOn(true, any))
+        .called(1);
+  });
+
+  testWidgets("Declining reminders turns them off", (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    await pumpCard(tester);
+    await tapAndSettle(tester, find.text("Claim"));
+    await tapAndSettle(tester, find.text("Not Now"));
+    verify(managers.preferenceManager.isDailyRewardRemindersOn = false)
+        .called(1);
+    verifyNever(
+        managers.notificationManager.setDailyRewardRemindersOn(any, any));
   });
 
   testWidgets("Nothing is logged if the reward was already claimed",
@@ -60,6 +92,7 @@ void main() {
         .thenReturn(0);
     await pumpCard(tester);
     await tapAndSettle(tester, find.text("Claim"));
+    verifyNever(managers.audioManager.playReward());
     verifyNever(managers.analyticsWrapper.logEvent(
       name: anyNamed("name"),
       parameters: anyNamed("parameters"),
@@ -70,6 +103,7 @@ void main() {
     await pumpCard(tester);
     tester.widget<RewardedAdButton>(find.byType(RewardedAdButton)).onRewarded();
     verify(managers.dailyRewardManager.claim(multiplier: 2)).called(1);
+    verify(managers.audioManager.playReward()).called(1);
   });
 
   testWidgets("Claimed reward shows tomorrow's", (tester) async {

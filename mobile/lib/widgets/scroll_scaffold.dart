@@ -6,10 +6,14 @@ class ScrollScaffold extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final bool extendBodyBehindAppBar;
 
+  /// The space around the children, inside the safe area.
+  final EdgeInsets padding;
+
   const ScrollScaffold({
     required this.childBuilder,
     this.appBar,
     this.extendBodyBehindAppBar = false,
+    this.padding = insetsDefault,
   });
 
   @override
@@ -24,7 +28,7 @@ class ScrollScaffold extends StatelessWidget {
             child: IntrinsicHeight(
               child: SafeArea(
                 child: Padding(
-                  padding: insetsDefault,
+                  padding: padding,
                   child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,

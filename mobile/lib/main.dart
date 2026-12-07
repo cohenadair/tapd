@@ -12,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/audio_manager.dart';
+import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
@@ -90,6 +91,7 @@ void main() async {
   await AudioManager.get.init();
   await StatsManager.get.init();
   await TimeManager.get.init();
+  await NotificationManager.get.init();
   await InstallAttributionManager.get.init();
 
   final myGame = TapdGame(world: TapdWorld());

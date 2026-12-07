@@ -92,6 +92,10 @@ class TapdWorld extends World with HasGameRef, Notifier {
   /// can be celebrated once.
   var _bestAtStart = 0;
 
+  /// The current difficulty's high score when the run started, before this
+  /// run's score could replace it.
+  int get bestAtStart => _bestAtStart;
+
   var _didBeatBest = false;
 
   /// The number of times the target has changed during the current run.

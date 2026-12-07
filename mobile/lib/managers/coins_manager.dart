@@ -50,6 +50,10 @@ class CoinsManager {
 
   bool canAfford(Unlockable item) => balance >= item.price;
 
+  /// True if any of [items] is still locked and the player can afford it.
+  bool canUnlockAny(Iterable<Unlockable> items) =>
+      items.any((item) => !isUnlocked(item) && canAfford(item));
+
   /// Spends [Unlockable.price] coins to unlock [item]. Returns true if [item]
   /// is unlocked afterwards, and false if the player can't afford it.
   bool unlock(Unlockable item) {

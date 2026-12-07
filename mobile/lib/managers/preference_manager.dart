@@ -39,6 +39,7 @@ class PreferenceManager {
   static const keyUnlockedTargetTypes = "unlocked_target_types";
   static const keyDailyRewardDay = "daily_reward_day";
   static const keyDailyRewardStreak = "daily_reward_streak";
+  static const keyDailyRewardRemindersOn = "daily_reward_reminders_on";
 
   /// The key previously used to store the number of lives a player had. It is
   /// only referenced to clear stale values left over from before lives were
@@ -229,6 +230,14 @@ class PreferenceManager {
   int get dailyRewardStreak => _prefs.getInt(keyDailyRewardStreak) ?? 0;
 
   set dailyRewardStreak(int value) => _setInt(keyDailyRewardStreak, value);
+
+  /// Whether the player is reminded when their next daily reward is ready;
+  /// null if they haven't been asked.
+  bool? get isDailyRewardRemindersOn =>
+      _prefs.getBool(keyDailyRewardRemindersOn);
+
+  set isDailyRewardRemindersOn(bool? value) =>
+      _setBool(keyDailyRewardRemindersOn, value ?? false);
 
   bool get didOnboard => _prefs.getBool(keyDidOnboard) ?? false;
 

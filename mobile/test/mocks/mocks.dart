@@ -5,6 +5,7 @@ import 'package:adair_flutter_lib/managers/properties_manager.dart' as lib;
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/local_notifications_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:confetti/confetti.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -13,12 +14,14 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:mobile/components/target.dart';
 import 'package:mobile/components/target_board.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/coins_manager.dart';
 import 'package:mobile/managers/daily_reward_manager.dart';
+import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
@@ -42,11 +45,13 @@ import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:mobile/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
 import 'package:mobile/wrappers/share_wrapper.dart';
+import 'package:mobile/wrappers/widget_image_wrapper.dart';
 import 'package:mockito/annotations.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 @GenerateMocks([AnalyticsWrapper])
+@GenerateMocks([AndroidFlutterLocalNotificationsPlugin])
 @GenerateMocks([AndroidBuildVersion])
 @GenerateMocks([AndroidDeviceInfo])
 @GenerateMocks([AudioCache])
@@ -73,8 +78,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([FgbgWrapper])
 @GenerateMocks([FlameWrapper])
 @GenerateMocks([FlameAudioWrapper])
+@GenerateMocks([FlutterLocalNotificationsPlugin])
 @GenerateMocks([FlutterView])
 @GenerateMocks([InAppReviewWrapper])
+@GenerateMocks([IOSFlutterLocalNotificationsPlugin])
+@GenerateMocks([LocalNotificationsWrapper])
+@GenerateMocks([NotificationManager])
 @GenerateMocks([Offering])
 @GenerateMocks([Offerings])
 @GenerateMocks([OrientationManager])
@@ -105,4 +114,5 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([TimeManager])
 @GenerateMocks([UrlLauncherWrapper])
 @GenerateMocks([Viewport])
+@GenerateMocks([WidgetImageWrapper])
 main() {}

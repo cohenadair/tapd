@@ -230,6 +230,10 @@ class AudioManager {
       ? _playSound(_popupBestPool, _durationPopupBest)
       : _playSound(_popupCheerPool, _durationPopupCheer);
 
+  /// Plays a fanfare as the player claims a reward, such as the daily
+  /// reward. Shares the new best's fanfare.
+  Future<void> playReward() => _playSound(_popupBestPool, _durationPopupBest);
+
   Future<void> _playSound(
     AudioPool pool,
     Duration duration, {

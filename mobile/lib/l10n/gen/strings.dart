@@ -332,6 +332,48 @@ abstract class Strings {
   /// **'Come back tomorrow for +{count}'**
   String dailyRewardClaimed(int count);
 
+  /// No description provided for @dailyRewardRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reward Reminders'**
+  String get dailyRewardRemindersTitle;
+
+  /// No description provided for @dailyRewardRemindersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a reminder when your next daily reward is ready, so you never lose your streak.'**
+  String get dailyRewardRemindersMessage;
+
+  /// No description provided for @dailyRewardRemindersAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind Me'**
+  String get dailyRewardRemindersAccept;
+
+  /// No description provided for @dailyRewardRemindersDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Now'**
+  String get dailyRewardRemindersDecline;
+
+  /// No description provided for @notificationDailyRewardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily reward is ready!'**
+  String get notificationDailyRewardTitle;
+
+  /// No description provided for @notificationDailyRewardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim +{count} coins and keep your streak going.'**
+  String notificationDailyRewardBody(int count);
+
+  /// No description provided for @notificationChannelDailyReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily rewards'**
+  String get notificationChannelDailyReward;
+
   /// No description provided for @unlockTitle.
   ///
   /// In en, this message translates to:
@@ -409,12 +451,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
-
-  /// No description provided for @settingsDifficulty.
-  ///
-  /// In en, this message translates to:
-  /// **'Difficulty'**
-  String get settingsDifficulty;
 
   /// No description provided for @settingsChooseColorTitle.
   ///
@@ -659,14 +695,26 @@ abstract class Strings {
   /// No description provided for @newHighScorePageTitle.
   ///
   /// In en, this message translates to:
-  /// **'High Score'**
+  /// **'New High Score'**
   String get newHighScorePageTitle;
 
-  /// No description provided for @newHighScorePageDifficulty.
+  /// No description provided for @newHighScorePageOldBest.
   ///
   /// In en, this message translates to:
-  /// **'Difficulty'**
-  String get newHighScorePageDifficulty;
+  /// **'Old best: {score}'**
+  String newHighScorePageOldBest(int score);
+
+  /// No description provided for @newHighScorePageShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get newHighScorePageShare;
+
+  /// No description provided for @shareImageChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you beat me?'**
+  String get shareImageChallenge;
 
   /// No description provided for @instructionsResume.
   ///

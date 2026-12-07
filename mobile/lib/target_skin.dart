@@ -18,6 +18,12 @@ abstract class TargetSkin {
   /// to match it, such as a `MissToleranceLine`.
   Color colorOf(int index);
 
+  /// The pixels added to a target's radius when it's drawn outside the game,
+  /// such as in previews, where there's room around it. Lets a skin that's
+  /// drawn smaller than its circle look closer to the size of a colored
+  /// target.
+  double get previewRadiusBonus;
+
   /// Draws the target for the slot at [index] within the circle at [center]
   /// with [radius]. [opacity] fades the whole target.
   void paint(
@@ -46,6 +52,9 @@ class PaletteSkin implements TargetSkin {
 
   @override
   Color colorOf(int index) => colors[index];
+
+  @override
+  double get previewRadiusBonus => 0;
 
   @override
   void paint(
@@ -92,6 +101,9 @@ class ShapeSkin implements TargetSkin {
   Color colorOf(int _) => _color;
 
   @override
+  double get previewRadiusBonus => 0;
+
+  @override
   void paint(
     Canvas canvas, {
     required int index,
@@ -118,12 +130,19 @@ class JewelSkin implements TargetSkin {
 
   static const _sparkleColor = Color(0xE6FFFFFF);
 
+  /// Adds 2 pixels to a jewel's width in previews, where neighboring targets
+  /// are further apart than in the game.
+  static const _previewRadiusBonus = 1.0;
+
   /// Paints shared by every target drawn with this skin, keyed by slot and
   /// opacity, in drawing order.
   final _paints = <(int, double), _JewelPaints>{};
 
   @override
   Color colorOf(int index) => TargetJewel.of(index).color;
+
+  @override
+  double get previewRadiusBonus => _previewRadiusBonus;
 
   @override
   void paint(

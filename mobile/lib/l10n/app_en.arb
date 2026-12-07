@@ -104,6 +104,20 @@
       }
     }
   },
+  "dailyRewardRemindersTitle": "Daily Reward Reminders",
+  "dailyRewardRemindersMessage": "Get a reminder when your next daily reward is ready, so you never lose your streak.",
+  "dailyRewardRemindersAccept": "Remind Me",
+  "dailyRewardRemindersDecline": "Not Now",
+  "notificationDailyRewardTitle": "Your daily reward is ready!",
+  "notificationDailyRewardBody": "Claim +{count} coins and keep your streak going.",
+  "@notificationDailyRewardBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationChannelDailyReward": "Daily rewards",
 
   "unlockTitle": "Unlock {name}?",
   "@unlockTitle": {
@@ -149,7 +163,6 @@
   "popupNewBest": "New Best!",
 
   "settingsTitle": "Settings",
-  "settingsDifficulty": "Difficulty",
   "settingsChooseColorTitle": "Color",
   "settingsChooseColorMessage": "Selecting a color ensures the same target color is always used in the game. If none is selected, a random color is used. This option is only available in the Very Easy difficulty.",
   "settingsChooseShapeTitle": "Shape",
@@ -194,8 +207,18 @@
   "feedbackPageRequiredFields": "Please fix all form errors before sending your feedback.",
   "feedbackPageErrorSending": "Error sending feedback. Please try again later, or email %s directly.",
 
-  "newHighScorePageTitle": "High Score",
-  "newHighScorePageDifficulty": "Difficulty",
+  "newHighScorePageTitle": "New High Score",
+  "newHighScorePageOldBest": "Old best: {score}",
+  "@newHighScorePageOldBest": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "newHighScorePageShare": "Share",
+
+  "shareImageChallenge": "Can you beat me?",
 
   "instructionsResume": "Resume Game",
   "instructionsScore": "Your score will increase by 1 each time you tap a correct target.",

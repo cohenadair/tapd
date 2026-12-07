@@ -75,7 +75,7 @@ enum TargetPalette with Unlockable {
   /// Soft colors that are closer together, for an extra challenge. Unlocked
   /// with coins.
   pastel(
-    price: 1000,
+    price: 750,
     colors: [
       Color(0xFFFF8A8A),
       Color(0xFFFFC48A),

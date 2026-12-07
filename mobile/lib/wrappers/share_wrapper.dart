@@ -11,9 +11,16 @@ class ShareWrapper {
 
   ShareWrapper._();
 
-  Future<ShareResult> share(String text, {Rect? sharePositionOrigin}) {
+  Future<ShareResult> share(
+    String text, {
+    List<XFile>? files,
+    List<String>? fileNameOverrides,
+    Rect? sharePositionOrigin,
+  }) {
     return SharePlus.instance.share(ShareParams(
       text: text,
+      files: files,
+      fileNameOverrides: fileNameOverrides,
       sharePositionOrigin: sharePositionOrigin,
     ));
   }
