@@ -1,17 +1,6 @@
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:material_ui/material_ui.dart';
 
-class TitleMediumText extends StatelessWidget {
-  final String text;
-
-  const TitleMediumText(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text, style: Theme.of(context).textTheme.titleMedium);
-  }
-}
-
 class TitleMediumBoldText extends StatelessWidget {
   final String text;
 

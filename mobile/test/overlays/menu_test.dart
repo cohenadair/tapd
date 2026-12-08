@@ -66,6 +66,7 @@ void main() {
     when(world.play()).thenAnswer((_) {});
     when(world.shouldShowNewHighScore).thenReturn(false);
     when(world.bestAtStart).thenReturn(0);
+    when(world.runDifficulty).thenReturn(Difficulty.normal);
     when(world.score).thenReturn(0);
     when(world.runCoins).thenReturn(0);
     when(world.canDoubleRunCoins).thenReturn(false);
@@ -168,9 +169,8 @@ void main() {
     await tapAndSettle(tester, find.text("Normal"));
     await tapAndSettle(tester, find.text("Easy").last);
 
-    verify(managers.preferenceManager.difficulty = Difficulty.easy).called(1);
-    // Easy doesn't allow choosing a target color.
-    verify(managers.preferenceManager.colorIndex = null).called(1);
+    verify(managers.preferenceManager.selectDifficulty(Difficulty.easy))
+        .called(1);
   });
 
   testWidgets("Difficulty button's arrow opens the menu", (tester) async {
@@ -409,21 +409,29 @@ void main() {
 
   testWidgets("Game over shows the gap to the high score", (tester) async {
     when(world.score).thenReturn(40);
-    when(managers.statsManager.currentHighScore).thenReturn(50);
+    when(world.bestAtStart).thenReturn(50);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.text("10 away from your best"), findsOneWidget);
   });
 
   testWidgets("Game over celebrates being 1 away", (tester) async {
     when(world.score).thenReturn(49);
-    when(managers.statsManager.currentHighScore).thenReturn(50);
+    when(world.bestAtStart).thenReturn(50);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.text("Just 1 away from your best!"), findsOneWidget);
   });
 
-  testWidgets("Game over celebrates a new best", (tester) async {
+  testWidgets("Game over calls out a tied best", (tester) async {
     when(world.score).thenReturn(50);
-    when(managers.statsManager.currentHighScore).thenReturn(50);
+    when(world.bestAtStart).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("You tied your best!"), findsOneWidget);
+    expect(find.text("New best!"), findsNothing);
+  });
+
+  testWidgets("Game over celebrates a new best", (tester) async {
+    when(world.score).thenReturn(51);
+    when(world.bestAtStart).thenReturn(50);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.text("New best!"), findsOneWidget);
   });
@@ -436,30 +444,28 @@ void main() {
 
   testWidgets("Share shares the score", (tester) async {
     when(world.score).thenReturn(42);
-    when(managers.shareWrapper
-            .share(any, sharePositionOrigin: anyNamed("sharePositionOrigin")))
-        .thenAnswer(
-            (_) async => const ShareResult("", ShareResultStatus.success));
+    var isShared = false;
+    when(managers.shareWrapper.share(
+      any,
+      files: anyNamed("files"),
+      fileNameOverrides: anyNamed("fileNameOverrides"),
+      sharePositionOrigin: anyNamed("sharePositionOrigin"),
+    )).thenAnswer((_) async {
+      isShared = true;
+      return const ShareResult("", ShareResultStatus.success);
+    });
     await pumpContext(tester, (context) => Menu.gameOver(game));
 
-    await tapAndSettle(tester, find.text("Share Score"));
+    await tapAndShare(tester, find.text("Share Score"),
+        isShared: () => isShared);
 
     verify(managers.shareWrapper.share(
       "I scored 42 on Normal in Tapd! Can you beat me? https://tapd.ca",
+      files: anyNamed("files"),
+      fileNameOverrides: anyNamed("fileNameOverrides"),
       sharePositionOrigin: anyNamed("sharePositionOrigin"),
     )).called(1);
     verify(managers.analyticsWrapper.logEvent(name: "score_shared")).called(1);
-  });
-
-  testWidgets("Share errors are caught", (tester) async {
-    when(world.score).thenReturn(42);
-    when(managers.shareWrapper
-            .share(any, sharePositionOrigin: anyNamed("sharePositionOrigin")))
-        .thenThrow(Exception("No share sheet"));
-    await pumpContext(tester, (context) => Menu.gameOver(game));
-
-    await tapAndSettle(tester, find.text("Share Score"));
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets("Targets button opens the targets page", (tester) async {

@@ -91,10 +91,15 @@ class TapdWorld extends World with HasGameRef, Notifier {
   /// The current difficulty's high score when the run started, so passing it
   /// can be celebrated once.
   var _bestAtStart = 0;
+  late Difficulty _runDifficulty;
 
   /// The current difficulty's high score when the run started, before this
   /// run's score could replace it.
   int get bestAtStart => _bestAtStart;
+
+  /// The difficulty of the run, which is still shown after the player picks
+  /// another on the game over menu.
+  Difficulty get runDifficulty => _runDifficulty;
 
   var _didBeatBest = false;
 
@@ -482,6 +487,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
     _removeMissToleranceLine();
     _hasUsedContinue = false;
     _bestAtStart = StatsManager.get.currentHighScore;
+    _runDifficulty = _difficulty;
     _didBeatBest = false;
     _targetChanges = 0;
     _continueTimer = null;

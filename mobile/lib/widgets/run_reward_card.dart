@@ -23,10 +23,6 @@ class _RunRewardCardState extends State<RunRewardCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (_world.runCoins <= 0) {
-      return const SizedBox();
-    }
-
     // A plain StreamBuilder, because the stream only emits on change; ads can
     // be removed while this card is shown.
     return StreamBuilder(

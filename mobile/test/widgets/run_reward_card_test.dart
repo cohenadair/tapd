@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/widgets/reward_card.dart';
 import 'package:mobile/widgets/rewarded_ad_button.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mockito/mockito.dart';
@@ -30,12 +29,6 @@ void main() {
   Future<void> pumpCard(WidgetTester tester) async {
     await pumpContext(tester, (_) => Scaffold(body: RunRewardCard(world)));
   }
-
-  testWidgets("Nothing is shown without coins", (tester) async {
-    when(world.runCoins).thenReturn(0);
-    await pumpCard(tester);
-    expect(find.byType(RewardCard), findsNothing);
-  });
 
   testWidgets("Coins can be doubled", (tester) async {
     await pumpCard(tester);

@@ -80,6 +80,7 @@
     }
   },
   "menuNewBest": "New best!",
+  "menuTiedBest": "You tied your best!",
 
   "coinsEarned": "{count, plural, =1{+1 coin} other{+{count} coins}}",
   "@coinsEarned": {

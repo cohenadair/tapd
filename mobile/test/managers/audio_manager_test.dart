@@ -30,6 +30,7 @@ void main() {
     var result = MockAudioPool();
     when(result.start(volume: anyNamed("volume")))
         .thenAnswer((_) => Future.value(() async {}));
+    when(result.dispose()).thenAnswer((_) async {});
     return result;
   }
 
@@ -178,7 +179,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 7);
+    expect(contexts.length, 5);
     for (var context in contexts) {
       expect(
         (context as AudioContext).android.audioFocus,
@@ -198,7 +199,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 7);
+    expect(contexts.length, 5);
     expect(contexts.every((context) => context == null), isTrue);
   });
 
@@ -207,7 +208,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 7);
+    expect(modes.length, 5);
     expect(modes.every((mode) => mode == PlayerMode.lowLatency), isTrue);
   });
 
@@ -215,7 +216,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 7);
+    expect(modes.length, 5);
     expect(modes.every((mode) => mode == PlayerMode.mediaPlayer), isTrue);
   });
 
@@ -251,10 +252,16 @@ void main() {
     await initAudioManager();
     verifySoundPoolCreated("button-tap.mp3", 3);
     verifySoundPoolCreated("target-correct.mp3", 3);
+  });
+
+  test("Fruit sounds preload rapid players", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.fruit);
+    await initAudioManager();
     verifySoundPoolCreated("fruit-squish.mp3", 3);
   });
 
   test("Jewel sounds preload extra players since they're long", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.jewels);
     await initAudioManager();
     verifySoundPoolCreated("jewel-shatter.mp3", 5);
   });
@@ -679,6 +686,72 @@ void main() {
 
     expect(capturePlayerModes().length, 8);
     verifyNever(menuPlayer.resume());
+  });
+
+  Future<void> changeTargetType(
+      StreamController<String> controller, TargetType type) async {
+    when(managers.preferenceManager.targetType).thenReturn(type);
+    controller.add(PreferenceManager.keyTargetType);
+    await Future.delayed(const Duration(milliseconds: 50));
+  }
+
+  test("Choosing another target unloads sounds it doesn't make", () async {
+    var controller = StreamController<String>.broadcast();
+    when(managers.preferenceManager.stream)
+        .thenAnswer((_) => controller.stream);
+    await initAudioManager();
+
+    await changeTargetType(controller, TargetType.jewels);
+
+    verify(targetCorrectPool.dispose()).called(1);
+    verify(targetIncorrectPool.dispose()).called(1);
+    verifyNever(buttonTapPool.dispose());
+    verifySoundPoolCreated("jewel-shatter.mp3", 5);
+  });
+
+  test("Sounds shared with the new target stay loaded", () async {
+    var controller = StreamController<String>.broadcast();
+    when(managers.preferenceManager.stream)
+        .thenAnswer((_) => controller.stream);
+    await initAudioManager();
+
+    await changeTargetType(controller, TargetType.fruit);
+
+    verify(targetCorrectPool.dispose()).called(1);
+    verifyNever(targetIncorrectPool.dispose());
+    verifySoundPoolCreated("target-incorrect.mp3", 1);
+  });
+
+  /// Makes the next [count] loads of the correct hit sound fail.
+  void failCorrectHitLoads(int count) {
+    var failures = count;
+    when(managers.audioPoolWrapper.create(
+      source: argThat(
+        predicate<AssetSource>((source) => source.path == "target-correct.mp3"),
+        named: "source",
+      ),
+      minPlayers: anyNamed("minPlayers"),
+      maxPlayers: anyNamed("maxPlayers"),
+      playerMode: anyNamed("playerMode"),
+      audioCache: anyNamed("audioCache"),
+      audioContext: anyNamed("audioContext"),
+    )).thenAnswer((_) => failures-- > 0
+        ? Future.error(Exception("No players"))
+        : Future.value(targetCorrectPool));
+  }
+
+  test("A sound that failed to load is tried again when played", () async {
+    failCorrectHitLoads(1);
+    await initAudioManager();
+    await AudioManager.get.playCorrectHit(0);
+    verify(targetCorrectPool.start(volume: anyNamed("volume"))).called(1);
+  });
+
+  test("A sound that can't be loaded is skipped", () async {
+    failCorrectHitLoads(2);
+    await initAudioManager();
+    await AudioManager.get.playCorrectHit(0);
+    verifyNever(targetCorrectPool.start(volume: anyNamed("volume")));
   });
 
   test("Incorrect hit on a jewel only pauses music", () async {

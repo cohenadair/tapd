@@ -350,6 +350,15 @@ void main() {
     verify(managers.statsManager.incCurrentGamesPlayed()).called(1);
   });
 
+  testWidgets("The run keeps its difficulty when another is chosen",
+      (tester) async {
+    await pumpWorld(tester);
+    world.play();
+
+    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.hard);
+    expect(world.runDifficulty, Difficulty.normal);
+  });
+
   testWidgets("Target missed ends game", (tester) async {
     await tester.pumpWidget(TapdGameWidget(game));
     await tester.pump();

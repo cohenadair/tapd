@@ -1,13 +1,11 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/widgets/coin_card.dart';
 
 /// The card used for coin rewards, with [icon] beside [title] and
 /// [subtitle] (if not null), then [content] and [actions] below them.
 class RewardCard extends StatelessWidget {
-  static const _maxWidth = 400.0;
-  static const _iconBackgroundAlpha = 0.18;
-
   /// Buttons are shorter than their tap targets, which adds this much space
   /// below them.
   static const _tapTargetInset = 4.0;
@@ -31,28 +29,19 @@ class RewardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: Card(
-        color: colorCard,
-        elevation: 0,
-        margin: insetsZero,
-        child: Padding(
-          padding: insetsDefault.copyWith(
-            // So the space below the buttons matches the sides.
-            bottom: actions.isEmpty
-                ? paddingDefault
-                : paddingDefault - _tapTargetInset,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(context),
-              _buildContent(),
-              _buildActions(),
-            ],
-          ),
-        ),
+    return CoinCard(
+      padding: insetsDefault.copyWith(
+        // So the space below the buttons matches the sides.
+        bottom:
+            actions.isEmpty ? paddingDefault : paddingDefault - _tapTargetInset,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildHeader(context),
+          _buildContent(),
+          _buildActions(),
+        ],
       ),
     );
   }
@@ -60,18 +49,10 @@ class RewardCard extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
-        _buildIcon(),
+        CoinCardIcon(icon),
         const SizedBox(width: paddingDefault),
         Expanded(child: _buildText(context)),
       ],
-    );
-  }
-
-  Widget _buildIcon() {
-    return CircleAvatar(
-      backgroundColor: colorCoin.withValues(alpha: _iconBackgroundAlpha),
-      foregroundColor: colorCoin,
-      child: icon,
     );
   }
 

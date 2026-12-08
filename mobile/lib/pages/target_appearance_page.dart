@@ -1,5 +1,6 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 
@@ -7,10 +8,12 @@ import '../managers/audio_manager.dart';
 import '../managers/coins_manager.dart';
 import '../managers/preference_manager.dart';
 import '../target_palette.dart';
+import '../target_skin.dart';
 import '../target_type.dart';
 import '../unlockable.dart';
 import '../utils/alert_utils.dart';
 import '../utils/colors.dart';
+import '../utils/dimens.dart';
 import '../widgets/coin_balance.dart';
 import '../widgets/circle_grid.dart';
 import '../widgets/color_circle.dart';
@@ -22,18 +25,27 @@ import '../widgets/target_row.dart';
 /// Lets players choose the type of targets and, for colored targets, a
 /// palette and, for the custom palette, individual colors. Some types and
 /// palettes are unlocked with coins.
-class TargetAppearancePage extends StatelessWidget {
+class TargetAppearancePage extends StatefulWidget {
+  const TargetAppearancePage();
+
+  @override
+  State<TargetAppearancePage> createState() => _TargetAppearancePageState();
+}
+
+class _TargetAppearancePageState extends State<TargetAppearancePage> {
   static const _previewTargetSize = 48.0;
   static const _paletteTargetSize = 20.0;
   static const _previewElevation = 0.0;
 
-  /// Stops the preview growing with a tablet's width, which would push the
-  /// options off the screen.
-  static const _previewMaxWidth = 400.0;
-
   /// The target slots in the preview, arranged like a few rows of a game.
   static const _previewSlots = [0, 3, 5, 1, 6, 2, 7, 4, 2, 0, 4, 6];
   static const _previewColumns = 4;
+
+  /// Each type's skin, kept so its paints aren't rebuilt with the page. Only
+  /// good for [_skinColors].
+  final _skins = <TargetType, TargetSkin>{};
+
+  var _skinColors = <Color>[];
 
   @override
   Widget build(BuildContext context) {
@@ -48,28 +60,34 @@ class TargetAppearancePage extends StatelessWidget {
         ],
       ),
       body: TargetAppearanceBuilder(
-        builder: (context) {
-          // Only the sides are inset: the page scrolls under the bottom inset,
-          // and the reset button's padding keeps it above the inset.
-          return SafeArea(
-            bottom: false,
-            child: CustomScrollView(
-              slivers: [
-                SliverList.list(
-                  children: [
-                    _buildPreview(),
-                    _buildHeader(
-                        context, Strings.of(context).targetAppearanceType),
-                    ...TargetType.displayOrder
-                        .map((type) => _buildType(context, type)),
-                    _buildColorOptions(context),
-                  ],
-                ),
-                _buildResetButton(context),
-              ],
-            ),
-          );
-        },
+        // Unlocking changes coins rather than how targets look, so it needs
+        // its own rebuild. CoinsManager.stream only emits on change, so a
+        // plain StreamBuilder builds from what's unlocked before then.
+        builder: (_) => StreamBuilder(
+          stream: CoinsManager.get.stream,
+          builder: (_, __) => _buildBody(),
+        ),
+      ),
+    );
+  }
+
+  /// Only the sides are inset: the page scrolls under the bottom inset, and
+  /// the reset button's padding keeps it above the inset.
+  Widget _buildBody() {
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverList.list(
+            children: [
+              _buildPreview(),
+              _buildHeader(Strings.of(context).targetAppearanceType),
+              ...TargetType.displayOrder.map(_buildTypeOption),
+              _buildColorOptions(),
+            ],
+          ),
+          _buildResetButton(),
+        ],
       ),
     );
   }
@@ -77,7 +95,9 @@ class TargetAppearancePage extends StatelessWidget {
   Widget _buildPreview() {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _previewMaxWidth),
+        // So the preview doesn't grow with a tablet's width, which would
+        // push the options off the screen.
+        constraints: const BoxConstraints(maxWidth: cardMaxWidth),
         child: Card(
           color: colorCard,
           elevation: _previewElevation,
@@ -98,7 +118,7 @@ class TargetAppearancePage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, String title) {
+  Widget _buildHeader(String title) {
     return Padding(
       padding: insetsHorizontalDefaultTopSmall,
       child: Text(
@@ -111,19 +131,9 @@ class TargetAppearancePage extends StatelessWidget {
     );
   }
 
-  Widget _buildType(BuildContext context, TargetType type) {
-    // Unlocking a type changes coins rather than how targets look, so it
-    // needs its own rebuild.
-    return StreamBuilder(
-      stream: CoinsManager.get.stream,
-      builder: (context, _) => _buildTypeOption(context, type),
-    );
-  }
-
-  Widget _buildTypeOption(BuildContext context, TargetType type) {
-    var skin = type.skin(PreferenceManager.get.targetColors);
+  Widget _buildTypeOption(TargetType type) {
+    var skin = _skin(type);
     return _buildOption(
-      context,
       title: type.displayName(context),
       subtitle: Padding(
         padding: insetsTopSmall,
@@ -136,34 +146,33 @@ class TargetAppearancePage extends StatelessWidget {
         ),
       ),
       isSelected: PreferenceManager.get.targetType == type,
-      trailing: _buildPrice(context, type),
-      onTap: () => _onTypeTapped(context, type),
+      trailing: _buildPrice(type),
+      onTap: () => _onTypeTapped(type),
     );
   }
 
-  void _onTypeTapped(BuildContext context, TargetType type) {
-    if (CoinsManager.get.isUnlocked(type)) {
-      PreferenceManager.get.targetType = type;
-      return;
+  TargetSkin _skin(TargetType type) {
+    var colors = PreferenceManager.get.targetColors;
+    if (!listEquals(colors, _skinColors)) {
+      _skins.clear();
+      _skinColors = [...colors];
     }
+    return _skins.putIfAbsent(type, () => type.skin(_skinColors));
+  }
 
-    _offerUnlock(
-      context,
-      item: type,
+  void _onTypeTapped(TargetType type) {
+    _selectUnlocking(
+      type,
       name: type.displayName(context),
       message: Strings.of(context).unlockTargetTypeMessage(type.price),
-      onUnlocked: () {
-        AnalyticsWrapper.get.logEvent(
-          name: "target_type_unlocked",
-          parameters: {"target_type": type.name},
-        );
-        PreferenceManager.get.targetType = type;
-      },
+      event: "target_type_unlocked",
+      parameters: {"target_type": type.name},
+      select: () => PreferenceManager.get.targetType = type,
     );
   }
 
   /// Palettes and colors only apply to colored targets.
-  Widget _buildColorOptions(BuildContext context) {
+  Widget _buildColorOptions() {
     if (PreferenceManager.get.targetType != TargetType.colors) {
       return const SizedBox();
     }
@@ -171,25 +180,14 @@ class TargetAppearancePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildHeader(context, Strings.of(context).targetAppearancePalette),
-        ...TargetPalette.displayOrder
-            .map((palette) => _buildPalette(context, palette)),
+        _buildHeader(Strings.of(context).targetAppearancePalette),
+        ...TargetPalette.displayOrder.map(_buildPaletteOption),
       ],
     );
   }
 
-  Widget _buildPalette(BuildContext context, TargetPalette palette) {
-    // Unlocking a palette changes coins rather than how targets look, so it
-    // needs its own rebuild.
-    return StreamBuilder(
-      stream: CoinsManager.get.stream,
-      builder: (context, _) => _buildPaletteOption(context, palette),
-    );
-  }
-
-  Widget _buildPaletteOption(BuildContext context, TargetPalette palette) {
+  Widget _buildPaletteOption(TargetPalette palette) {
     return _buildOption(
-      context,
       title: palette.displayName(context),
       subtitle: Padding(
         padding: insetsTopSmall,
@@ -202,13 +200,13 @@ class TargetAppearancePage extends StatelessWidget {
         ),
       ),
       isSelected: PreferenceManager.get.targetPalette == palette,
-      trailing: _buildPrice(context, palette),
-      onTap: () => _onPaletteTapped(context, palette),
+      trailing: _buildPrice(palette),
+      onTap: () => _onPaletteTapped(palette),
     );
   }
 
   /// Shown in place of the checkmark on options that are still locked.
-  Widget? _buildPrice(BuildContext context, Unlockable item) {
+  Widget? _buildPrice(Unlockable item) {
     if (CoinsManager.get.isUnlocked(item)) {
       return null;
     }
@@ -229,42 +227,41 @@ class TargetAppearancePage extends StatelessWidget {
   }
 
   /// Individual colors can only be changed in the custom palette, so tapping
-  /// it also opens them.
-  void _onPaletteTapped(BuildContext context, TargetPalette palette) {
-    if (!CoinsManager.get.isUnlocked(palette)) {
-      _offerUnlock(
-        context,
-        item: palette,
-        name: palette.displayName(context),
-        message: Strings.of(context).unlockPaletteMessage(palette.price),
-        onUnlocked: () {
-          AnalyticsWrapper.get.logEvent(
-            name: "palette_unlocked",
-            parameters: {"palette": palette.name},
-          );
-          PreferenceManager.get.selectTargetPalette(palette);
-        },
-      );
+  /// it also opens them. Unlocking it only selects it.
+  void _onPaletteTapped(TargetPalette palette) {
+    var wasUnlocked = CoinsManager.get.isUnlocked(palette);
+    _selectUnlocking(
+      palette,
+      name: palette.displayName(context),
+      message: Strings.of(context).unlockPaletteMessage(palette.price),
+      event: "palette_unlocked",
+      parameters: {"palette": palette.name},
+      select: () {
+        PreferenceManager.get.selectTargetPalette(palette);
+        if (wasUnlocked && palette == TargetPalette.custom) {
+          CustomColorsSheet.show(context);
+        }
+      },
+    );
+  }
+
+  /// Calls [select] if [item] is unlocked. Otherwise, asks to spend coins on
+  /// it, named [name] and explained by [message], or says how many more coins
+  /// are needed. Once bought, [event] is logged and [select] is called.
+  void _selectUnlocking(
+    Unlockable item, {
+    required String name,
+    required String message,
+    required String event,
+    required Map<String, Object> parameters,
+    required VoidCallback select,
+  }) {
+    var coins = CoinsManager.get;
+    if (coins.isUnlocked(item)) {
+      select();
       return;
     }
 
-    PreferenceManager.get.selectTargetPalette(palette);
-    if (palette == TargetPalette.custom) {
-      CustomColorsSheet.show(context);
-    }
-  }
-
-  /// Asks to spend coins on [item], named [name] and explained by [message],
-  /// or says how many more coins are needed. [onUnlocked] is called once
-  /// it's unlocked.
-  void _offerUnlock(
-    BuildContext context, {
-    required Unlockable item,
-    required String name,
-    required String message,
-    required VoidCallback onUnlocked,
-  }) {
-    var coins = CoinsManager.get;
     if (!coins.canAfford(item)) {
       showInfoDialog(
         context,
@@ -280,7 +277,8 @@ class TargetAppearancePage extends StatelessWidget {
       message,
       onDismissed: () {
         if (coins.unlock(item)) {
-          onUnlocked();
+          AnalyticsWrapper.get.logEvent(name: event, parameters: parameters);
+          select();
         }
       },
     );
@@ -288,8 +286,7 @@ class TargetAppearancePage extends StatelessWidget {
 
   /// Only the checkmark marks the selected option; the row's text keeps its
   /// normal color. [trailing], if set, replaces the checkmark.
-  Widget _buildOption(
-    BuildContext context, {
+  Widget _buildOption({
     required String title,
     Widget? subtitle,
     required bool isSelected,
@@ -310,7 +307,7 @@ class TargetAppearancePage extends StatelessWidget {
   }
 
   /// Asks first, since custom colors can't be brought back.
-  void _confirmReset(BuildContext context) {
+  void _confirmReset() {
     showContinueDialog(
       context,
       Strings.of(context).targetAppearanceResetTitle,
@@ -323,7 +320,7 @@ class TargetAppearancePage extends StatelessWidget {
   /// Resets everything on the page, so it's at the bottom of the page rather
   /// than in one of its sections: after the options, or at the bottom of the
   /// screen when they don't fill it.
-  Widget _buildResetButton(BuildContext context) {
+  Widget _buildResetButton() {
     return SliverFillRemaining(
       hasScrollBody: false,
       child: Align(
@@ -333,8 +330,7 @@ class TargetAppearancePage extends StatelessWidget {
             bottom: paddingDefault + MediaQuery.of(context).padding.bottom,
           ),
           child: FilledButton(
-            onPressed:
-                AudioManager.get.onButtonPressed(() => _confirmReset(context)),
+            onPressed: AudioManager.get.onButtonPressed(_confirmReset),
             child: Text(Strings.of(context).targetAppearanceReset),
           ),
         ),

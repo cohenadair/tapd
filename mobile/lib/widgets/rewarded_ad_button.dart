@@ -1,13 +1,9 @@
 import 'package:adair_flutter_lib/widgets/loading.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
-import 'package:mobile/utils/ad_utils.dart';
+import 'package:mobile/managers/rewarded_ad_manager.dart';
 import 'package:mobile/utils/alert_utils.dart';
-import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
-
-import '../log.dart';
 
 /// A button that shows a rewarded ad when pressed, and calls [onRewarded] once
 /// the player has watched it and closed it. The ad is loaded as soon as the
@@ -27,28 +23,21 @@ class RewardedAdButton extends StatefulWidget {
 }
 
 class _RewardedAdButtonState extends State<RewardedAdButton> {
-  static const _log = Log("_RewardedAdButtonState");
-
-  /// The preloaded ad, if it has loaded and hasn't been shown yet.
-  RewardedAd? _ad;
-
-  var _didAdFail = false;
-
-  /// True once the player has pressed the button. The ad is shown as soon as
-  /// it's available.
+  /// True once the player has pressed the button, until the ad is closed or
+  /// can't be shown.
   var _isWaitingForAd = false;
 
-  var _didEarnReward = false;
+  RewardedAdRequest? _request;
 
   @override
   void initState() {
     super.initState();
-    _loadAd();
+    RewardedAdManager.get.preload();
   }
 
   @override
   void dispose() {
-    _ad?.dispose();
+    RewardedAdManager.get.cancel(_request);
     super.dispose();
   }
 
@@ -69,89 +58,37 @@ class _RewardedAdButtonState extends State<RewardedAdButton> {
   }
 
   void _onPressed() {
-    final ad = _ad;
-    if (ad != null) {
-      _showAd(ad);
-    } else if (_didAdFail) {
-      _onAdUnavailable();
-    } else {
-      setState(() => _isWaitingForAd = true);
-    }
+    setState(() => _isWaitingForAd = true);
+    RewardedAdManager.get.show(_request = RewardedAdRequest(
+      onClosed: _onAdClosed,
+      onUnavailable: _onAdUnavailable,
+      onReplaced: _stopWaiting,
+    ));
   }
 
-  void _loadAd() {
-    RewardedAdWrapper.get.load(
-      adUnitId: rewardedAdUnitId(),
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: _onAdLoaded,
-        onAdFailedToLoad: _onAdFailedToLoad,
-      ),
-    );
-  }
-
-  void _onAdLoaded(RewardedAd ad) {
-    // The button was removed while the ad was loading.
-    if (!mounted) {
-      ad.dispose();
-      return;
-    }
-
-    if (_isWaitingForAd) {
-      _showAd(ad);
-    } else {
-      _ad = ad;
-    }
-  }
-
-  void _onAdFailedToLoad(LoadAdError error) {
-    _log.d("Error loading ad: $error");
-    _didAdFail = true;
-    if (mounted && _isWaitingForAd) {
-      _onAdUnavailable();
-    }
-  }
-
-  void _showAd(RewardedAd ad) {
-    _ad = null;
-    AudioManager.get.pauseMusic();
-
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        _onAdClosed();
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        _log.d("Error showing ad: $error");
-        ad.dispose();
-        _onAdUnavailable();
-      },
-    );
-
-    ad.show(onUserEarnedReward: (_, __) => _didEarnReward = true);
-  }
-
-  void _onAdClosed() {
+  void _onAdClosed(bool didEarnReward) {
     AudioManager.get.resumeMusic();
-    if (_didEarnReward) {
+    // Given even if the button has since been removed, since it was earned.
+    if (didEarnReward) {
       widget.onRewarded();
     }
-    if (!mounted) {
-      return;
-    }
-
-    // Loads another ad, in case the button is still shown and pressed again.
-    _didEarnReward = false;
-    _didAdFail = false;
-    setState(() => _isWaitingForAd = false);
-    _loadAd();
+    _stopWaiting();
   }
 
   void _onAdUnavailable() {
+    // The music was paused if the ad failed while being shown.
+    AudioManager.get.resumeMusic();
+    if (!mounted) {
+      return;
+    }
+    _stopWaiting();
+    showErrorSnackBar(context, Strings.of(context).coinsAdUnavailable);
+  }
+
+  void _stopWaiting() {
     if (!mounted) {
       return;
     }
     setState(() => _isWaitingForAd = false);
-    showErrorSnackBar(context, Strings.of(context).coinsAdUnavailable);
   }
 }

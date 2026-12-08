@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../target_jewel.dart';
+import '../utils/path_utils.dart';
 
 /// A burst of four-pointed sparkles that fly out from a jewel that was hit
 /// correctly, shrinking as they go. Removes itself when done.
@@ -99,20 +100,6 @@ class JewelSparkle extends PositionComponent {
         return i * 2 * pi / _count + jitter;
       }, growable: false);
 
-  static Path _buildStar() {
-    var path = Path();
-    const points = 4;
-    for (var i = 0; i < points * 2; i++) {
-      var radius = i.isEven ? 1.0 : _starWaist;
-      var angle = -pi / 2 + i * pi / points;
-      var x = cos(angle) * radius;
-      var y = sin(angle) * radius;
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    return path..close();
-  }
+  static Path _buildStar() =>
+      Path()..addPolygon(starPoints(4, innerRadius: _starWaist), true);
 }

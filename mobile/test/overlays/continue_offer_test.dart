@@ -184,10 +184,11 @@ void main() {
     verify(world.declineContinue()).called(1);
   });
 
-  testWidgets("Ad is disposed if loaded after the offer was closed",
+  testWidgets("Ad loaded after the offer was closed isn't shown",
       (tester) async {
     await pumpOffer(tester,
         wrapper: DisposableTester(child: ContinueOffer(game)));
+    await tapWatchAd(tester);
     final callback = loadCallback();
 
     tester
@@ -196,11 +197,10 @@ void main() {
     await tester.pumpAndSettle();
 
     callback.onAdLoaded(ad);
-    verify(ad.dispose()).called(1);
     verifyNever(ad.show(onUserEarnedReward: anyNamed("onUserEarnedReward")));
   });
 
-  testWidgets("Unused preloaded ad is disposed with the offer", (tester) async {
+  testWidgets("Unused preloaded ad is kept for the next offer", (tester) async {
     await pumpOffer(tester,
         wrapper: DisposableTester(child: ContinueOffer(game)));
     loadCallback().onAdLoaded(ad);
@@ -211,7 +211,7 @@ void main() {
         .removeChild();
     await tester.pumpAndSettle();
 
-    verify(ad.dispose()).called(1);
+    verifyNever(ad.dispose());
   });
 
   testWidgets("Shown ad isn't disposed twice with the offer", (tester) async {

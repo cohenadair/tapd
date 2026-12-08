@@ -21,3 +21,6 @@ const colorCoin = Color(0xFFFFC107);
 
 /// Text and icons drawn on [colorCoin].
 const colorOnCoin = Color(0xFF3A2A00);
+
+/// Something not yet reached, such as a later day of a reward streak.
+const colorUpcoming = Color(0xFF555555);

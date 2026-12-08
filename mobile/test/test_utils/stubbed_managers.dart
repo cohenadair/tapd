@@ -1,4 +1,7 @@
 import 'package:adair_flutter_lib/managers/email_manager.dart';
+import 'package:adair_flutter_lib/managers/permissions_manager.dart';
+import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart' as lib;
+import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart';
 import 'package:adair_flutter_lib/managers/properties_manager.dart' as lib;
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
@@ -12,6 +15,7 @@ import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/managers/rewarded_ad_manager.dart';
 import 'package:mobile/managers/stats_manager.dart';
 import 'package:mobile/target_palette.dart';
 import 'package:mobile/target_skin.dart';
@@ -27,13 +31,12 @@ import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/flame_wrapper.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
-import 'package:mobile/wrappers/package_info_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
 import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
-import 'package:mobile/wrappers/purchases_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
 import 'package:mobile/wrappers/share_wrapper.dart';
-import 'package:mobile/wrappers/widget_image_wrapper.dart';
 import 'package:mockito/mockito.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -75,7 +78,8 @@ class StubbedManagers {
   late final MockPurchasesWrapper purchasesWrapper;
   late final MockRewardedAdWrapper rewardedAdWrapper;
   late final MockShareWrapper shareWrapper;
-  late final MockWidgetImageWrapper widgetImageWrapper;
+  late final MockPermissionHandlerWrapper permissionHandlerWrapper;
+  late final MockPermissionsManager permissionsManager;
   late final MockUrlLauncherWrapper urlLauncherWrapper;
 
   StubbedManagers() {
@@ -86,6 +90,7 @@ class StubbedManagers {
     lib.PropertiesManager.set(libPropertiesManager);
 
     timeManager = MockTimeManager();
+    when(timeManager.currentTimestamp).thenReturn(0);
     TimeManager.set(timeManager);
 
     coinsManager = MockCoinsManager();
@@ -240,13 +245,19 @@ class StubbedManagers {
     shareWrapper = MockShareWrapper();
     ShareWrapper.set(shareWrapper);
 
-    widgetImageWrapper = MockWidgetImageWrapper();
-    when(widgetImageWrapper.toPng(
-      any,
-      view: anyNamed("view"),
-      size: anyNamed("size"),
-      pixelRatio: anyNamed("pixelRatio"),
-    )).thenAnswer((_) => Future.value(null));
-    WidgetImageWrapper.set(widgetImageWrapper);
+    permissionHandlerWrapper = MockPermissionHandlerWrapper();
+    when(permissionHandlerWrapper.isNotificationDenied)
+        .thenAnswer((_) => Future.value(true));
+    PermissionHandlerWrapper.set(permissionHandlerWrapper);
+
+    permissionsManager = MockPermissionsManager();
+    when(permissionsManager.requestNotification())
+        .thenAnswer((_) => Future.value(true));
+    PermissionsManager.set(permissionsManager);
+
+    lib.CrashlyticsWrapper.set(MockLibCrashlyticsWrapper());
+
+    // A real manager, since it only passes calls on to mocked wrappers.
+    RewardedAdManager.reset();
   }
 }

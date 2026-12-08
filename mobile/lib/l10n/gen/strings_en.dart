@@ -124,6 +124,9 @@ class StringsEn extends Strings {
   String get menuNewBest => 'New best!';
 
   @override
+  String get menuTiedBest => 'You tied your best!';
+
+  @override
   String coinsEarned(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

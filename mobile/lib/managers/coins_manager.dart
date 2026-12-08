@@ -21,7 +21,8 @@ class CoinsManager {
   static const adFreeMultiplier = 2;
 
   /// Emits whenever [balance] or what's unlocked changes.
-  Stream<String> get stream => PreferenceManager.get.stream.where((key) =>
+  /// Filtered once, so rebuilding a listener doesn't resubscribe it.
+  late final Stream<String> stream = PreferenceManager.get.stream.where((key) =>
       key == PreferenceManager.keyCoins ||
       key == PreferenceManager.keyUnlockedPalettes ||
       key == PreferenceManager.keyUnlockedTargetTypes);

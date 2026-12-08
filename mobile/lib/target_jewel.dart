@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'target_type.dart';
+import 'utils/path_utils.dart';
 
 /// The jewels of [TargetType.jewels] targets: a different cut and color for
 /// each target slot, so they're told apart by both.
@@ -125,22 +126,12 @@ class TargetJewel {
     return List.unmodifiable(facets);
   }
 
-  static Path _sparkle() {
-    var path = Path();
-    const points = 4;
-    for (var i = 0; i < points * 2; i++) {
-      var radius = i.isEven ? _sparkleRadius : _sparkleInnerRadius;
-      var angle = -pi / 2 + i * pi / points;
-      var point =
-          _sparkleOffset + Offset(cos(angle) * radius, sin(angle) * radius);
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    return path..close();
-  }
+  static Path _sparkle() => _polygon(starPoints(
+        4,
+        radius: _sparkleRadius,
+        innerRadius: _sparkleInnerRadius,
+        center: _sparkleOffset,
+      ));
 
   static List<Offset> _regular(int sides, {double startAngle = 0}) =>
       List.generate(sides, (i) {
@@ -164,14 +155,7 @@ class TargetJewel {
   }
 
   /// A triangle with slightly rounded sides.
-  static List<Offset> _trillion() {
-    const sideBulge = 0.62;
-    return List.generate(6, (i) {
-      var angle = -pi / 2 + i * pi / 3;
-      var radius = i.isEven ? 1.0 : sideBulge;
-      return Offset(cos(angle) * radius, sin(angle) * radius);
-    });
-  }
+  static List<Offset> _trillion() => starPoints(3, innerRadius: 0.62);
 
   /// A tall rectangle with cut corners.
   static List<Offset> _emeraldCut() => const [

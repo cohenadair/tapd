@@ -30,6 +30,13 @@ void main() {
     );
   }
 
+  /// The decoration of the streak day labelled [day].
+  BoxDecoration dayDecoration(WidgetTester tester, String day) {
+    var container = tester.widget<Container>(
+        find.ancestor(of: find.text(day), matching: find.byType(Container)));
+    return container.decoration as BoxDecoration;
+  }
+
   testWidgets("Day numbers shrink to fit their circles", (tester) async {
     await pumpCard(tester);
     expect(
@@ -71,10 +78,6 @@ void main() {
     await tapAndSettle(tester, find.text("Claim"));
     verify(managers.dailyRewardManager.claim(multiplier: 1)).called(1);
     verify(managers.audioManager.playReward()).called(1);
-    verify(managers.analyticsWrapper.logEvent(
-      name: "daily_reward_claimed",
-      parameters: anyNamed("parameters"),
-    )).called(1);
   });
 
   testWidgets("Claiming updates the reminder", (tester) async {
@@ -101,23 +104,17 @@ void main() {
     await pumpCard(tester);
     await tapAndSettle(tester, find.text("Claim"));
     await tapAndSettle(tester, find.text("Not Now"));
-    verify(managers.preferenceManager.isDailyRewardRemindersOn = false)
+    verify(managers.notificationManager.setDailyRewardRemindersOn(false, any))
         .called(1);
-    verifyNever(
-        managers.notificationManager.setDailyRewardRemindersOn(any, any));
   });
 
-  testWidgets("Nothing is logged if the reward was already claimed",
+  testWidgets("No sound plays if the reward was already claimed",
       (tester) async {
     when(managers.dailyRewardManager.claim(multiplier: anyNamed("multiplier")))
         .thenReturn(0);
     await pumpCard(tester);
     await tapAndSettle(tester, find.text("Claim"));
     verifyNever(managers.audioManager.playReward());
-    verifyNever(managers.analyticsWrapper.logEvent(
-      name: anyNamed("name"),
-      parameters: anyNamed("parameters"),
-    ));
   });
 
   testWidgets("Watching the ad claims five times the reward", (tester) async {
@@ -133,13 +130,6 @@ void main() {
     expect(find.text("Come back tomorrow for +40"), findsOneWidget);
     expect(find.text("Claim"), findsNothing);
   });
-
-  /// The decoration of the streak day labelled [day].
-  BoxDecoration dayDecoration(WidgetTester tester, String day) {
-    var container = tester.widget<Container>(
-        find.ancestor(of: find.text(day), matching: find.byType(Container)));
-    return container.decoration as BoxDecoration;
-  }
 
   testWidgets("Streak shows past days claimed and today outlined",
       (tester) async {

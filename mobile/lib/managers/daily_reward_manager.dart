@@ -1,3 +1,4 @@
+import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'dart:math';
 
 import 'package:adair_flutter_lib/managers/time_manager.dart';
@@ -33,12 +34,15 @@ class DailyRewardManager {
   static const maxStreakDay = 7;
 
   /// Emits whenever a reward is claimed, or how often there's one changes.
-  Stream<String> get stream => PreferenceManager.get.stream.where((key) =>
+  /// Filtered once, so rebuilding a listener doesn't resubscribe it.
+  late final Stream<String> stream = PreferenceManager.get.stream.where((key) =>
       key == PreferenceManager.keyDailyRewardStreak ||
       key == PreferenceManager.keyRewardIntervalMinutes);
 
   /// True if today's reward hasn't been claimed.
-  bool get isAvailable => _periodsSinceClaim != 0;
+  /// A date before the last claim, such as after changing time zones or the
+  /// device's clock, doesn't count as a new day.
+  bool get isAvailable => (_periodsSinceClaim ?? 1) > 0;
 
   /// When the next reward is ready, if a developer's interval is set and a
   /// reward has been claimed; otherwise null.
@@ -52,7 +56,7 @@ class DailyRewardManager {
   int get streakDay {
     var periods = _periodsSinceClaim;
     var lastStreak = PreferenceManager.get.dailyRewardStreak;
-    if (periods == 0) {
+    if (periods != null && periods <= 0) {
       return lastStreak;
     }
     if (periods == 1) {
@@ -86,6 +90,10 @@ class DailyRewardManager {
     PreferenceManager.get.dailyRewardTimestamp =
         TimeManager.get.currentTimestamp;
     PreferenceManager.get.dailyRewardStreak = day;
+    AnalyticsWrapper.get.logEvent(
+      name: "daily_reward_claimed",
+      parameters: {"streak_day": day, "multiplier": multiplier},
+    );
     return coins;
   }
 

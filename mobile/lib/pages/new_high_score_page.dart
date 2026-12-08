@@ -5,12 +5,12 @@ import 'package:adair_flutter_lib/res/style.dart';
 import 'package:confetti/confetti.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
-import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/stats_manager.dart';
 import 'package:mobile/utils/colors.dart';
 import 'package:mobile/utils/motion.dart';
-import 'package:mobile/utils/share_utils.dart';
 import 'package:mobile/utils/theme.dart';
+import 'package:mobile/widgets/one_line_text.dart';
+import 'package:mobile/widgets/share_score_anchor.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
 
 import '../managers/audio_manager.dart';
@@ -29,7 +29,7 @@ class NewHighScorePage extends StatefulWidget {
 }
 
 class _NewHighScorePageState extends State<NewHighScorePage> {
-  static const _sizeScore = 150.0;
+  static const _scoreHeight = 180.0;
   static const _sizeTrophy = 64.0;
   static const _trophyBackgroundAlpha = 0.25;
   static const _cardBorderWidth = 3.0;
@@ -134,13 +134,19 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
   }
 
   Widget _buildScore() {
-    // Scaled down, so long scores fit on narrow screens.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        StatsManager.get.currentHighScore.toString(),
-        maxLines: 1,
-        style: const TextStyle(fontSize: _sizeScore, color: colorCoin),
+    // Sized by its height, and scaled down further if a long score is too
+    // wide for the screen.
+    return SizedBox(
+      height: _scoreHeight,
+      child: FittedBox(
+        child: Text(
+          StatsManager.get.currentHighScore.toString(),
+          maxLines: 1,
+          style: Theme.of(context)
+              .textTheme
+              .displayLarge
+              ?.copyWith(color: colorCoin),
+        ),
       ),
     );
   }
@@ -148,7 +154,7 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
   Widget _buildDifficulty() {
     return Chip(
       avatar: const Icon(Icons.speed),
-      label: Text(PreferenceManager.get.difficulty.displayName(context)),
+      label: Text(widget.game.world.runDifficulty.displayName(context)),
       backgroundColor: colorGame,
       side: BorderSide.none,
     );
@@ -193,19 +199,17 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
   }
 
   Widget _buildShareButton(ButtonStyle style) {
-    // A Builder, so the share sheet can be anchored to the button on iPads.
-    return Builder(
-      builder: (buttonContext) => FilledButton.tonalIcon(
+    return ShareScoreAnchor(
+      score: StatsManager.get.currentHighScore,
+      difficulty: widget.game.world.runDifficulty,
+      builder: (onPressed) => FilledButton.tonalIcon(
         style: style.copyWith(
           backgroundColor: const WidgetStatePropertyAll(colorCard),
           foregroundColor: const WidgetStatePropertyAll(colorLightText),
         ),
-        onPressed: AudioManager.get.onButtonPressed(() => shareScore(
-              buttonContext,
-              StatsManager.get.currentHighScore,
-            )),
+        onPressed: onPressed,
         icon: const Icon(Icons.ios_share),
-        label: _buildButtonText(Strings.of(context).newHighScorePageShare),
+        label: OneLineText(Strings.of(context).newHighScorePageShare),
       ),
     );
   }
@@ -214,12 +218,7 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     return FilledButton(
       style: style,
       onPressed: AudioManager.get.onButtonPressed(Navigator.of(context).pop),
-      child: _buildButtonText(Strings.of(context).continueLabel),
+      child: OneLineText(Strings.of(context).continueLabel),
     );
-  }
-
-  /// Shrinks instead of breaking a word, such as with large text.
-  Widget _buildButtonText(String text) {
-    return FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
   }
 }

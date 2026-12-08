@@ -1,5 +1,6 @@
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/widgets/app_version.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:flutter/services.dart';
@@ -14,8 +15,6 @@ import 'package:mobile/utils/page_utils.dart';
 import 'package:mobile/widgets/color_picker.dart';
 import 'package:mobile/widgets/preference_switch_tile.dart';
 import 'package:mobile/widgets/target_appearance_builder.dart';
-import 'package:mobile/wrappers/package_info_wrapper.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../managers/audio_manager.dart';
 import '../log.dart';
@@ -49,11 +48,14 @@ class SettingsPage extends StatelessWidget {
             _buildDailyRewardReminders(context),
             _buildDataReset(context),
             const Divider(color: Colors.white10),
-            _buildFontLicense(context),
-            _buildAudioLicense(context),
-            _buildSoundEffectLicense(context),
+            _buildLink(
+                Strings.of(context).settingsFontLicense, _urlFontLicense),
+            _buildLink(
+                Strings.of(context).settingsAudioLicense, _urlAudioLicense),
+            _buildLink(Strings.of(context).settingsSoundEffectLicense,
+                _urlSoundEffectLicense),
             const Divider(color: Colors.white10),
-            _buildPrivacy(context),
+            _buildLink(Strings.of(context).settingsPrivacy, _urlPrivacyPolicy),
             const _RestorePurchasesTile(),
             const _VersionTile(),
           ],
@@ -93,8 +95,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildMusic(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
+    return PreferenceSwitchTile(
       label: Strings.of(context).settingsMusic,
       value: () => PreferenceManager.get.isMusicOn,
       setValue: (value) => PreferenceManager.get.isMusicOn = value,
@@ -102,8 +103,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildSoundEffects(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
+    return PreferenceSwitchTile(
       label: Strings.of(context).settingsSoundEffects,
       value: () => PreferenceManager.get.isSoundOn,
       setValue: (value) => PreferenceManager.get.isSoundOn = value,
@@ -111,8 +111,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildDailyRewardReminders(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
+    return PreferenceSwitchTile(
       label: Strings.of(context).dailyRewardRemindersTitle,
       value: () => PreferenceManager.get.isDailyRewardRemindersOn ?? false,
       setValue: (value) => NotificationManager.get
@@ -139,53 +138,12 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPreferenceSwitch(
-    BuildContext context, {
-    required String label,
-    required bool Function() value,
-    required void Function(bool) setValue,
-  }) {
-    return PreferenceSwitchTile(
-      label: label,
-      value: value,
-      setValue: setValue,
-    );
-  }
-
-  Widget _buildFontLicense(BuildContext context) {
+  Widget _buildLink(String label, String url) {
     return ListTile(
-      title: Text(Strings.of(context).settingsFontLicense),
+      title: Text(label),
       contentPadding: insetsHorizontalDefault,
       trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get.onButtonPressed(() => _launch(_urlFontLicense)),
-    );
-  }
-
-  Widget _buildAudioLicense(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsAudioLicense),
-      contentPadding: insetsHorizontalDefault,
-      trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get.onButtonPressed(() => _launch(_urlAudioLicense)),
-    );
-  }
-
-  Widget _buildSoundEffectLicense(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsSoundEffectLicense),
-      contentPadding: insetsHorizontalDefault,
-      trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get
-          .onButtonPressed(() => _launch(_urlSoundEffectLicense)),
-    );
-  }
-
-  Widget _buildPrivacy(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsPrivacy),
-      contentPadding: insetsHorizontalDefault,
-      trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get.onButtonPressed(() => _launch(_urlPrivacyPolicy)),
+      onTap: AudioManager.get.onButtonPressed(() => _launch(url)),
     );
   }
 
@@ -280,15 +238,7 @@ class _VersionTileState extends State<_VersionTile> {
     return ListTile(
       title: Text(Strings.of(context).settingsVersion),
       contentPadding: insetsHorizontalDefault,
-      trailing: FutureBuilder<PackageInfo>(
-        future: PackageInfoWrapper.get.fromPlatform(),
-        builder: (context, snapshot) => Text(
-          snapshot.hasData
-              ? "${snapshot.data!.version} (${snapshot.data!.buildNumber})"
-              : "",
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ),
+      trailing: AppVersion(style: Theme.of(context).textTheme.bodyLarge),
       // No sound or haptics, so the taps don't hint at anything hidden.
       enableFeedback: false,
       onTap: _onTap,

@@ -2,7 +2,6 @@ import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:adair_flutter_lib/widgets/empty_or.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
-import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
@@ -11,6 +10,7 @@ import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/widgets/coin_card.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 /// A card that offers the "Remove Ads" purchase as an upgrade: an icon, its
@@ -27,9 +27,6 @@ class RemoveAdsCard extends StatefulWidget {
 }
 
 class _RemoveAdsCardState extends State<RemoveAdsCard> {
-  static const _maxWidth = 400.0;
-  static const _iconBackgroundAlpha = 0.18;
-
   /// The largest text scale at which the perks and button fit in one row.
   static const _maxRowTextScale = 1.5;
 
@@ -61,20 +58,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
     );
   }
 
-  Widget _buildCard() {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: Card(
-        color: colorCard,
-        elevation: 0,
-        margin: insetsZero,
-        child: Padding(
-          padding: insetsDefault,
-          child: _buildContent(),
-        ),
-      ),
-    );
-  }
+  Widget _buildCard() => CoinCard(child: _buildContent());
 
   /// The perks take whatever width the icon and button leave, wrapping
   /// onto more lines as needed. With large text, the button doesn't fit
@@ -104,13 +88,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
     );
   }
 
-  Widget _buildIcon() {
-    return CircleAvatar(
-      backgroundColor: colorCoin.withValues(alpha: _iconBackgroundAlpha),
-      foregroundColor: colorCoin,
-      child: const Icon(Icons.workspace_premium),
-    );
-  }
+  Widget _buildIcon() => const CoinCardIcon(Icon(Icons.workspace_premium));
 
   Widget _buildPerks() {
     return Column(
@@ -250,10 +228,6 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
     setState(() => _isPurchasing = true);
 
     final result = await PurchasesManager.get.purchaseRemoveAds();
-
-    if (result == RemoveAdsResult.purchased) {
-      AnalyticsWrapper.get.logEvent(name: "remove_ads_purchased");
-    }
 
     if (!mounted) {
       return;

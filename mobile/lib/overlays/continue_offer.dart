@@ -1,18 +1,14 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/managers/rewarded_ad_manager.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/tapd_world.dart';
-import 'package:mobile/utils/ad_utils.dart';
 import 'package:mobile/utils/text_utils.dart';
 import 'package:mobile/widgets/overlay_scaffold.dart';
-import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
-
-import '../log.dart';
 
 /// Offers the player a chance to continue the run they just lost. Players who
 /// haven't purchased "Remove Ads" continue by watching a rewarded ad, which is
@@ -28,23 +24,17 @@ class ContinueOffer extends StatefulWidget {
 }
 
 class _ContinueOfferState extends State<ContinueOffer> {
-  static const _log = Log("_ContinueOfferState");
   static const _backgroundOpacity = 0.85;
 
   /// The size of the indicator drawn by [Loading], which is its default size.
   static const _loadingSize = 20.0;
   static const _loadingSlotHeight = _loadingSize + paddingSmall * 2;
 
-  /// The preloaded ad, if it has loaded and hasn't been shown yet.
-  RewardedAd? _ad;
-
-  var _didAdFail = false;
-
   /// True once the player has pressed the continue button. The ad is shown as
   /// soon as it's available.
   var _isWaitingForAd = false;
 
-  var _didEarnReward = false;
+  RewardedAdRequest? _request;
 
   TapdWorld get _world => widget.game.world;
 
@@ -55,13 +45,14 @@ class _ContinueOfferState extends State<ContinueOffer> {
     super.initState();
 
     if (!_hasRemovedAds) {
-      _loadAd();
+      RewardedAdManager.get.preload();
     }
   }
 
   @override
   void dispose() {
-    _ad?.dispose();
+    // So the ad isn't shown over the game over menu once it loads.
+    RewardedAdManager.get.cancel(_request);
     super.dispose();
   }
 
@@ -164,75 +155,20 @@ class _ContinueOfferState extends State<ContinueOffer> {
     }
 
     setState(() => _isWaitingForAd = true);
-
-    final ad = _ad;
-    if (ad != null) {
-      _showAd(ad);
-    } else if (_didAdFail) {
-      _decline();
-    }
+    RewardedAdManager.get.show(_request = RewardedAdRequest(
+      onClosed: _onAdClosed,
+      onUnavailable: _decline,
+    ));
   }
 
-  void _loadAd() {
-    RewardedAdWrapper.get.load(
-      adUnitId: rewardedAdUnitId(),
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: _onAdLoaded,
-        onAdFailedToLoad: _onAdFailedToLoad,
-      ),
-    );
-  }
-
-  void _onAdLoaded(RewardedAd ad) {
-    // The offer was closed while the ad was loading. Showing it now would put
-    // it over the game over menu.
-    if (!mounted) {
-      ad.dispose();
-      return;
-    }
-
-    if (_isWaitingForAd) {
-      _showAd(ad);
+  /// The run is only continued once the ad is closed so the countdown isn't
+  /// hidden behind the ad. If the ad is closed before the reward is earned,
+  /// the run is over.
+  void _onAdClosed(bool didEarnReward) {
+    if (didEarnReward) {
+      _world.continueRun();
     } else {
-      _ad = ad;
-    }
-  }
-
-  void _onAdFailedToLoad(LoadAdError error) {
-    _log.d("Error loading ad: $error");
-    _didAdFail = true;
-
-    // Nothing to do if the player hasn't asked for the ad yet; the run ends
-    // when they do.
-    if (_isWaitingForAd) {
       _decline();
     }
-  }
-
-  void _showAd(RewardedAd ad) {
-    _ad = null;
-    AudioManager.get.pauseMusic();
-
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      // The run is only continued once the ad is closed so the countdown
-      // isn't hidden behind the ad. If the ad is closed before the reward is
-      // earned, the run is over.
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        if (_didEarnReward) {
-          _world.continueRun();
-        } else {
-          _decline();
-        }
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        _log.d("Error showing ad: $error");
-        ad.dispose();
-        _decline();
-      },
-    );
-
-    ad.show(onUserEarnedReward: (_, __) => _didEarnReward = true);
   }
 }

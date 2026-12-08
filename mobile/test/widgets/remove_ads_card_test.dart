@@ -144,27 +144,11 @@ void main() {
     verify(managers.purchasesManager.removeAdsPackage()).called(1);
   });
 
-  testWidgets("Purchase is logged", (tester) async {
-    await pumpCard(tester);
-    await tapAndSettle(tester, find.byType(FilledButton));
-    verify(managers.analyticsWrapper.logEvent(name: "remove_ads_purchased"))
-        .called(1);
-  });
-
-  testWidgets("Purchase is not logged if not completed", (tester) async {
-    when(managers.purchasesManager.purchaseRemoveAds())
-        .thenAnswer((_) => Future.value(RemoveAdsResult.notPurchased));
-    await pumpCard(tester);
-    await tapAndSettle(tester, find.byType(FilledButton));
-    verifyNever(managers.analyticsWrapper.logEvent(name: anyNamed("name")));
-  });
-
-  testWidgets("Purchase is not logged if already owned", (tester) async {
+  testWidgets("No error is shown if already owned", (tester) async {
     when(managers.purchasesManager.purchaseRemoveAds())
         .thenAnswer((_) => Future.value(RemoveAdsResult.alreadyOwned));
     await pumpCard(tester);
     await tapAndSettle(tester, find.byType(FilledButton));
-    verifyNever(managers.analyticsWrapper.logEvent(name: anyNamed("name")));
     expect(find.byType(SnackBar), findsNothing);
   });
 

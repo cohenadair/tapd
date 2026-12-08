@@ -3,18 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/widgets/menu_title.dart';
 import 'package:mobile/widgets/share_score_image.dart';
-import 'package:mockito/mockito.dart';
 
 import '../test_utils/stubbed_managers.dart';
 import '../test_utils/test_utils.dart';
 
 void main() {
-  late StubbedManagers managers;
-
-  setUp(() {
-    managers = StubbedManagers();
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.hard);
-  });
+  setUp(StubbedManagers.new);
 
   testWidgets("Image shows the score, difficulty, and challenge",
       (tester) async {
@@ -23,7 +17,7 @@ void main() {
       (_) => Material(
         child: SizedBox.fromSize(
           size: ShareScoreImage.size,
-          child: ShareScoreImage(72),
+          child: ShareScoreImage(72, Difficulty.hard),
         ),
       ),
     );

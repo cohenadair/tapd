@@ -89,14 +89,16 @@ class JewelShatter extends PositionComponent {
     canvas
       ..save()
       ..scale(_radius);
+    var fall = _gravity * t * t / 2;
     for (var shard in _shards) {
-      var center =
-          shard.center + shard.velocity * t + Offset(0, _gravity * t * t / 2);
       shard.paint.color =
           shard.color.withValues(alpha: shard.color.a * opacity);
       canvas
         ..save()
-        ..translate(center.dx, center.dy)
+        ..translate(
+          shard.center.dx + shard.velocity.dx * t,
+          shard.center.dy + shard.velocity.dy * t + fall,
+        )
         ..rotate(shard.spin * t)
         ..translate(-shard.center.dx, -shard.center.dy)
         ..drawPath(shard.path, shard.paint)

@@ -28,6 +28,7 @@ void main() {
 
     world = MockTapdWorld();
     when(world.bestAtStart).thenReturn(58);
+    when(world.runDifficulty).thenReturn(Difficulty.normal);
 
     game = MockTapdGame();
     when(game.world).thenReturn(world);
@@ -80,18 +81,26 @@ void main() {
   });
 
   testWidgets("Share shares the score", (tester) async {
-    when(managers.shareWrapper
-            .share(any, sharePositionOrigin: anyNamed("sharePositionOrigin")))
-        .thenAnswer(
-            (_) async => const ShareResult("", ShareResultStatus.success));
+    var isShared = false;
+    when(managers.shareWrapper.share(
+      any,
+      files: anyNamed("files"),
+      fileNameOverrides: anyNamed("fileNameOverrides"),
+      sharePositionOrigin: anyNamed("sharePositionOrigin"),
+    )).thenAnswer((_) async {
+      isShared = true;
+      return const ShareResult("", ShareResultStatus.success);
+    });
     await pumpPage(tester);
 
     await tester.ensureVisible(find.text("Share"));
-    await tester.tap(find.text("Share"));
     await tester.pump();
+    await tapAndShare(tester, find.text("Share"), isShared: () => isShared);
 
     verify(managers.shareWrapper.share(
       "I scored 72 on Normal in Tapd! Can you beat me? https://tapd.ca",
+      files: anyNamed("files"),
+      fileNameOverrides: anyNamed("fileNameOverrides"),
       sharePositionOrigin: anyNamed("sharePositionOrigin"),
     )).called(1);
   });

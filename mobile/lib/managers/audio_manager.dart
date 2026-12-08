@@ -65,10 +65,10 @@ class AudioManager {
   @visibleForTesting
   static const soundEffectDurations = {
     _fileButtonTap: _durationButtonTap,
-    _fileTargetCorrect: _durationTargetCorrect,
-    _fileTargetIncorrect: _durationTargetIncorrect,
-    _fileJewelShatter: _durationJewelShatter,
-    _fileFruitSquish: _durationFruitSquish,
+    _fileTargetCorrect: Duration(milliseconds: 150),
+    _fileTargetIncorrect: Duration(milliseconds: 1400),
+    _fileJewelShatter: Duration(milliseconds: 950),
+    _fileFruitSquish: Duration(milliseconds: 210),
     _filePopupCheer: _durationPopupCheer,
     _filePopupBest: _durationPopupBest,
     "animal-pig.mp3": Duration(milliseconds: 300),
@@ -82,10 +82,6 @@ class AudioManager {
   };
 
   static const _durationButtonTap = Duration(milliseconds: 300);
-  static const _durationTargetCorrect = Duration(milliseconds: 150);
-  static const _durationTargetIncorrect = Duration(milliseconds: 1400);
-  static const _durationJewelShatter = Duration(milliseconds: 950);
-  static const _durationFruitSquish = Duration(milliseconds: 210);
   static const _durationPopupCheer = Duration(milliseconds: 600);
   static const _durationPopupBest = Duration(milliseconds: 1100);
 
@@ -109,16 +105,13 @@ class AudioManager {
   late final AudioPlayer _gamePlayer;
   late final AudioPlayer _menuPlayer;
   late final AudioPool _buttonTapPool;
-  late final AudioPool _targetCorrectPool;
-  late final AudioPool _targetIncorrectPool;
-  late final AudioPool _jewelShatterPool;
-  late final AudioPool _fruitSquishPool;
   late final AudioPool _popupCheerPool;
   late final AudioPool _popupBestPool;
 
-  /// Indexed like [_filesAnimal]. Only loaded once animal targets are chosen,
-  /// since most players never use them.
-  Future<List<AudioPool>>? _animalPools;
+  /// The sounds of the chosen type of target, keyed by file. Only these are
+  /// loaded, and they're swapped when another type is chosen. A pool is null
+  /// if it failed to load.
+  final _targetPools = <String, Future<AudioPool?>>{};
 
   var _gameState = _AudioManagerState.inMenu;
 
@@ -137,18 +130,14 @@ class AudioManager {
   bool get _isLowLatency => PlatformWrapper.get.isAndroid;
 
   Future<void> init() async {
-    // Cache all sounds and music.
+    // Cache the sounds used with every type of target. Target sounds are
+    // cached as their pools are created.
     await FlameAudioWrapper.get.loadAll([
       _fileGame,
       _fileMenu,
       _fileButtonTap,
-      _fileTargetCorrect,
-      _fileTargetIncorrect,
-      _fileJewelShatter,
-      _fileFruitSquish,
       _filePopupCheer,
       _filePopupBest,
-      ..._filesAnimal,
     ]);
 
     FgbgWrapper.get.stream.listen((type) {
@@ -169,7 +158,7 @@ class AudioManager {
 
     PreferenceManager.get.stream.listen((key) async {
       if (key == PreferenceManager.keyTargetType) {
-        _loadAnimalPoolsIfNeeded();
+        await _loadTargetSounds();
         return;
       }
 
@@ -199,22 +188,9 @@ class AudioManager {
       _fileButtonTap,
       players: _rapidSoundEffectPlayers,
     );
-    _targetCorrectPool = await _createSoundPool(
-      _fileTargetCorrect,
-      players: _rapidSoundEffectPlayers,
-    );
-    _targetIncorrectPool = await _createSoundPool(_fileTargetIncorrect);
-    _jewelShatterPool = await _createSoundPool(
-      _fileJewelShatter,
-      players: _longRapidSoundEffectPlayers,
-    );
-    _fruitSquishPool = await _createSoundPool(
-      _fileFruitSquish,
-      players: _rapidSoundEffectPlayers,
-    );
     _popupCheerPool = await _createSoundPool(_filePopupCheer);
     _popupBestPool = await _createSoundPool(_filePopupBest);
-    await _loadAnimalPoolsIfNeeded();
+    await _loadTargetSounds();
   }
 
   Future<void> _onAppResumed() async {
@@ -302,10 +278,10 @@ class AudioManager {
   /// fruit, and animals have their own sounds.
   Future<void> playCorrectHit(int index) =>
       switch (PreferenceManager.get.targetType) {
-        TargetType.jewels => _playJewelShatter(),
-        TargetType.fruit => _playSound(_fruitSquishPool, _durationFruitSquish),
-        TargetType.animals => _playAnimal(index),
-        _ => _playSound(_targetCorrectPool, _durationTargetCorrect),
+        TargetType.jewels => _playTargetSound(_fileJewelShatter),
+        TargetType.fruit => _playTargetSound(_fileFruitSquish),
+        TargetType.animals => _playTargetSound(_filesAnimal[index]),
+        _ => _playTargetSound(_fileTargetCorrect),
       };
 
   /// Stops the music as the run is about to end. Jewels make no sound here,
@@ -317,12 +293,12 @@ class AudioManager {
     await pauseMusic();
     if (index != null &&
         PreferenceManager.get.targetType == TargetType.animals) {
-      unawaited(_playAnimal(index));
+      unawaited(_playTargetSound(_filesAnimal[index]));
     }
     if (PreferenceManager.get.targetType == TargetType.jewels) {
       return;
     }
-    return _playSound(_targetIncorrectPool, _durationTargetIncorrect);
+    return _playTargetSound(_fileTargetIncorrect);
   }
 
   /// Plays the sound of the target that ended the run breaking apart, for
@@ -331,7 +307,7 @@ class AudioManager {
     if (PreferenceManager.get.targetType != TargetType.jewels) {
       return;
     }
-    return _playJewelShatter();
+    return _playTargetSound(_fileJewelShatter);
   }
 
   /// Plays a chime as [popup] appears; a new best gets its own fanfare.
@@ -343,23 +319,56 @@ class AudioManager {
   /// reward. Shares the new best's fanfare.
   Future<void> playReward() => _playSound(_popupBestPool, _durationPopupBest);
 
-  Future<void> _playJewelShatter() =>
-      _playSound(_jewelShatterPool, _durationJewelShatter);
+  /// The sounds the chosen type of target makes.
+  List<String> get _targetFiles => switch (PreferenceManager.get.targetType) {
+        TargetType.jewels => const [_fileJewelShatter],
+        TargetType.fruit => const [_fileFruitSquish, _fileTargetIncorrect],
+        TargetType.animals => const [..._filesAnimal, _fileTargetIncorrect],
+        _ => const [_fileTargetCorrect, _fileTargetIncorrect],
+      };
 
-  Future<void> _playAnimal(int index) async {
-    var pools = await _loadAnimalPoolsIfNeeded();
-    return _playSound(
-        pools![index], soundEffectDurations[_filesAnimal[index]]!);
+  /// Loads the chosen type's sounds, and unloads any it doesn't make.
+  Future<void> _loadTargetSounds() async {
+    var files = _targetFiles;
+    var unused =
+        _targetPools.keys.where((file) => !files.contains(file)).toList();
+    await Future.wait([
+      for (var file in unused) _unload(_targetPools.remove(file)!),
+      for (var file in files) _targetPool(file),
+    ]);
   }
 
-  /// Returns null if animal targets haven't been chosen.
-  Future<List<AudioPool>?> _loadAnimalPoolsIfNeeded() async {
-    if (_animalPools == null &&
-        PreferenceManager.get.targetType == TargetType.animals) {
-      _animalPools = Future.wait(_filesAnimal.map(
-          (file) => _createSoundPool(file, players: _rapidSoundEffectPlayers)));
+  Future<void> _unload(Future<AudioPool?> pool) async =>
+      (await pool)?.dispose();
+
+  /// The pool for [file], loading it if necessary.
+  Future<AudioPool?> _targetPool(String file) =>
+      _targetPools[file] ??= _createTargetPool(file);
+
+  Future<AudioPool?> _createTargetPool(String file) async {
+    try {
+      return await _createSoundPool(file, players: _targetPlayers(file));
+    } catch (e, stackTrace) {
+      _log.e(stackTrace, "Error loading $file: $e");
+      // Removed, so it's tried again the next time it's played.
+      unawaited(_targetPools.remove(file));
+      return null;
     }
-    return _animalPools;
+  }
+
+  int _targetPlayers(String file) => switch (file) {
+        _fileJewelShatter => _longRapidSoundEffectPlayers,
+        _fileTargetIncorrect => 1,
+        // Including animals: one target is often tapped many times in a row.
+        _ => _rapidSoundEffectPlayers,
+      };
+
+  Future<void> _playTargetSound(String file) async {
+    var pool = await _targetPool(file);
+    if (pool == null) {
+      return;
+    }
+    return _playSound(pool, soundEffectDurations[file]!);
   }
 
   Future<void> _playSound(

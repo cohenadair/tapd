@@ -40,7 +40,7 @@ void main() {
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
-    await pumpContext(tester, (_) => TargetAppearancePage());
+    await pumpContext(tester, (_) => const TargetAppearancePage());
   }
 
   Finder optionTile(String name) =>
@@ -58,6 +58,9 @@ void main() {
       ))
       .map((e) => e.color)
       .toList();
+
+  /// The type tile called [name]; types are listed before palettes.
+  Finder typeTile(String name) => optionTile(name).first;
 
   testWidgets("Title matches the Settings row", (tester) async {
     await pumpPage(tester);
@@ -359,9 +362,6 @@ void main() {
     await pumpPage(tester);
     expect(find.text("321"), findsOneWidget);
   });
-
-  /// The type tile called [name]; types are listed before palettes.
-  Finder typeTile(String name) => optionTile(name).first;
 
   testWidgets("Each type previews its own targets", (tester) async {
     await pumpPage(tester);

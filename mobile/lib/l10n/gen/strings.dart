@@ -284,6 +284,12 @@ abstract class Strings {
   /// **'New best!'**
   String get menuNewBest;
 
+  /// No description provided for @menuTiedBest.
+  ///
+  /// In en, this message translates to:
+  /// **'You tied your best!'**
+  String get menuTiedBest;
+
   /// No description provided for @coinsEarned.
   ///
   /// In en, this message translates to:

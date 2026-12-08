@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:adair_flutter_lib/res/dimen.dart';
-import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
@@ -80,21 +79,25 @@ class _DailyRewardCardState extends State<DailyRewardCard> {
   }
 
   Widget _buildStreak() {
+    var streakDay = DailyRewardManager.get.streakDay;
+    var isAvailable = DailyRewardManager.get.isAvailable;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(DailyRewardManager.maxStreakDay, (i) {
         var day = i + 1;
-        return _StreakDay(day: day, state: _streakDayState(day));
+        return _StreakDay(
+          day: day,
+          state: _streakDayState(day, streakDay, isAvailable),
+        );
       }),
     );
   }
 
-  _StreakDayState _streakDayState(int day) {
-    var manager = DailyRewardManager.get;
-    if (day > manager.streakDay) {
+  _StreakDayState _streakDayState(int day, int streakDay, bool isAvailable) {
+    if (day > streakDay) {
       return _StreakDayState.upcoming;
     }
-    if (day == manager.streakDay && manager.isAvailable) {
+    if (day == streakDay && isAvailable) {
       return _StreakDayState.today;
     }
     return _StreakDayState.claimed;
@@ -120,18 +123,10 @@ class _DailyRewardCardState extends State<DailyRewardCard> {
   }
 
   void _claim(int multiplier) {
-    var coins = DailyRewardManager.get.claim(multiplier: multiplier);
-    if (coins <= 0) {
+    if (DailyRewardManager.get.claim(multiplier: multiplier) <= 0) {
       return;
     }
     AudioManager.get.playReward();
-    AnalyticsWrapper.get.logEvent(
-      name: "daily_reward_claimed",
-      parameters: {
-        "streak_day": DailyRewardManager.get.streakDay,
-        "multiplier": multiplier,
-      },
-    );
     _remindOfNextReward();
   }
 
@@ -156,7 +151,8 @@ class _DailyRewardCardState extends State<DailyRewardCard> {
       cancelLabel: strings.dailyRewardRemindersDecline,
       onDismissed: () =>
           NotificationManager.get.setDailyRewardRemindersOn(true, strings),
-      onCancelled: () => PreferenceManager.get.isDailyRewardRemindersOn = false,
+      onCancelled: () =>
+          NotificationManager.get.setDailyRewardRemindersOn(false, strings),
     );
   }
 }
@@ -168,7 +164,6 @@ enum _StreakDayState { claimed, today, upcoming }
 class _StreakDay extends StatelessWidget {
   static const _size = 30.0;
   static const _borderWidth = 2.0;
-  static const _upcomingColor = Color(0xFF555555);
 
   final int day;
   final _StreakDayState state;
@@ -189,7 +184,7 @@ class _StreakDay extends StatelessWidget {
         color: switch (state) {
           _StreakDayState.claimed => colorCoin,
           _StreakDayState.today => null,
-          _StreakDayState.upcoming => _upcomingColor,
+          _StreakDayState.upcoming => colorUpcoming,
         },
         border: state == _StreakDayState.today
             ? Border.all(color: colorCoin, width: _borderWidth)

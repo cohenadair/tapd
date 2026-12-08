@@ -25,6 +25,17 @@ void main() {
     when(managers.preferenceManager.dailyRewardStreak).thenReturn(streak);
   }
 
+  void stubInterval({int? claimedMinutesAgo, int streak = 3}) {
+    var now = DateTime.utc(2026, 12, 6, 15, 30).millisecondsSinceEpoch;
+    when(managers.timeManager.currentTimestamp).thenReturn(now);
+    when(managers.preferenceManager.rewardIntervalMinutes).thenReturn(10);
+    when(managers.preferenceManager.dailyRewardStreak).thenReturn(streak);
+    when(managers.preferenceManager.dailyRewardTimestamp).thenReturn(
+        claimedMinutesAgo == null
+            ? null
+            : now - claimedMinutesAgo * Duration.millisecondsPerMinute);
+  }
+
   test("Reward is available if never claimed", () {
     expect(DailyRewardManager.get.isAvailable, true);
     expect(DailyRewardManager.get.streakDay, 1);
@@ -34,6 +45,13 @@ void main() {
     stubLastClaim(today, 3);
     expect(DailyRewardManager.get.isAvailable, false);
     expect(DailyRewardManager.get.streakDay, 3);
+  });
+
+  test("A claim dated in the future doesn't count as a new day", () {
+    stubLastClaim(today + 1, 3);
+    expect(DailyRewardManager.get.isAvailable, false);
+    expect(DailyRewardManager.get.streakDay, 3);
+    expect(DailyRewardManager.get.claim(), 0);
   });
 
   test("Streak grows when claimed yesterday", () {
@@ -89,6 +107,10 @@ void main() {
     verify(managers.preferenceManager.dailyRewardDay = today).called(1);
     verify(managers.preferenceManager.dailyRewardStreak = 3).called(1);
     verify(managers.preferenceManager.dailyRewardTimestamp = 1000).called(1);
+    verify(managers.analyticsWrapper.logEvent(
+      name: "daily_reward_claimed",
+      parameters: {"streak_day": 3, "multiplier": 2},
+    )).called(1);
   });
 
   test("stream only emits claims", () async {
@@ -97,17 +119,6 @@ void main() {
     expect(
         await DailyRewardManager.get.stream.toList(), ["daily_reward_streak"]);
   });
-
-  void stubInterval({int? claimedMinutesAgo, int streak = 3}) {
-    var now = DateTime.utc(2026, 12, 6, 15, 30).millisecondsSinceEpoch;
-    when(managers.timeManager.currentTimestamp).thenReturn(now);
-    when(managers.preferenceManager.rewardIntervalMinutes).thenReturn(10);
-    when(managers.preferenceManager.dailyRewardStreak).thenReturn(streak);
-    when(managers.preferenceManager.dailyRewardTimestamp).thenReturn(
-        claimedMinutesAgo == null
-            ? null
-            : now - claimedMinutesAgo * Duration.millisecondsPerMinute);
-  }
 
   test("Interval reward is available if never claimed", () {
     stubInterval();

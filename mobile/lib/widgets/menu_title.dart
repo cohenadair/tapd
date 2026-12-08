@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/colors.dart';
 import '../utils/theme.dart';
+import 'one_line_text.dart';
 import 'target_appearance_builder.dart';
 import 'target_circle.dart';
 import 'target_row.dart';
@@ -61,14 +62,9 @@ class MenuTitle extends StatelessWidget {
   }
 
   Widget _buildText(BuildContext context) {
-    // Shrinks instead of breaking a word, such as with large text.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        text,
-        maxLines: 1,
-        style: boldTitleStyle(Theme.of(context).textTheme.displayLarge),
-      ),
+    return OneLineText(
+      text,
+      style: boldTitleStyle(Theme.of(context).textTheme.displayLarge),
     );
   }
 }

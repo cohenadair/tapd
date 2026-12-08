@@ -1,3 +1,4 @@
+import 'package:adair_flutter_lib/res/style.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +15,7 @@ const _colorScheme = ColorScheme.dark(
 /// registers Quicksand Regular, so a heavier weight would otherwise be
 /// synthesized from it and look only slightly bolder.
 TextStyle boldTitleStyle(TextStyle? style) =>
-    GoogleFonts.quicksand(textStyle: style, fontWeight: FontWeight.w700);
+    GoogleFonts.quicksand(textStyle: style, fontWeight: fontWeightBoldTitle);
 
 ThemeData appTheme(BuildContext context) {
   return ThemeData(

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/wrappers/widget_image_wrapper.dart';
+import 'package:mobile/utils/widget_image_utils.dart';
 
 import '../test_utils/test_utils.dart';
 
@@ -10,7 +10,7 @@ void main() {
   testWidgets("Widget is drawn to a PNG at the pixel ratio", (tester) async {
     var context = await pumpContext(tester, (_) => const SizedBox());
 
-    var bytes = await tester.runAsync(() => WidgetImageWrapper.get.toPng(
+    var bytes = await tester.runAsync(() => widgetToPng(
           const ColoredBox(color: Colors.red),
           view: View.of(context),
           size: const Size(10, 20),

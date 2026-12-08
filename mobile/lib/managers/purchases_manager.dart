@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/properties_manager.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
-import 'package:mobile/wrappers/purchases_wrapper.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../log.dart';
@@ -68,9 +69,9 @@ class PurchasesManager {
   /// the RevenueCat dashboard. This _cannot_ change.
   static const entitlementRemoveAds = "remove_ads";
 
-  /// The entitlement that unlocks the developer menu. It's only granted by hand,
-  /// from the RevenueCat dashboard; no product grants it. Equal to the ID in
-  /// the dashboard.
+  /// The entitlement that unlocks the developer menu. It's only granted by
+  /// hand, from the RevenueCat dashboard; no product grants it. Equal to the
+  /// ID in the dashboard.
   static const entitlementDeveloper = "developer";
 
   /// The ID of the "Remove Ads" offering. Equal to the ID in the RevenueCat
@@ -105,13 +106,13 @@ class PurchasesManager {
   bool get hasRemovedAds => _hasRemovedAds;
 
   Future<void> init() async {
-    await PurchasesWrapper.get.setLogLevel(
+    PurchasesWrapper.get.setLogLevel(
         PlatformWrapper.get.isDebug ? LogLevel.verbose : LogLevel.error);
-    await PurchasesWrapper.get.configure(PurchasesConfiguration(
+    await PurchasesWrapper.get.configure(
       PlatformWrapper.get.isAndroid
           ? PropertiesManager.get.revenueCatKeyAndroid
           : PropertiesManager.get.revenueCatKeyApple,
-    ));
+    );
 
     // Wait for entitlements so users who removed ads don't see ads (or the
     // purchase card) flash on launch. The wait is capped so a slow or offline
@@ -178,16 +179,17 @@ class PurchasesManager {
     }
 
     try {
-      final result =
-          await PurchasesWrapper.get.purchase(PurchaseParams.package(package));
+      final result = await PurchasesWrapper.get.purchasePackage(package);
       _updateEntitlements(result.customerInfo);
     } on PlatformException catch (e) {
       return _purchaseErrorResult(e);
     }
 
-    return hasRemovedAds
-        ? RemoveAdsResult.purchased
-        : RemoveAdsResult.notPurchased;
+    if (!hasRemovedAds) {
+      return RemoveAdsResult.notPurchased;
+    }
+    AnalyticsWrapper.get.logEvent(name: "remove_ads_purchased");
+    return RemoveAdsResult.purchased;
   }
 
   /// Restores previous purchases.

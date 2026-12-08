@@ -27,7 +27,7 @@ abstract class TargetSkin {
   /// such as in previews, where there's room around it. Lets a skin that's
   /// drawn smaller than its circle look closer to the size of a colored
   /// target.
-  double get previewRadiusBonus;
+  double get previewRadiusBonus => 0;
 
   /// Draws the target for the slot at [index] within the circle at [center]
   /// with [radius]. [opacity] fades the whole target.
@@ -75,9 +75,6 @@ class PaletteSkin extends TargetSkin {
   Color colorOf(int index) => colors[index];
 
   @override
-  double get previewRadiusBonus => 0;
-
-  @override
   void paint(
     Canvas canvas, {
     required int index,
@@ -120,9 +117,6 @@ class ShapeSkin extends TargetSkin {
 
   @override
   Color colorOf(int _) => _color;
-
-  @override
-  double get previewRadiusBonus => 0;
 
   @override
   void paint(
@@ -214,15 +208,18 @@ class JewelSkin extends TargetSkin {
 
 /// A different [TargetSticker] for each slot, with no circle behind them.
 abstract class StickerSkin extends TargetSkin {
+  static final _bounds =
+      Rect.fromCircle(center: Offset.zero, radius: TargetSticker.extent);
+
   final List<TargetSticker> _stickers;
+
+  /// The paints used to fade a whole sticker, keyed by opacity.
+  final _fades = <double, Paint>{};
 
   StickerSkin(this._stickers);
 
   @override
   Color colorOf(int index) => _stickers[index].color;
-
-  @override
-  double get previewRadiusBonus => 0;
 
   @override
   void paint(
@@ -238,15 +235,17 @@ abstract class StickerSkin extends TargetSkin {
       ..scale(radius / TargetSticker.extent);
     // Faded as one picture, so a sticker's lower layers don't show through
     // its upper ones.
-    if (opacity < 1) {
+    var isFaded = opacity < 1;
+    if (isFaded) {
       canvas.saveLayer(
-        Rect.fromCircle(center: Offset.zero, radius: TargetSticker.extent),
-        Paint()..color = Colors.black.withValues(alpha: opacity),
+        _bounds,
+        _fades.putIfAbsent(opacity,
+            () => Paint()..color = Colors.black.withValues(alpha: opacity)),
       );
-      _stickers[index].draw(canvas);
+    }
+    _stickers[index].draw(canvas);
+    if (isFaded) {
       canvas.restore();
-    } else {
-      _stickers[index].draw(canvas);
     }
     canvas.restore();
   }

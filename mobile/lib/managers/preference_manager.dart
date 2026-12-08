@@ -116,6 +116,15 @@ class PreferenceManager {
       palette.colors ?? customColors ?? targetColors;
 
   /// Selects [palette]. Does nothing if it's already selected.
+  /// Makes [value] the player's difficulty. A chosen target color is cleared
+  /// if it doesn't allow one.
+  void selectDifficulty(Difficulty value) {
+    difficulty = value;
+    if (!value.canChooseColor) {
+      colorIndex = null;
+    }
+  }
+
   void selectTargetPalette(TargetPalette palette) {
     if (palette == targetPalette) {
       return;

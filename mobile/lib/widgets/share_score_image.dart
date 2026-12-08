@@ -1,7 +1,7 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/difficulty.dart';
 import 'package:mobile/l10n/gen/strings.dart';
-import 'package:mobile/managers/preference_manager.dart';
 
 import '../utils/colors.dart';
 import '../utils/theme.dart';
@@ -14,7 +14,7 @@ class ShareScoreImage extends StatelessWidget {
   static const size = Size(360, 360);
   static const pixelRatio = 3.0;
 
-  static const _sizeScore = 110.0;
+  static const _scoreHeight = 110.0;
 
   /// Removes the extra space above and below the score's digits, so it fits
   /// with the rest of the image.
@@ -22,10 +22,11 @@ class ShareScoreImage extends StatelessWidget {
   static const _url = "tapd.ca";
 
   final int score;
+  final Difficulty difficulty;
 
-  // Reads PreferenceManager in build().
+  // Rebuilt with the player's current targets.
   // ignore: prefer_const_constructors_in_immutables
-  ShareScoreImage(this.score);
+  ShareScoreImage(this.score, this.difficulty);
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +37,7 @@ class ShareScoreImage extends StatelessWidget {
         child: Column(
           children: [
             MenuTitle(Strings.of(context).gameTitle),
-            _buildScore(),
+            _buildScore(context),
             _buildDifficulty(context),
             const Spacer(),
             _buildChallenge(context),
@@ -47,16 +48,18 @@ class ShareScoreImage extends StatelessWidget {
     );
   }
 
-  Widget _buildScore() {
-    // Scaled down, so long scores fit.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        score.toString(),
-        style: const TextStyle(
-          fontSize: _sizeScore,
-          height: _scoreLineHeight,
-          color: colorCoin,
+  Widget _buildScore(BuildContext context) {
+    // Sized by its height, and scaled down further if a long score is too
+    // wide.
+    return SizedBox(
+      height: _scoreHeight,
+      child: FittedBox(
+        child: Text(
+          score.toString(),
+          style: Theme.of(context)
+              .textTheme
+              .displayLarge
+              ?.copyWith(height: _scoreLineHeight, color: colorCoin),
         ),
       ),
     );
@@ -78,7 +81,7 @@ class ShareScoreImage extends StatelessWidget {
             const Icon(Icons.speed),
             const SizedBox(width: paddingSmall),
             Text(
-              PreferenceManager.get.difficulty.displayName(context),
+              difficulty.displayName(context),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

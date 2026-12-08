@@ -154,13 +154,51 @@ void main() {
     );
   });
 
-  testWidgets("Ad loaded after the button is removed is disposed",
+  testWidgets("Ad loaded after the button is removed isn't shown",
       (tester) async {
     await pumpButton(tester);
+    await tester.tap(find.text("Watch"));
+    await tester.pump();
     var callback = loadCallback();
     await pumpContext(tester, (_) => const SizedBox());
 
     callback.onAdLoaded(ad);
-    verify(ad.dispose()).called(1);
+    verifyNever(ad.show(onUserEarnedReward: anyNamed("onUserEarnedReward")));
+    verifyNever(ad.dispose());
+  });
+
+  testWidgets("Music resumes and an ad loads if one fails to show",
+      (tester) async {
+    await pumpButton(tester);
+    loadCallback().onAdLoaded(ad);
+    await tester.tap(find.text("Watch"));
+    await tester.pump();
+
+    contentCallback().onAdFailedToShowFullScreenContent!(
+        ad, AdError(1, "", ""));
+    await tester.pump();
+
+    verify(managers.audioManager.resumeMusic()).called(1);
+    loadCallback();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets("Only the last button pressed waits for an ad", (tester) async {
+    await pumpContext(
+      tester,
+      (_) => Scaffold(
+        body: Column(
+          children: [
+            RewardedAdButton(label: "One", onRewarded: () {}),
+            RewardedAdButton(label: "Two", onRewarded: () {}),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text("One"));
+    await tester.tap(find.text("Two"));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }
