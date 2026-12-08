@@ -25,3 +25,4 @@ mobile/android/app/google-services.json
 mobile/ios/Runner/GoogleService-Info.plist
 mobile/Test Results - tests_in_test.html
 mobile/release_credentials.sh
+.impeccable/
