@@ -119,7 +119,7 @@ class Target extends PositionComponent
       _handleCorrectHit();
       _wasHit = true;
     } else {
-      _handleIncorrectHit();
+      _handleIncorrectHit(tappedIndex: _color.index);
     }
   }
 
@@ -198,8 +198,8 @@ class Target extends PositionComponent
     world.handleTargetHit(isCorrect: true);
   }
 
-  void _handleIncorrectHit() {
-    AudioManager.get.playIncorrectHit();
+  void _handleIncorrectHit({int? tappedIndex}) {
+    AudioManager.get.playIncorrectHit(tappedIndex);
     _endedRun = true;
 
     // Pulse the target 3 times so the user knows what they did wrong.

@@ -92,9 +92,13 @@ class _ContinueOfferState extends State<ContinueOffer> {
   }
 
   Widget _buildTitle(BuildContext context) {
-    return DisplayLargeText(
-      Strings.of(context).continueOfferTitle,
-      isBold: true,
+    // Shrinks instead of breaking the word, such as with large text.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: DisplayLargeText(
+        Strings.of(context).continueOfferTitle,
+        isBold: true,
+      ),
     );
   }
 

@@ -216,13 +216,18 @@ class _StreakDay extends StatelessWidget {
       );
     }
 
-    return Text(
-      day.toString(),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: state == _StreakDayState.today
-                ? colorCoin
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+    // Shrunk to fit the circle with large text.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        day.toString(),
+        maxLines: 1,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: state == _StreakDayState.today
+                  ? colorCoin
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+      ),
     );
   }
 }

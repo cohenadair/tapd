@@ -47,6 +47,16 @@ void main() {
     expect(find.text("Normal"), findsOneWidget);
   });
 
+  testWidgets("Button labels shrink instead of wrapping", (tester) async {
+    await pumpContext(tester, (_) => NewHighScorePage(game));
+    for (var label in ["Share", "Continue"]) {
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(FittedBox)),
+        findsOneWidget,
+      );
+    }
+  });
+
   testWidgets("Old best is shown", (tester) async {
     await pumpPage(tester);
     expect(find.text("Old best: 58"), findsOneWidget);

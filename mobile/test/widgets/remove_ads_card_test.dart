@@ -67,6 +67,30 @@ void main() {
     expect(button.bottom, greaterThan(firstPerk.top));
   });
 
+  testWidgets("Button moves below the perks with large text", (tester) async {
+    await pumpContext(
+      tester,
+      (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(3)),
+        child: const Scaffold(
+          body: SingleChildScrollView(
+            child: Center(child: SizedBox(width: 370, child: RemoveAdsCard())),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.byType(FilledButton)).dy,
+      greaterThan(tester
+          .getBottomLeft(find.text("5x daily reward", findRichText: true))
+          .dy),
+    );
+  });
+
   testWidgets("One-time purchase is shown below the button", (tester) async {
     await pumpCard(tester);
     var note = tester.getRect(find.text("One-time purchase"));

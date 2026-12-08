@@ -61,10 +61,14 @@ class MenuTitle extends StatelessWidget {
   }
 
   Widget _buildText(BuildContext context) {
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: boldTitleStyle(Theme.of(context).textTheme.displayLarge),
+    // Shrinks instead of breaking a word, such as with large text.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: boldTitleStyle(Theme.of(context).textTheme.displayLarge),
+      ),
     );
   }
 }

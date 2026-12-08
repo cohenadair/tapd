@@ -108,12 +108,20 @@ class TapdWorld extends World with HasGameRef, Notifier {
 
   var _didDoubleRunCoins = false;
 
+  var _didGetAdFreeBonus = false;
+
   double? instructionsY;
 
   /// Emits a [GamePopup] to celebrate the player's progress during a run.
   Stream<GamePopup> get popups => _popupController.stream;
 
   int get runCoins => _runCoins;
+
+  bool get didDoubleRunCoins => _didDoubleRunCoins;
+
+  /// True if ads had been removed when the last run ended, so [runCoins]
+  /// includes the ad-free bonus.
+  bool get didGetAdFreeBonus => _didGetAdFreeBonus;
 
   /// True if the coins earned by the last run can be doubled by watching an
   /// ad. Players who purchased "Remove Ads" already earn double.
@@ -421,6 +429,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
 
     _runCoins = CoinsManager.get.withBonus(_difficulty.coinsForScore(score));
     _didDoubleRunCoins = false;
+    _didGetAdFreeBonus = PurchasesManager.get.hasRemovedAds;
     CoinsManager.get.earn(_runCoins);
   }
 

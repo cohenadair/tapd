@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/widgets/menu_title.dart';
@@ -16,6 +17,28 @@ void main() {
     expect(find.text("Tapd"), findsOneWidget);
     expect(find.byType(TargetCircle), findsNWidgets(5));
     expect(find.byKey(const ValueKey("MissedTarget")), findsNothing);
+  });
+
+  testWidgets("A title too wide for the screen stays on one line",
+      (tester) async {
+    await pumpContext(
+      tester,
+      (_) => const Center(
+        child: SizedBox(width: 200, child: MenuTitle("Game Over")),
+      ),
+    );
+
+    var paragraph =
+        tester.renderObject<RenderParagraph>(find.text("Game Over"));
+    expect(
+      paragraph
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: 9),
+          )
+          .map((box) => box.top)
+          .toSet(),
+      hasLength(1),
+    );
   });
 
   testWidgets("Draws the last target as missed", (tester) async {

@@ -30,6 +30,9 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
   static const _maxWidth = 400.0;
   static const _iconBackgroundAlpha = 0.18;
 
+  /// The largest text scale at which the perks and button fit in one row.
+  static const _maxRowTextScale = 1.5;
+
   Package? _package;
 
   var _isPurchasing = false;
@@ -74,14 +77,28 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
   }
 
   /// The perks take whatever width the icon and button leave, wrapping
-  /// onto more lines as needed.
+  /// onto more lines as needed. With large text, the button doesn't fit
+  /// beside them, so it moves below.
   Widget _buildContent() {
-    return Row(
+    var scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(1) <= _maxRowTextScale) {
+      return Row(
+        children: [
+          _buildIcon(),
+          const SizedBox(width: paddingDefault),
+          Expanded(child: _buildPerks()),
+          const SizedBox(width: paddingSmall),
+          _buildPurchase(),
+        ],
+      );
+    }
+
+    return Column(
       children: [
         _buildIcon(),
-        const SizedBox(width: paddingDefault),
-        Expanded(child: _buildPerks()),
-        const SizedBox(width: paddingSmall),
+        const SizedBox(height: paddingSmall),
+        _buildPerks(),
+        const SizedBox(height: paddingSmall),
         _buildPurchase(),
       ],
     );
@@ -163,7 +180,8 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildLoading(),
-        _buildButton(),
+        // So a very large price label wraps rather than overflowing.
+        Flexible(child: _buildButton()),
       ],
     );
   }
@@ -171,6 +189,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
   Widget _buildOneTimeNote() {
     return Text(
       Strings.of(context).menuRemoveAdsOneTime,
+      textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),

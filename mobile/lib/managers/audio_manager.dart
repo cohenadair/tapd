@@ -6,10 +6,14 @@ import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:mobile/game_popup.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/target_type.dart';
+import 'package:mobile/wrappers/app_lifecycle_wrapper.dart';
 import 'package:mobile/wrappers/audio_pool_wrapper.dart';
+import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
+
+import '../log.dart';
 
 class AudioManager {
   static var _instance = AudioManager._();
@@ -23,6 +27,8 @@ class AudioManager {
   static void suicide() => _instance = AudioManager._();
 
   AudioManager._();
+
+  static const _log = Log("AudioManager");
 
   static const _fileGame = "bg-game.mp3";
   static const _fileMenu = "bg-menu.mp3";
@@ -157,9 +163,18 @@ class AudioManager {
       }
     });
 
-    PreferenceManager.get.stream.listen((key) {
+    // Not FgbgWrapper, whose foreground event is sent before iOS lets the app
+    // activate its audio session.
+    AppLifecycleWrapper.get.listen(onResume: _onAppResumed);
+
+    PreferenceManager.get.stream.listen((key) async {
       if (key == PreferenceManager.keyTargetType) {
         _loadAnimalPoolsIfNeeded();
+        return;
+      }
+
+      if (key == PreferenceManager.keySoundOn) {
+        await _activateSession();
         return;
       }
 
@@ -168,6 +183,7 @@ class AudioManager {
       }
 
       if (PreferenceManager.get.isMusicOn) {
+        await _activateSession();
         resumeMusic();
       } else {
         pauseMusic();
@@ -199,6 +215,29 @@ class AudioManager {
     _popupCheerPool = await _createSoundPool(_filePopupCheer);
     _popupBestPool = await _createSoundPool(_filePopupBest);
     await _loadAnimalPoolsIfNeeded();
+  }
+
+  Future<void> _onAppResumed() async {
+    await _activateSession();
+    // Music resumed before the session was active may not be audible.
+    await _playingPlayer?.resume();
+  }
+
+  /// iOS deactivates the game's audio session while it's in the background,
+  /// and nothing else reactivates it, leaving music and sound effects silent.
+  /// Skipped if both are off, since activating stops other apps' audio.
+  Future<void> _activateSession() async {
+    if (!PlatformWrapper.get.isIOS ||
+        (!PreferenceManager.get.isMusicOn &&
+            !PreferenceManager.get.isSoundOn)) {
+      return;
+    }
+
+    try {
+      await AudioSessionWrapper.get.activate();
+    } catch (e, stackTrace) {
+      _log.e(stackTrace, "Error activating the audio session: $e");
+    }
   }
 
   VoidCallback onButtonPressed([VoidCallback? callback]) {
@@ -271,8 +310,15 @@ class AudioManager {
 
   /// Stops the music as the run is about to end. Jewels make no sound here,
   /// since theirs is played by [playBreak].
-  Future<void> playIncorrectHit() async {
+  ///
+  /// [index] is the slot of the target that was tapped, or null if a target was
+  /// missed. A tapped animal also makes its call.
+  Future<void> playIncorrectHit([int? index]) async {
     await pauseMusic();
+    if (index != null &&
+        PreferenceManager.get.targetType == TargetType.animals) {
+      unawaited(_playAnimal(index));
+    }
     if (PreferenceManager.get.targetType == TargetType.jewels) {
       return;
     }

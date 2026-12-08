@@ -21,6 +21,8 @@ import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
 import 'package:mobile/wrappers/crashlytics_wrapper.dart';
 import 'package:mobile/wrappers/device_info_wrapper.dart';
+import 'package:mobile/wrappers/app_lifecycle_wrapper.dart';
+import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/flame_wrapper.dart';
@@ -54,7 +56,9 @@ class StubbedManagers {
   late final MockStatsManager statsManager;
 
   late final MockAnalyticsWrapper analyticsWrapper;
+  late final MockAppLifecycleWrapper appLifecycleWrapper;
   late final MockAudioPoolWrapper audioPoolWrapper;
+  late final MockAudioSessionWrapper audioSessionWrapper;
   late final MockBannerAdWrapper bannerAdWrapper;
   late final MockCrashlyticsWrapper crashlyticsWrapper;
   late final MockDeviceInfoWrapper deviceInfoWrapper;
@@ -151,6 +155,15 @@ class StubbedManagers {
     statsManager = MockStatsManager();
     StatsManager.set(statsManager);
 
+    appLifecycleWrapper = MockAppLifecycleWrapper();
+    when(appLifecycleWrapper.listen(onResume: anyNamed("onResume")))
+        .thenReturn(MockAppLifecycleListener());
+    AppLifecycleWrapper.set(appLifecycleWrapper);
+
+    audioSessionWrapper = MockAudioSessionWrapper();
+    when(audioSessionWrapper.activate()).thenAnswer((_) => Future.value());
+    AudioSessionWrapper.set(audioSessionWrapper);
+
     fgbgWrapper = MockFgbgWrapper();
     when(fgbgWrapper.stream).thenAnswer((_) => const Stream.empty());
     FgbgWrapper.set(fgbgWrapper);
@@ -199,6 +212,7 @@ class StubbedManagers {
     PackageInfoWrapper.set(packageInfoWrapper);
 
     platformWrapper = MockPlatformWrapper();
+    when(platformWrapper.isIOS).thenReturn(false);
     PlatformWrapper.set(platformWrapper);
 
     platformDispatcherWrapper = MockPlatformDispatcherWrapper();

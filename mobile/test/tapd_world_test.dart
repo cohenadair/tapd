@@ -233,7 +233,7 @@ void main() {
     expect(world.color == startColor, true);
     expect(notified, true);
     verify(managers.audioManager.playCorrectHit(any)).called(1);
-    verifyNever(managers.audioManager.playIncorrectHit());
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
   testWidgets("Correct hit with color change", (tester) async {
@@ -248,7 +248,7 @@ void main() {
     // The tap that changes the target only plays the popup's sound.
     verify(managers.audioManager.playPopup(GamePopup.nice)).called(1);
     verify(managers.audioManager.playCorrectHit(any)).called(9);
-    verifyNever(managers.audioManager.playIncorrectHit());
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
   testWidgets("Color change places a miss tolerance line", (tester) async {
@@ -300,7 +300,7 @@ void main() {
     }
     expect(world.color == startColor, true);
     verify(managers.audioManager.playCorrectHit(any)).called(10);
-    verifyNever(managers.audioManager.playIncorrectHit());
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
   testWidgets("Incorrect hit ends game", (tester) async {
@@ -374,7 +374,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(board.priority, 1);
 
-    verify(managers.audioManager.playIncorrectHit()).called(1);
+    verify(managers.audioManager.playIncorrectHit(any)).called(1);
     verifyNever(managers.audioManager.playCorrectHit(any));
   });
 
@@ -729,8 +729,11 @@ void main() {
     await endRunWithScore(tester, 10);
     verify(managers.coinsManager.earn(10)).called(1);
     expect(world.canDoubleRunCoins, true);
+    expect(world.didDoubleRunCoins, false);
+    expect(world.didGetAdFreeBonus, false);
 
     world.doubleRunCoins();
+    expect(world.didDoubleRunCoins, true);
     expect(world.runCoins, 20);
     expect(world.canDoubleRunCoins, false);
     verify(managers.coinsManager.earn(10)).called(1);
@@ -744,6 +747,16 @@ void main() {
     when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
     await endRunWithScore(tester, 10);
     expect(world.canDoubleRunCoins, false);
+  });
+
+  testWidgets("Ad-free bonus is remembered from when the run ended",
+      (tester) async {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    await endRunWithScore(tester, 10);
+    expect(world.didGetAdFreeBonus, true);
+
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(false);
+    expect(world.didGetAdFreeBonus, true);
   });
 
   testWidgets("Run coins can't be doubled if none were earned", (tester) async {

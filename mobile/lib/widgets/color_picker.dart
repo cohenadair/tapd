@@ -25,22 +25,27 @@ class ColorPicker extends StatelessWidget {
         var selectedColor =
             index == null ? null : TargetColor.from(index: index);
 
-        return AnimatedOpacity(
-          opacity: isEnabled ? 1.0 : opacityDisabled,
-          duration: animDurationDefault,
-          // No spacing: each circle's tap area already has space around it.
-          child: SizedBox(
-            width: _columns * kMinInteractiveDimension,
-            child: Wrap(
-              children: TargetColor.all().indexed.map((e) {
-                return _buildColor(
-                  context,
-                  e.$2,
-                  number: e.$1 + 1,
-                  isSelected: e.$2 == selectedColor,
-                  isEnabled: isEnabled,
-                );
-              }).toList(),
+        // Without this, a tight width from the parent (such as a ListTile's
+        // subtitle) overrides the SizedBox's width.
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AnimatedOpacity(
+            opacity: isEnabled ? 1.0 : opacityDisabled,
+            duration: animDurationDefault,
+            // No spacing: each circle's tap area already has space around it.
+            child: SizedBox(
+              width: _columns * kMinInteractiveDimension,
+              child: Wrap(
+                children: TargetColor.all().indexed.map((e) {
+                  return _buildColor(
+                    context,
+                    e.$2,
+                    number: e.$1 + 1,
+                    isSelected: e.$2 == selectedColor,
+                    isEnabled: isEnabled,
+                  );
+                }).toList(),
+              ),
             ),
           ),
         );

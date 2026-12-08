@@ -30,6 +30,20 @@ void main() {
         (widget.decoration as BoxDecoration).shape == BoxShape.circle);
   }
 
+  testWidgets("Picker has two even rows in a list tile", (tester) async {
+    await pumpContext(
+      tester,
+      (_) => Scaffold(body: ListTile(subtitle: ColorPicker())),
+    );
+
+    var rows = <double, int>{};
+    for (var i = 0; i < findCircles().evaluate().length; i++) {
+      var y = tester.getCenter(findCircles().at(i)).dy;
+      rows[y] = (rows[y] ?? 0) + 1;
+    }
+    expect(rows.values, [4, 4]);
+  });
+
   testWidgets("Picker is disabled", (tester) async {
     when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
     await pumpContext(tester, (_) => ColorPicker());

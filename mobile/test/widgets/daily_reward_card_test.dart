@@ -30,6 +30,14 @@ void main() {
     );
   }
 
+  testWidgets("Day numbers shrink to fit their circles", (tester) async {
+    await pumpCard(tester);
+    expect(
+      find.ancestor(of: find.text("4"), matching: find.byType(FittedBox)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets("Available reward is offered", (tester) async {
     await pumpCard(tester);
     expect(find.text("Daily Reward · Day 3"), findsOneWidget);

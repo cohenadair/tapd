@@ -305,7 +305,7 @@ main() {
     result.called(1);
     expect(result.captured.first, false);
 
-    verify(managers.audioManager.playIncorrectHit()).called(1);
+    verify(managers.audioManager.playIncorrectHit(any)).called(1);
     verify(managers.audioManager.playBreak()).called(1);
   });
 
@@ -628,6 +628,6 @@ main() {
     clearInteractions(managers.audioManager);
 
     target.onTapDown(MockTapDownEvent());
-    verifyNever(managers.audioManager.playIncorrectHit());
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 }

@@ -316,6 +316,103 @@ void main() {
     verifyNoMusicCalls();
   });
 
+  Future<void> resumeApp() async {
+    var onResume = verify(managers.appLifecycleWrapper
+            .listen(onResume: captureAnyNamed("onResume")))
+        .captured
+        .single as void Function();
+    onResume();
+    await Future.delayed(const Duration(milliseconds: 50));
+  }
+
+  test("Resuming the app on iOS activates the session and music", () async {
+    when(managers.platformWrapper.isIOS).thenReturn(true);
+    await initAudioManager();
+    await playMenuMusic();
+    await resumeApp();
+
+    verifyInOrder([
+      managers.audioSessionWrapper.activate(),
+      menuPlayer.resume(),
+    ]);
+  });
+
+  test("Resuming the app leaves paused music paused", () async {
+    when(managers.platformWrapper.isIOS).thenReturn(true);
+    await initAudioManager();
+    await resumeApp();
+
+    verify(managers.audioSessionWrapper.activate()).called(1);
+    verifyNoMusicCalls();
+  });
+
+  test("Session isn't activated if music and sound are off", () async {
+    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.preferenceManager.isMusicOn).thenReturn(false);
+    when(managers.preferenceManager.isSoundOn).thenReturn(false);
+    await initAudioManager();
+    await resumeApp();
+    verifyNever(managers.audioSessionWrapper.activate());
+  });
+
+  test("Session isn't activated on Android", () async {
+    when(managers.platformWrapper.isIOS).thenReturn(false);
+    await initAudioManager();
+    await resumeApp();
+    verifyNever(managers.audioSessionWrapper.activate());
+  });
+
+  test("A session activation error doesn't stop music resuming", () async {
+    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.audioSessionWrapper.activate())
+        .thenAnswer((_) => Future.error(Exception("Busy")));
+    await initAudioManager();
+    await playMenuMusic();
+    await resumeApp();
+    verify(menuPlayer.resume()).called(1);
+  });
+
+  for (var key in [
+    PreferenceManager.keyMusicOn,
+    PreferenceManager.keySoundOn
+  ]) {
+    test("Changing $key activates the session", () async {
+      var controller = StreamController<String>.broadcast();
+      when(managers.preferenceManager.stream)
+          .thenAnswer((_) => controller.stream);
+      when(managers.platformWrapper.isIOS).thenReturn(true);
+
+      await initAudioManager();
+      controller.add(key);
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      verify(managers.audioSessionWrapper.activate()).called(1);
+    });
+  }
+
+  test("Tapping the wrong animal plays its call and the failure sound",
+      () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.animals);
+    await initAudioManager();
+    await AudioManager.get.playIncorrectHit(1);
+    await Future.delayed(const Duration(milliseconds: 50));
+
+    verify(animalPools["animal-cat.mp3"]!.start(volume: anyNamed("volume")))
+        .called(1);
+    verify(targetIncorrectPool.start(volume: anyNamed("volume"))).called(1);
+  });
+
+  test("Missing an animal only plays the failure sound", () async {
+    when(managers.preferenceManager.targetType).thenReturn(TargetType.animals);
+    await initAudioManager();
+    await AudioManager.get.playIncorrectHit();
+
+    for (var pool in animalPools.values) {
+      verifyNever(pool.start(volume: anyNamed("volume")));
+    }
+    verify(targetIncorrectPool.start(volume: anyNamed("volume"))).called(1);
+  });
+
   test("Non-music preferences update is a no-op", () async {
     var controller = StreamController<String>.broadcast();
     when(managers.preferenceManager.stream)

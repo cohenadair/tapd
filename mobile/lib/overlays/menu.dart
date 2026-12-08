@@ -292,10 +292,20 @@ class _MenuState extends State<Menu> {
       spacing: paddingTiny,
       children: [
         Flexible(
-          child: Text(PreferenceManager.get.difficulty.displayName(context)),
+          child: _buildOptionText(
+            PreferenceManager.get.difficulty.displayName(context),
+          ),
         ),
         const Icon(Icons.arrow_drop_down),
       ],
+    );
+  }
+
+  /// Shrinks instead of breaking a word, such as with large text.
+  Widget _buildOptionText(String text) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1),
     );
   }
 
@@ -321,7 +331,7 @@ class _MenuState extends State<Menu> {
             child: OutlinedButton.icon(
               style: _optionStyle(context),
               icon: const Icon(Icons.adjust),
-              label: Text(Strings.of(context).menuTargets),
+              label: _buildOptionText(Strings.of(context).menuTargets),
               onPressed:
                   AudioManager.get.onButtonPressed(() => _openTargets(context)),
             ),
@@ -543,13 +553,18 @@ class _StatTile extends StatelessWidget {
     );
   }
 
+  /// Shrunk to fit rather than broken mid-word, such as with large text.
   Widget _buildValue(BuildContext context) {
-    return Text(
-      value,
-      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: valueColor,
-            fontWeight: fontWeightBold,
-          ),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        value,
+        maxLines: 1,
+        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: valueColor,
+              fontWeight: fontWeightBold,
+            ),
+      ),
     );
   }
 

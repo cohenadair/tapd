@@ -14,6 +14,7 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:mobile/components/target.dart';
@@ -35,6 +36,8 @@ import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
 import 'package:mobile/wrappers/crashlytics_wrapper.dart';
 import 'package:mobile/wrappers/device_info_wrapper.dart';
+import 'package:mobile/wrappers/app_lifecycle_wrapper.dart';
+import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/flame_wrapper.dart';
@@ -58,7 +61,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([AudioCache])
 @GenerateMocks([AudioManager])
 @GenerateMocks([AudioPlayer])
+@GenerateMocks([AppLifecycleListener])
+@GenerateMocks([AppLifecycleWrapper])
 @GenerateMocks([AudioPool])
+@GenerateMocks([AudioSessionWrapper])
 @GenerateMocks([AudioPoolWrapper])
 @GenerateMocks([BannerAd])
 @GenerateMocks([BannerAdWrapper])

@@ -139,6 +139,7 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
       fit: BoxFit.scaleDown,
       child: Text(
         StatsManager.get.currentHighScore.toString(),
+        maxLines: 1,
         style: const TextStyle(fontSize: _sizeScore, color: colorCoin),
       ),
     );
@@ -204,7 +205,7 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
               StatsManager.get.currentHighScore,
             )),
         icon: const Icon(Icons.ios_share),
-        label: Text(Strings.of(context).newHighScorePageShare),
+        label: _buildButtonText(Strings.of(context).newHighScorePageShare),
       ),
     );
   }
@@ -213,7 +214,12 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     return FilledButton(
       style: style,
       onPressed: AudioManager.get.onButtonPressed(Navigator.of(context).pop),
-      child: Text(Strings.of(context).continueLabel),
+      child: _buildButtonText(Strings.of(context).continueLabel),
     );
+  }
+
+  /// Shrinks instead of breaking a word, such as with large text.
+  Widget _buildButtonText(String text) {
+    return FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
   }
 }

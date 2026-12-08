@@ -69,6 +69,8 @@ void main() {
     when(world.score).thenReturn(0);
     when(world.runCoins).thenReturn(0);
     when(world.canDoubleRunCoins).thenReturn(false);
+    when(world.didDoubleRunCoins).thenReturn(false);
+    when(world.didGetAdFreeBonus).thenReturn(false);
 
     game = MockTapdGame();
     when(game.world).thenReturn(world);
@@ -94,6 +96,27 @@ void main() {
   testWidgets("Play button is enabled", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     expect(find.text("Play"), findsOneWidget);
+  });
+
+  testWidgets("Option button labels don't wrap with large text",
+      (tester) async {
+    await pumpContext(
+      tester,
+      (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(3)),
+        child: Menu.main(game),
+      ),
+    );
+
+    for (var label in ["Targets", "Normal"]) {
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(FittedBox)),
+        findsOneWidget,
+      );
+    }
+    // The layout errors from the large text.
+    tester.takeException();
   });
 
   testWidgets("Remove Ads card is shown below the stats", (tester) async {
@@ -176,6 +199,16 @@ void main() {
     when(managers.statsManager.currentHighScore).thenReturn(0);
     await pumpContext(tester, (context) => Menu.main(game));
     expect(find.text("None"), findsOneWidget);
+  });
+
+  testWidgets("High score text shrinks instead of wrapping", (tester) async {
+    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.hard);
+    when(managers.statsManager.currentHighScore).thenReturn(0);
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(
+      find.ancestor(of: find.text("None"), matching: find.byType(FittedBox)),
+      findsOneWidget,
+    );
   });
 
   testWidgets("High score text shows value", (tester) async {

@@ -27,12 +27,18 @@ class _RunRewardCardState extends State<RunRewardCard> {
       return const SizedBox();
     }
 
-    return RewardCard(
-      icon: const CoinIcon(),
-      title:
-          TitleMediumBoldText(Strings.of(context).coinsEarned(_world.runCoins)),
-      subtitle: _subtitle(),
-      actions: _buildActions(),
+    // A plain StreamBuilder, because the stream only emits on change; ads can
+    // be removed while this card is shown.
+    return StreamBuilder(
+      stream: PurchasesManager.get.stream,
+      builder: (context, _) => RewardCard(
+        icon: const CoinIcon(),
+        title: TitleMediumBoldText(
+          Strings.of(context).coinsEarned(_world.runCoins),
+        ),
+        subtitle: _subtitle(),
+        actions: _buildActions(),
+      ),
     );
   }
 
@@ -49,13 +55,16 @@ class _RunRewardCardState extends State<RunRewardCard> {
     ];
   }
 
-  String _subtitle() {
-    if (PurchasesManager.get.hasRemovedAds) {
+  String? _subtitle() {
+    if (_world.didGetAdFreeBonus) {
       return Strings.of(context).coinsAdFreeBonus;
+    }
+    if (_world.didDoubleRunCoins) {
+      return Strings.of(context).coinsDoubled;
     }
     return _world.canDoubleRunCoins
         ? Strings.of(context).coinsDoubleMessage
-        : Strings.of(context).coinsDoubled;
+        : null;
   }
 
   void _onRewarded() {

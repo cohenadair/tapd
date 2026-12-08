@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import GoogleMobileAds
 import UIKit
@@ -24,5 +25,29 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    registerAudioSessionChannel(engineBridge.applicationRegistrar.messenger())
+  }
+
+  // The audio plugin sets the session's category once at launch and never
+  // activates it again, so the game does it after returning from the
+  // background. See AudioManager.
+  private func registerAudioSessionChannel(_ messenger: FlutterBinaryMessenger) {
+    FlutterMethodChannel(name: "tapd/audio_session", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "activate" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        do {
+          let session = AVAudioSession.sharedInstance()
+          try session.setCategory(.playback)
+          try session.setActive(true)
+          result(nil)
+        } catch {
+          result(
+            FlutterError(
+              code: "AudioSessionError", message: error.localizedDescription, details: nil))
+        }
+      }
   }
 }
