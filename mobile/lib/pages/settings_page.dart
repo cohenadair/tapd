@@ -85,7 +85,7 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
           contentPadding: insetsHorizontalDefault,
-          // Under the title, where there's room for full size tap areas.
+          // Under the title, which gives the row the tile's full width.
           subtitle: ColorPicker(),
         );
       },

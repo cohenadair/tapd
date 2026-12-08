@@ -30,18 +30,26 @@ void main() {
         (widget.decoration as BoxDecoration).shape == BoxShape.circle);
   }
 
-  testWidgets("Picker has two even rows in a list tile", (tester) async {
+  testWidgets("Picker is one row, scaled to fit a narrow list tile",
+      (tester) async {
     await pumpContext(
       tester,
-      (_) => Scaffold(body: ListTile(subtitle: ColorPicker())),
+      (_) => Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 300,
+            child: ListTile(subtitle: ColorPicker()),
+          ),
+        ),
+      ),
     );
 
-    var rows = <double, int>{};
-    for (var i = 0; i < findCircles().evaluate().length; i++) {
-      var y = tester.getCenter(findCircles().at(i)).dy;
-      rows[y] = (rows[y] ?? 0) + 1;
-    }
-    expect(rows.values, [4, 4]);
+    var centers = List.generate(
+        TargetColor.all().length, (i) => tester.getCenter(findCircles().at(i)));
+    expect(centers.map((e) => e.dy).toSet().length, 1);
+    var tile = tester.getRect(find.byType(ListTile));
+    expect(centers.first.dx, greaterThan(tile.left));
+    expect(centers.last.dx, lessThan(tile.right));
   });
 
   testWidgets("Picker is disabled", (tester) async {

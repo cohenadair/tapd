@@ -8,12 +8,10 @@ import 'package:mobile/utils/style.dart';
 import '../managers/audio_manager.dart';
 import 'selectable_circle.dart';
 import 'target_circle.dart';
+import 'target_row.dart';
 
 class ColorPicker extends StatelessWidget {
   static const _colorSize = 30.0;
-
-  /// Splits the targets into two even rows.
-  static const _columns = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -25,28 +23,22 @@ class ColorPicker extends StatelessWidget {
         var selectedColor =
             index == null ? null : TargetColor.from(index: index);
 
-        // Without this, a tight width from the parent (such as a ListTile's
-        // subtitle) overrides the SizedBox's width.
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AnimatedOpacity(
-            opacity: isEnabled ? 1.0 : opacityDisabled,
-            duration: animDurationDefault,
-            // No spacing: each circle's tap area already has space around it.
-            child: SizedBox(
-              width: _columns * kMinInteractiveDimension,
-              child: Wrap(
-                children: TargetColor.all().indexed.map((e) {
-                  return _buildColor(
-                    context,
-                    e.$2,
-                    number: e.$1 + 1,
-                    isSelected: e.$2 == selectedColor,
-                    isEnabled: isEnabled,
-                  );
-                }).toList(),
-              ),
-            ),
+        return AnimatedOpacity(
+          opacity: isEnabled ? 1.0 : opacityDisabled,
+          duration: animDurationDefault,
+          child: TargetRow(
+            TargetColor.all().indexed.map((e) {
+              return _buildColor(
+                context,
+                e.$2,
+                number: e.$1 + 1,
+                isSelected: e.$2 == selectedColor,
+                isEnabled: isEnabled,
+              );
+            }).toList(),
+            size: kMinInteractiveDimension,
+            // Each circle's tap area already has space around it.
+            spacing: 0,
           ),
         );
       },
