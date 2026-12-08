@@ -1,49 +1,217 @@
-@font-face { 
-  font-family: Quicksand; src: url('./Quicksand-Regular.ttf'); 
+/* Colors and type match the app: mobile/lib/utils/colors.dart. */
+@font-face { font-family: Quicksand; src: url("/Quicksand-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Quicksand; src: url("/Quicksand-Bold.ttf"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --game: #333333;
+  --board: #2b2b2b;
+  --card: #404040;
+  --text: #faf9f6;
+  --muted: #d4d2cc;
+  --lavender: #bb86fc;
+  --lavender-light: #d0acff;
+  --shape: #c2c0ba;
+  --hud-height: 96px;
 }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background-color: #bb86fc;
-  font-family: Quicksand;
+  background: var(--game);
+  color: var(--text);
+  font: 400 1.0625rem/1.45 Quicksand, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-#content {
-  margin: 0;
+::selection { background: var(--lavender); color: var(--game); }
+:focus-visible { outline: 3px solid var(--lavender-light); outline-offset: 3px; }
+
+.sr, .types legend, .types input {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  text-align: center;
-  width: 100%;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-#logo {
-  margin-top: 30px;
-  width: 250px;
-  height: 250px;
+main {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: 1fr minmax(360px, 44vw);
 }
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(14px, 3vh, 28px);
+  padding: 24px clamp(24px, 7vw, 112px);
+}
+
+.logo-row { display: flex; gap: 10px; }
+.logo-row .t { width: 34px; }
 
 h1 {
-  font-size: 75px;
-  margin: 0;
+  font-size: clamp(3.5rem, min(11vw, 18vh), 9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
 }
 
-h3 {
-  font-size: 30px;
-  margin: 0;
+.lede {
+  font-size: clamp(1.125rem, min(2vw, 3.2vh), 1.75rem);
+  line-height: 1.35;
+  max-width: 24ch;
+  text-wrap: balance;
 }
 
-.badge {
-  margin-top: 30px;
-  width: 40%;
-  vertical-align: middle;
+.t {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  background: center / 100% 100% no-repeat;
+}
+.t.round { border-radius: 50%; }
 
-  /* Size of google-play.png */
-  max-width: 270px;
-  max-height: 80px;
+.types { border: 0; display: flex; gap: 6px; width: min(420px, 100%); min-width: 0; }
+.types label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 2px 7px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: .8125rem;
+  cursor: pointer;
+  transition: border-color .15s ease-out;
+}
+.types label:hover { border-color: var(--shape); }
+.types label:has(:checked) { border-color: var(--lavender); color: var(--text); font-weight: 700; }
+.types label:has(:focus-visible) { outline: 3px solid var(--lavender-light); outline-offset: 3px; }
+.types .t { width: 30px; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 12px; }
+.badges a { display: block; border-radius: 8px; }
+.badges img { display: block; width: auto; height: 52px; }
+
+.links { display: flex; gap: 20px; font-size: .9375rem; }
+.links a { color: var(--lavender-light); text-underline-offset: 3px; padding: 10px 0; }
+
+.demo {
+  position: relative;
+  overflow: hidden;
+  background: var(--board);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-#contact {
-  margin-top: 30px;
-  margin-bottom: 30px;
-  font-size: 15px;
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--hud-height);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 16px 0 24px;
+  background: linear-gradient(var(--board) 72%, transparent);
+  pointer-events: none;
+}
+.score { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.current .t { width: 56px; }
+.hud button {
+  justify-self: end;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hud svg { width: 30px; height: 30px; fill: var(--lavender); }
+.icon-play, .paused .icon-pause { display: none; }
+.paused .icon-play { display: inline; }
+
+.board { position: absolute; inset: 0; }
+.row {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  will-change: transform;
+}
+.row .t {
+  width: 100%;
+  cursor: pointer;
+  transform: scale(.94);
+  transition: transform .12s ease-out;
+}
+.row .t.hit { transform: scale(.18); cursor: default; }
+.row .t.wrong { position: relative; z-index: 1; animation: pulse .3s ease-in-out 6 alternate; }
+@keyframes pulse { to { transform: scale(1.35); } }
+
+.hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: var(--game);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .45);
+  font-weight: 700;
+  pointer-events: none;
+}
+.hint:empty { display: none; }
+
+/* Narrow screens: the game on top, everything else below it. */
+@media (max-width: 760px) and (orientation: portrait) {
+  main { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 1fr) auto; min-height: 510px; }
+  .demo { order: -1; --hud-height: 80px; }
+  .current .t { width: 48px; }
+  .intro { align-items: center; text-align: center; gap: 10px; padding: 12px 14px 0; }
+  .logo-row { display: none; }
+  h1 { font-size: 2.75rem; }
+  .lede { font-size: 1rem; max-width: 32ch; }
+  .types { gap: 4px; }
+  .types label { padding: 6px 0 4px; font-size: .75rem; border-radius: 12px; }
+  .types .t { width: 24px; }
+  .badges { justify-content: center; gap: 8px; }
+  .badges img { height: 44px; }
+}
+
+/* Short, wide screens, such as a phone turned sideways. */
+@media (max-height: 560px) and (orientation: landscape) {
+  main { min-height: 340px; grid-template-columns: 1fr 42vw; }
+  .demo { --hud-height: 64px; }
+  .current .t { width: 40px; }
+  .intro { gap: 8px; padding: 8px 20px; }
+  .logo-row { display: none; }
+  .lede { font-size: .9375rem; max-width: 40ch; }
+  h1 { font-size: 2.5rem; }
+  .types label { padding: 5px 0 3px; font-size: .75rem; }
+  .types .t { width: 22px; }
+  .badges img { height: 40px; }
+  .links a { padding: 4px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row .t { transition: none; }
+  .row .t.wrong { animation: none; transform: scale(1.12); }
 }

@@ -1,33 +1,57 @@
-<!DOCTYPE HTML>
-<html lang="en-US">
-  <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tapd: A Coordination Game</title>
-    <!-- Website meta description and keywords -->
-    <meta name="description" content="Tap the correct targets as they scroll down the screen. Be careful, though, the current target will change and the scrolling speed will increase! Test your coordination and association skills with this fast paced tapping game.">
-    <meta name="keywords" content="game,color,coordination,kids,scroll,fast,paced,challenge,education,tap,burst,bubble,tile,touch,dots">
-    <meta name="author" content="Cohen Adair">
-	<meta name="robots" content="NOODP">
-	<meta name="googlebot" content="NOODP">
-    <!-- Website Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="favicon.png" />
-    <!-- Main CSS -->
-    <link rel="stylesheet" type="text/css" href="style.css" media="all" />
-  </head>
-  <body>
-    <div id="content">
-      <div id="logo-container" ><img id="logo" src="logo.png"></img></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tapd: A Coordination Game</title>
+  <meta name="description" content="Tap the correct targets as they scroll down the screen. Be careful, though, the current target will change and the scrolling speed will increase! Test your coordination and association skills with this fast paced tapping game.">
+  <meta name="keywords" content="game,color,coordination,kids,scroll,fast,paced,challenge,education,tap,burst,bubble,tile,touch,dots">
+  <meta name="author" content="Cohen Adair">
+  <meta name="theme-color" content="#333333">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="intro">
+      <div class="logo-row" aria-hidden="true"></div>
       <h1>Tapd</h1>
-      <h3>A Coordination Game</h3>
-      <div>
-        <a href="https://apps.apple.com/us/app/color-tap-coordination/id1019522139"><img class="badge" src="app-store.svg"></a>
-        <a href="https://play.google.com/store/apps/details?id=com.cohenadair.colortap&hl=en_CA"><img class="badge" src="google-play.png"></a>
+      <p class="lede">Tap the targets that match. Watch out, the target changes.</p>
+      <fieldset class="types">
+        <legend>Targets</legend>
+        <label><input type="radio" name="type" value="colors" checked><span class="t"></span>Colors</label>
+        <label><input type="radio" name="type" value="shape"><span class="t"></span>Shapes</label>
+        <label><input type="radio" name="type" value="fruit"><span class="t"></span>Fruit</label>
+        <label><input type="radio" name="type" value="animal"><span class="t"></span>Animals</label>
+        <label><input type="radio" name="type" value="jewel"><span class="t"></span>Jewels</label>
+      </fieldset>
+      <div class="badges">
+        <a href="https://apps.apple.com/us/app/color-tap-coordination/id1019522139"><img src="/app-store.svg" alt="Download on the App Store" width="156" height="52"></a>
+        <a href="https://play.google.com/store/apps/details?id=com.cohenadair.colortap"><img src="/google-play.png" alt="Get it on Google Play" width="175" height="52"></a>
       </div>
-      <div id="contact">
-        Questions? <a href="mailto:support@tapd.ca">Contact us</a>.
+      <nav class="links">
+        <a href="mailto:support@tapd.ca">Contact</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </section>
+
+    <section class="demo" aria-label="Game demo">
+      <div class="hud">
+        <p class="score"><span class="sr">Score </span><span id="score">0</span></p>
+        <p class="current"><span class="sr">Current target: </span><span class="t" id="current" role="img"></span></p>
+        <button type="button" id="pause" aria-label="Pause demo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="icon-pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            <path class="icon-play" d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
       </div>
-    </div>
-  </body>
+      <div class="board" id="board" aria-hidden="true"></div>
+      <p class="hint" id="hint" role="status">Tap to try it</p>
+      <noscript><p class="hint">Turn on JavaScript to try the game.</p></noscript>
+    </section>
+  </main>
+</body>
 </html>
