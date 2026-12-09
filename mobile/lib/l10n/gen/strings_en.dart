@@ -79,7 +79,7 @@ class StringsEn extends Strings {
 
   @override
   String get purchasePending =>
-      'Your purchase is waiting for approval. Ads will be removed the next time you open Tapd after it\'s approved.';
+      'Your purchase is waiting for approval. Your upgrade will apply the next time you open Tapd after it\'s approved.';
 
   @override
   String get menuFeedback => 'Send Feedback';
@@ -147,7 +147,7 @@ class StringsEn extends Strings {
   String get coinsDoubled => 'Doubled!';
 
   @override
-  String get coinsAdFreeBonus => 'Ad-free double coins';
+  String get coinsAdFreeBonus => 'Includes 2x upgrade bonus';
 
   @override
   String get coinsAdUnavailable =>
@@ -311,8 +311,7 @@ class StringsEn extends Strings {
   String get settingsRestorePurchases => 'Restore Purchases';
 
   @override
-  String get settingsRestorePurchasesSuccess =>
-      'Your purchase was restored. Ads have been removed.';
+  String get settingsRestorePurchasesSuccess => 'Your upgrade was restored.';
 
   @override
   String get settingsRestorePurchasesNone =>

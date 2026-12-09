@@ -65,7 +65,7 @@ void main() {
     expect(find.text("+12 coins"), findsOneWidget);
     expect(find.byType(RewardedAdButton), findsNothing);
     // This run was neither doubled nor earned with the ad-free bonus.
-    expect(find.text("Ad-free double coins"), findsNothing);
+    expect(find.text("Includes 2x upgrade bonus"), findsNothing);
     expect(find.text("Doubled!"), findsNothing);
   });
 
@@ -74,7 +74,7 @@ void main() {
     when(world.canDoubleRunCoins).thenReturn(false);
     when(world.didGetAdFreeBonus).thenReturn(true);
     await pumpCard(tester);
-    expect(find.text("Ad-free double coins"), findsOneWidget);
+    expect(find.text("Includes 2x upgrade bonus"), findsOneWidget);
     expect(find.byType(RewardedAdButton), findsNothing);
   });
 }

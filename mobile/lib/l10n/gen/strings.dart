@@ -221,7 +221,7 @@ abstract class Strings {
   /// No description provided for @purchasePending.
   ///
   /// In en, this message translates to:
-  /// **'Your purchase is waiting for approval. Ads will be removed the next time you open Tapd after it\'s approved.'**
+  /// **'Your purchase is waiting for approval. Your upgrade will apply the next time you open Tapd after it\'s approved.'**
   String get purchasePending;
 
   /// No description provided for @menuFeedback.
@@ -317,7 +317,7 @@ abstract class Strings {
   /// No description provided for @coinsAdFreeBonus.
   ///
   /// In en, this message translates to:
-  /// **'Ad-free double coins'**
+  /// **'Includes 2x upgrade bonus'**
   String get coinsAdFreeBonus;
 
   /// No description provided for @coinsAdUnavailable.
@@ -599,7 +599,7 @@ abstract class Strings {
   /// No description provided for @settingsRestorePurchasesSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Your purchase was restored. Ads have been removed.'**
+  /// **'Your upgrade was restored.'**
   String get settingsRestorePurchasesSuccess;
 
   /// No description provided for @settingsRestorePurchasesNone.

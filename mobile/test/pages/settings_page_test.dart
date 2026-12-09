@@ -213,7 +213,7 @@ void main() {
     await tapAndSettle(tester, find.text("Restore Purchases"));
 
     expect(
-      find.text("Your purchase was restored. Ads have been removed."),
+      find.text("Your upgrade was restored."),
       findsOneWidget,
     );
   });
