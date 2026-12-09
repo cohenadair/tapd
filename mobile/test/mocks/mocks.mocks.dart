@@ -4550,6 +4550,12 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
       ) as bool);
 
   @override
+  bool get didContinueAdFail => (super.noSuchMethod(
+        Invocation.getter(#didContinueAdFail),
+        returnValue: false,
+      ) as bool);
+
+  @override
   _i7.ValueNotifier<int> get continueSecondsLeft => (super.noSuchMethod(
         Invocation.getter(#continueSecondsLeft),
         returnValue: _FakeValueNotifier_31<int>(
@@ -4631,6 +4637,15 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   set shouldShowNewHighScore(bool? value) => super.noSuchMethod(
         Invocation.setter(
           #shouldShowNewHighScore,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set didContinueAdFail(bool? value) => super.noSuchMethod(
+        Invocation.setter(
+          #didContinueAdFail,
           value,
         ),
         returnValueForMissingStub: null,
@@ -6329,7 +6344,7 @@ class MockNotificationManager extends _i1.Mock
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setDailyRewardRemindersOn(
+  _i5.Future<bool> setDailyRewardRemindersOn(
     bool? isOn,
     _i70.Strings? strings,
   ) =>
@@ -6341,9 +6356,8 @@ class MockNotificationManager extends _i1.Mock
             strings,
           ],
         ),
-        returnValue: _i5.Future<void>.value(),
-        returnValueForMissingStub: _i5.Future<void>.value(),
-      ) as _i5.Future<void>);
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
 
   @override
   _i5.Future<void> updateDailyRewardReminder(_i70.Strings? strings) =>
@@ -7446,15 +7460,6 @@ class MockPreferenceManager extends _i1.Mock implements _i78.PreferenceManager {
         ),
         returnValue: <_i9.Color>[],
       ) as List<_i9.Color>);
-
-  @override
-  void selectDifficulty(_i30.Difficulty? value) => super.noSuchMethod(
-        Invocation.method(
-          #selectDifficulty,
-          [value],
-        ),
-        returnValueForMissingStub: null,
-      );
 
   @override
   void selectTargetPalette(_i79.TargetPalette? palette) => super.noSuchMethod(

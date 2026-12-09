@@ -4,11 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
-import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/pages/settings_page.dart';
-import 'package:mobile/target_type.dart';
 import 'package:mockito/mockito.dart';
 
 import '../test_utils/stubbed_managers.dart';
@@ -94,6 +92,8 @@ void main() {
 
   testWidgets("Daily reward reminders switch turns them on", (tester) async {
     when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
+        .thenAnswer((_) => Future.value(true));
     await pumpSettings(tester);
     await tapAndSettle(
       tester,
@@ -107,6 +107,36 @@ void main() {
     );
     verify(managers.notificationManager.setDailyRewardRemindersOn(true, any))
         .called(1);
+  });
+
+  testWidgets("Show FPS can be turned on", (tester) async {
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Show FPS"));
+    verify(managers.preferenceManager.isFpsOn = true).called(1);
+  });
+
+  testWidgets("Denied reminder permission offers the app's settings",
+      (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
+        .thenAnswer((_) => Future.value(false));
+    when(managers.permissionHandlerWrapper.openSettings())
+        .thenAnswer((_) => Future.value(true));
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Daily Reward Reminders"));
+
+    expect(find.textContaining("Notifications are turned off"), findsOneWidget);
+    await tapAndSettle(tester, find.text("Open Settings"));
+    verify(managers.permissionHandlerWrapper.openSettings()).called(1);
+  });
+
+  testWidgets("Granted reminder permission shows no dialog", (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
+        .thenAnswer((_) => Future.value(true));
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Daily Reward Reminders"));
+    expect(find.text("Open Settings"), findsNothing);
   });
 
   testWidgets("Font license link opens license", (tester) async {
@@ -157,41 +187,6 @@ void main() {
 
     verify(managers.urlLauncherWrapper.launch(any)).called(1);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets("Color selection info dialog is shown", (tester) async {
-    await pumpContext(tester, (_) => SettingsPage());
-    await tapAndSettle(tester, find.byIcon(Icons.info_outline));
-    expect(find.text("Colour"), findsNWidgets(2)); // Settings + dialog
-
-    // Clear dialog.
-    await tapAndSettle(tester, find.text("Ok"));
-    expect(find.text("Colour"), findsOneWidget); // Settings
-  });
-
-  testWidgets("Shape selection is named for shape targets", (tester) async {
-    when(managers.preferenceManager.targetType).thenReturn(TargetType.shapes);
-    await pumpSettings(tester);
-    expect(find.text("Colour"), findsNothing);
-    await tapAndSettle(tester, find.byIcon(Icons.info_outline));
-    expect(find.text("Shape"), findsNWidgets(2)); // Settings + dialog
-    expect(find.textContaining("Selecting a shape ensures"), findsOneWidget);
-  });
-
-  testWidgets("Choose setting is renamed when the target type changes",
-      (tester) async {
-    var controller = StreamController<String>.broadcast();
-    when(managers.preferenceManager.stream)
-        .thenAnswer((_) => controller.stream);
-    await pumpSettings(tester);
-    expect(find.text("Colour"), findsOneWidget);
-
-    when(managers.preferenceManager.targetType).thenReturn(TargetType.shapes);
-    controller.add(PreferenceManager.keyTargetType);
-    await tester.pumpAndSettle();
-    expect(find.text("Shape"), findsOneWidget);
-    expect(find.text("Colour"), findsNothing);
-    await controller.close();
   });
 
   testWidgets("Stats reset dialog is shown", (tester) async {
@@ -290,10 +285,5 @@ void main() {
     await pumpSettings(tester);
     await tapAndSettle(tester, find.text("Music"));
     verify(managers.preferenceManager.isMusicOn = true).called(1);
-  });
-
-  testWidgets("Show FPS isn't a player setting", (tester) async {
-    await pumpSettings(tester);
-    expect(find.text("Show FPS"), findsNothing);
   });
 }

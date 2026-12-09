@@ -2,6 +2,7 @@ import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/widgets/app_version.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
+import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,9 +13,7 @@ import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/page_utils.dart';
-import 'package:mobile/widgets/color_picker.dart';
 import 'package:mobile/widgets/preference_switch_tile.dart';
-import 'package:mobile/widgets/target_appearance_builder.dart';
 
 import '../managers/audio_manager.dart';
 import '../log.dart';
@@ -42,9 +41,9 @@ class SettingsPage extends StatelessWidget {
         bottom: false,
         child: ListView(
           children: [
-            _buildColorSelection(context),
             _buildMusic(context),
             _buildSoundEffects(context),
+            _buildFps(context),
             _buildDailyRewardReminders(context),
             _buildDataReset(context),
             const Divider(color: Colors.white10),
@@ -64,36 +63,6 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildColorSelection(BuildContext context) {
-    // Named after the current target type, so it changes with it.
-    return TargetAppearanceBuilder(
-      builder: (context) {
-        var type = PreferenceManager.get.targetType;
-        return ListTile(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(type.chooseTitle(context)),
-              IconButton(
-                icon: const Icon(Icons.info_outline),
-                onPressed: AudioManager.get.onButtonPressed(
-                  () => showInfoDialog(
-                    context,
-                    type.chooseTitle(context),
-                    type.chooseMessage(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          contentPadding: insetsHorizontalDefault,
-          // Under the title, which gives the row the tile's full width.
-          subtitle: ColorPicker(),
-        );
-      },
-    );
-  }
-
   Widget _buildMusic(BuildContext context) {
     return PreferenceSwitchTile(
       label: Strings.of(context).settingsMusic,
@@ -110,12 +79,38 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
+  Widget _buildFps(BuildContext context) {
+    return PreferenceSwitchTile(
+      label: Strings.of(context).settingsFps,
+      value: () => PreferenceManager.get.isFpsOn,
+      setValue: (value) => PreferenceManager.get.isFpsOn = value,
+    );
+  }
+
   Widget _buildDailyRewardReminders(BuildContext context) {
     return PreferenceSwitchTile(
       label: Strings.of(context).dailyRewardRemindersTitle,
       value: () => PreferenceManager.get.isDailyRewardRemindersOn ?? false,
-      setValue: (value) => NotificationManager.get
-          .setDailyRewardRemindersOn(value, Strings.of(context)),
+      setValue: (value) => _setDailyRewardReminders(context, value),
+    );
+  }
+
+  /// If permission isn't granted, the system won't ask again, so the player
+  /// is told why, and sent to the app's settings to turn it on.
+  Future<void> _setDailyRewardReminders(BuildContext context, bool isOn) async {
+    var strings = Strings.of(context);
+    var isGranted =
+        await NotificationManager.get.setDailyRewardRemindersOn(isOn, strings);
+    if (!isOn || isGranted || !context.mounted) {
+      return;
+    }
+
+    showContinueDialog(
+      context,
+      strings.dailyRewardRemindersDialogTitle,
+      strings.dailyRewardRemindersDeniedMessage,
+      continueLabel: strings.openSettings,
+      onDismissed: PermissionHandlerWrapper.get.openSettings,
     );
   }
 

@@ -374,6 +374,18 @@ abstract class Strings {
   /// **'Get a reminder when your next daily reward is ready, so you never lose your streak.'**
   String get dailyRewardRemindersMessage;
 
+  /// No description provided for @dailyRewardRemindersDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for Tapd, so reminders can\'t be sent. Turn them on in your device\'s settings to get reminders.'**
+  String get dailyRewardRemindersDeniedMessage;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
   /// No description provided for @dailyRewardRemindersAccept.
   ///
   /// In en, this message translates to:
@@ -488,12 +500,6 @@ abstract class Strings {
   /// **'Color'**
   String get settingsChooseColorTitle;
 
-  /// No description provided for @settingsChooseColorMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Selecting a color ensures the same target color is always used in the game. If none is selected, a random color is used. This option is only available in the Very Easy difficulty.'**
-  String get settingsChooseColorMessage;
-
   /// No description provided for @settingsChooseShapeTitle.
   ///
   /// In en, this message translates to:
@@ -506,41 +512,17 @@ abstract class Strings {
   /// **'Jewel'**
   String get settingsChooseJewelTitle;
 
-  /// No description provided for @settingsChooseJewelMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.'**
-  String get settingsChooseJewelMessage;
-
   /// No description provided for @settingsChooseFruitTitle.
   ///
   /// In en, this message translates to:
   /// **'Fruit'**
   String get settingsChooseFruitTitle;
 
-  /// No description provided for @settingsChooseFruitMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Selecting a fruit ensures the same target fruit is always used in the game. If none is selected, a random fruit is used. This option is only available in the Very Easy difficulty.'**
-  String get settingsChooseFruitMessage;
-
   /// No description provided for @settingsChooseAnimalTitle.
   ///
   /// In en, this message translates to:
   /// **'Animal'**
   String get settingsChooseAnimalTitle;
-
-  /// No description provided for @settingsChooseAnimalMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Selecting an animal ensures the same target animal is always used in the game. If none is selected, a random animal is used. This option is only available in the Very Easy difficulty.'**
-  String get settingsChooseAnimalMessage;
-
-  /// No description provided for @settingsChooseShapeMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.'**
-  String get settingsChooseShapeMessage;
 
   /// No description provided for @settingsMusic.
   ///
@@ -877,6 +859,30 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Type'**
   String get targetAppearanceType;
+
+  /// No description provided for @targetAppearanceSingleHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Very Easy Difficulty'**
+  String get targetAppearanceSingleHeader;
+
+  /// No description provided for @targetAppearanceSingleRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get targetAppearanceSingleRandom;
+
+  /// No description provided for @targetAppearanceSingleFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Always this one'**
+  String get targetAppearanceSingleFixed;
+
+  /// No description provided for @targetAppearanceSingleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to play with one target every time, or a random one. Tap the target again to go back to random.'**
+  String get targetAppearanceSingleHelper;
 
   /// No description provided for @targetColorTitle.
   ///

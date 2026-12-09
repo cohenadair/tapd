@@ -41,7 +41,7 @@ void main() {
     when(managers.platformWrapper.isAndroid).thenReturn(true);
 
     when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    when(managers.preferenceManager.colorIndex).thenReturn(null);
+    when(managers.preferenceManager.fixedColorIndex).thenReturn(null);
     when(managers.preferenceManager.isFpsOn).thenReturn(false);
     when(managers.preferenceManager.didOnboard).thenReturn(true);
 
@@ -289,7 +289,7 @@ void main() {
 
   testWidgets("Correct hit with Very Easy color set", (tester) async {
     when(managers.preferenceManager.difficulty).thenReturn(Difficulty.veryEasy);
-    when(managers.preferenceManager.colorIndex).thenReturn(1);
+    when(managers.preferenceManager.fixedColorIndex).thenReturn(1);
 
     await tester.pumpWidget(TapdGameWidget(game));
     await tester.pump();

@@ -41,11 +41,13 @@ class NotificationManager extends NotificationManagerBase {
 
   /// Turns daily reward reminders on or off. Turning them on asks for
   /// permission to send notifications, and leaves them off if it isn't
-  /// granted.
-  Future<void> setDailyRewardRemindersOn(bool isOn, Strings strings) async {
-    PreferenceManager.get.isDailyRewardRemindersOn =
+  /// granted. Returns whether reminders are now on.
+  Future<bool> setDailyRewardRemindersOn(bool isOn, Strings strings) async {
+    var isGranted =
         isOn && await requestPermissionIfNeeded(showPermissionPage: false);
+    PreferenceManager.get.isDailyRewardRemindersOn = isGranted;
     await updateDailyRewardReminder(strings);
+    return isGranted;
   }
 
   /// Schedules a reminder for when tomorrow's daily reward is ready, if

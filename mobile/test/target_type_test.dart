@@ -28,18 +28,6 @@ void main() {
     expect(TargetType.shapes.chooseTitle(context), "Shape");
   });
 
-  testWidgets("chooseMessage for colors", (tester) async {
-    var context = await pumpContext(tester, (_) => const SizedBox());
-    expect(TargetType.colors.chooseMessage(context),
-        startsWith("Selecting a colour ensures"));
-  });
-
-  testWidgets("chooseMessage for shapes", (tester) async {
-    var context = await pumpContext(tester, (_) => const SizedBox());
-    expect(TargetType.shapes.chooseMessage(context),
-        startsWith("Selecting a shape ensures"));
-  });
-
   test("skin for colors paints the given colors", () {
     expect(
       (TargetType.colors.skin(TargetPalette.colorBlindFriendly.colors!)
@@ -59,11 +47,9 @@ void main() {
     expect(TargetType.jewels.displayName(context), "Jewels");
   });
 
-  testWidgets("chooseTitle and chooseMessage for jewels", (tester) async {
+  testWidgets("chooseTitle for jewels", (tester) async {
     var context = await pumpContext(tester, (_) => const SizedBox());
     expect(TargetType.jewels.chooseTitle(context), "Jewel");
-    expect(TargetType.jewels.chooseMessage(context),
-        startsWith("Selecting a jewel ensures"));
   });
 
   test("skin for jewels draws jewels", () {
@@ -75,16 +61,12 @@ void main() {
     var context = await pumpContext(tester, (_) => const SizedBox());
     expect(TargetType.fruit.displayName(context), "Fruit");
     expect(TargetType.fruit.chooseTitle(context), "Fruit");
-    expect(TargetType.fruit.chooseMessage(context),
-        startsWith("Selecting a fruit ensures"));
   });
 
   testWidgets("Strings for animals", (tester) async {
     var context = await pumpContext(tester, (_) => const SizedBox());
     expect(TargetType.animals.displayName(context), "Animals");
     expect(TargetType.animals.chooseTitle(context), "Animal");
-    expect(TargetType.animals.chooseMessage(context),
-        startsWith("Selecting an animal ensures"));
   });
 
   test("skin for fruit draws fruit", () {

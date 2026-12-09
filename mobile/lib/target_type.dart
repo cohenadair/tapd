@@ -84,20 +84,4 @@ enum TargetType with Unlockable {
         return Strings.of(context).settingsChooseAnimalTitle;
     }
   }
-
-  /// Explains the setting that picks one target to always use.
-  String chooseMessage(BuildContext context) {
-    switch (this) {
-      case TargetType.colors:
-        return Strings.of(context).settingsChooseColorMessage;
-      case TargetType.shapes:
-        return Strings.of(context).settingsChooseShapeMessage;
-      case TargetType.jewels:
-        return Strings.of(context).settingsChooseJewelMessage;
-      case TargetType.fruit:
-        return Strings.of(context).settingsChooseFruitMessage;
-      case TargetType.animals:
-        return Strings.of(context).settingsChooseAnimalMessage;
-    }
-  }
 }

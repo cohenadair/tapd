@@ -157,8 +157,15 @@ class _ContinueOfferState extends State<ContinueOffer> {
     setState(() => _isWaitingForAd = true);
     RewardedAdManager.get.show(_request = RewardedAdRequest(
       onClosed: _onAdClosed,
-      onUnavailable: _decline,
+      onUnavailable: _onAdUnavailable,
     ));
+  }
+
+  /// This overlay's snackbar would disappear with it, so the game over menu
+  /// tells the player.
+  void _onAdUnavailable() {
+    _world.didContinueAdFail = true;
+    _decline();
   }
 
   /// The run is only continued once the ad is closed so the countdown isn't

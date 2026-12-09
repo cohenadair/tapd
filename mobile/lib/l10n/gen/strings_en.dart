@@ -185,6 +185,13 @@ class StringsEn extends Strings {
       'Get a reminder when your next daily reward is ready, so you never lose your streak.';
 
   @override
+  String get dailyRewardRemindersDeniedMessage =>
+      'Notifications are turned off for Tapd, so reminders can\'t be sent. Turn them on in your device\'s settings to get reminders.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
   String get dailyRewardRemindersAccept => 'Remind Me';
 
   @override
@@ -252,36 +259,16 @@ class StringsEn extends Strings {
   String get settingsChooseColorTitle => 'Color';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a color ensures the same target color is always used in the game. If none is selected, a random color is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get settingsChooseShapeTitle => 'Shape';
 
   @override
   String get settingsChooseJewelTitle => 'Jewel';
 
   @override
-  String get settingsChooseJewelMessage =>
-      'Selecting a jewel ensures the same target jewel is always used in the game. If none is selected, a random jewel is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get settingsChooseFruitTitle => 'Fruit';
 
   @override
-  String get settingsChooseFruitMessage =>
-      'Selecting a fruit ensures the same target fruit is always used in the game. If none is selected, a random fruit is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get settingsChooseAnimalTitle => 'Animal';
-
-  @override
-  String get settingsChooseAnimalMessage =>
-      'Selecting an animal ensures the same target animal is always used in the game. If none is selected, a random animal is used. This option is only available in the Very Easy difficulty.';
-
-  @override
-  String get settingsChooseShapeMessage =>
-      'Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.';
 
   @override
   String get settingsMusic => 'Music';
@@ -470,6 +457,19 @@ class StringsEn extends Strings {
   String get targetAppearanceType => 'Type';
 
   @override
+  String get targetAppearanceSingleHeader => 'Very Easy Difficulty';
+
+  @override
+  String get targetAppearanceSingleRandom => 'Random';
+
+  @override
+  String get targetAppearanceSingleFixed => 'Always this one';
+
+  @override
+  String get targetAppearanceSingleHelper =>
+      'Choose whether to play with one target every time, or a random one. Tap the target again to go back to random.';
+
+  @override
   String targetColorTitle(int number) {
     return 'Color $number';
   }
@@ -545,10 +545,6 @@ class StringsEnAu extends StringsEn {
   String get settingsChooseColorTitle => 'Colour';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a colour ensures the same target colour is always used in the game. If none is selected, a random colour is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get targetColorsTitle => 'Custom Colours';
 
   @override
@@ -575,10 +571,6 @@ class StringsEnCa extends StringsEn {
   String get settingsChooseColorTitle => 'Colour';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a colour ensures the same target colour is always used in the game. If none is selected, a random colour is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get targetColorsTitle => 'Custom Colours';
 
   @override
@@ -603,10 +595,6 @@ class StringsEnGb extends StringsEn {
 
   @override
   String get settingsChooseColorTitle => 'Colour';
-
-  @override
-  String get settingsChooseColorMessage =>
-      'Selecting a colour ensures the same target colour is always used in the game. If none is selected, a random colour is used. This option is only available in the Very Easy difficulty.';
 
   @override
   String get targetColorsTitle => 'Custom Colours';

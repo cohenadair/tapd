@@ -30,6 +30,8 @@ class _ScoreboardState extends State<Scoreboard> {
   static const _shadowBlur = 5.0;
   static const _shadowOffset = Offset(0, _shadowBlur);
   static const _iconSize = 30.0;
+  static const _fpsRadius = 6.0;
+  static const _fpsPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
 
   late ComponentsNotifier<TapdWorld> _worldNotifier;
   late bool _isPaused;
@@ -126,12 +128,22 @@ class _ScoreboardState extends State<Scoreboard> {
     if (fps == null) {
       return const SizedBox();
     }
-    return Text(
-      // Not localized, like Flame's own FPS counter: it's a debugging aid,
-      // and the scoreboard isn't under the app's localizations.
-      "$fps FPS",
-      style:
-          Theme.of(context).textTheme.headlineMedium?.copyWith(color: colorFps),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorFpsBackground,
+        borderRadius: BorderRadius.circular(_fpsRadius),
+      ),
+      child: Padding(
+        padding: _fpsPadding,
+        // Just the number: it's a debugging aid, so it isn't localized.
+        child: Text(
+          "$fps",
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(color: colorFpsText, fontWeight: fontWeightBold),
+        ),
+      ),
     );
   }
 

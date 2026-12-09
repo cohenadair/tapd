@@ -73,7 +73,13 @@ class PreferenceManager {
 
   set difficulty(Difficulty value) => _setInt(keyDifficulty, value.index);
 
+  /// The chosen target, which is kept whatever the difficulty, but only
+  /// used in a difficulty that allows one. See [fixedColorIndex].
   int? get colorIndex => _prefs.getInt(keyColorIndex);
+
+  /// The chosen target, if the player's difficulty allows one; otherwise
+  /// null, meaning targets are random.
+  int? get fixedColorIndex => difficulty.canChooseColor ? colorIndex : null;
 
   set colorIndex(int? value) {
     if (value == null) {
@@ -116,15 +122,6 @@ class PreferenceManager {
       palette.colors ?? customColors ?? targetColors;
 
   /// Selects [palette]. Does nothing if it's already selected.
-  /// Makes [value] the player's difficulty. A chosen target color is cleared
-  /// if it doesn't allow one.
-  void selectDifficulty(Difficulty value) {
-    difficulty = value;
-    if (!value.canChooseColor) {
-      colorIndex = null;
-    }
-  }
-
   void selectTargetPalette(TargetPalette palette) {
     if (palette == targetPalette) {
       return;

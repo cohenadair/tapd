@@ -14,7 +14,7 @@ void main() {
   setUp(() {
     preferenceManager = MockPreferenceManager();
     when(preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    when(preferenceManager.colorIndex).thenReturn(null);
+    when(preferenceManager.fixedColorIndex).thenReturn(null);
     when(preferenceManager.targetColors)
         .thenReturn(TargetPalette.standard.colors!);
     PreferenceManager.set(preferenceManager);
@@ -31,20 +31,20 @@ void main() {
   });
 
   test("fromPreferences valid value", () {
-    when(preferenceManager.colorIndex).thenReturn(1);
+    when(preferenceManager.fixedColorIndex).thenReturn(1);
 
     expect(TargetColor.fromPreferences().index, 1);
   });
 
   test("fromPreferences null value", () {
-    when(preferenceManager.colorIndex).thenReturn(null);
+    when(preferenceManager.fixedColorIndex).thenReturn(null);
 
     TargetColor.fromPreferences();
-    verify(preferenceManager.colorIndex).called(1);
+    verify(preferenceManager.fixedColorIndex).called(1);
   });
 
   test("fromPreferences out of range value falls back to random", () {
-    when(preferenceManager.colorIndex).thenReturn(8);
+    when(preferenceManager.fixedColorIndex).thenReturn(8);
 
     var color = TargetColor.fromPreferences();
     expect(color.index, inInclusiveRange(0, 7));
@@ -83,13 +83,13 @@ void main() {
       (6, [0, 2, 3, 6]),
       (7, [0, 2, 7, 4]),
     ]) {
-      when(preferenceManager.colorIndex).thenReturn(chosen);
+      when(preferenceManager.fixedColorIndex).thenReturn(chosen);
       expect(TargetColor.veryEasy().map((e) => e.index), indexes);
     }
   });
 
   test("veryEasy is unchanged when the chosen target is already in it", () {
-    when(preferenceManager.colorIndex).thenReturn(3);
+    when(preferenceManager.fixedColorIndex).thenReturn(3);
     expect(TargetColor.veryEasy().map((e) => e.index), [0, 2, 3, 4]);
   });
 }

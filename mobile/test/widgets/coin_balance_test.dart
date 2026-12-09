@@ -17,7 +17,8 @@ void main() {
   testWidgets("Balance is shown", (tester) async {
     await pumpContext(tester, (_) => const Scaffold(body: CoinBalance()));
     expect(find.text("120"), findsOneWidget);
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.byType(InkWell).evaluate().single.widget, isA<InkWell>());
+    expect(tester.widget<InkWell>(find.byType(InkWell)).onTap, isNull);
   });
 
   testWidgets("Tapping calls onTap", (tester) async {

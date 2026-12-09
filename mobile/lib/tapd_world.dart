@@ -65,6 +65,10 @@ class TapdWorld extends World with HasGameRef, Notifier {
   var _scrollingPaused = true;
   var shouldShowNewHighScore = false;
 
+  /// True if the ad for continuing couldn't be shown, until the game over menu
+  /// tells the player.
+  var didContinueAdFail = false;
+
   /// If set, marks where the current color "starts". Targets below it when it
   /// was placed are allowed to be missed. This prevents an immediate loss
   /// after a color change (or continue) due to the current color already
@@ -223,7 +227,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
         _showPopup(GamePopup.newBest);
       }
 
-      if (PreferenceManager.get.colorIndex == null &&
+      if (PreferenceManager.get.fixedColorIndex == null &&
           _score % _colorResetMod == 0) {
         // Ensure color always changes.
         _color = TargetColor.random(exclude: _color);

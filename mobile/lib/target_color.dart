@@ -81,7 +81,7 @@ class TargetColor {
             index, 0, TargetPalette.colorCount - 1, "index");
 
   static int? _preferenceIndex() {
-    var index = PreferenceManager.get.colorIndex;
+    var index = PreferenceManager.get.fixedColorIndex;
     return index == null || index < 0 || index >= TargetPalette.colorCount
         ? null
         : index;

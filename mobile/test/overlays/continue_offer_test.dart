@@ -263,6 +263,7 @@ void main() {
 
     verify(ad.dispose()).called(1);
     verify(world.declineContinue()).called(1);
+    verify(world.didContinueAdFail = true).called(1);
   });
 
   testWidgets("Declining ends the run", (tester) async {

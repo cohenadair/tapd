@@ -6,6 +6,7 @@ import 'package:mobile/pages/new_high_score_page.dart';
 import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/tapd_game.dart';
+import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
 import 'package:mobile/widgets/coin_balance.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
@@ -285,6 +286,15 @@ class _MenuState extends State<Menu> {
       present(context, const TargetAppearancePage());
 
   Future<void> _showPostGameIfNeeded() async {
+    // Ad failure notice.
+    if (_game.world.didContinueAdFail && _navigatorContext != null) {
+      _game.world.didContinueAdFail = false;
+      showErrorSnackBar(
+        _navigatorContext!,
+        Strings.of(_navigatorContext!).coinsAdUnavailable,
+      );
+    }
+
     // High score page.
     if (_game.world.shouldShowNewHighScore && _navigatorContext != null) {
       present(_navigatorContext!, NewHighScorePage(_game));

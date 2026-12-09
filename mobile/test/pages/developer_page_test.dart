@@ -10,7 +10,6 @@ void main() {
 
   setUp(() {
     managers = StubbedManagers();
-    when(managers.preferenceManager.isFpsOn).thenReturn(false);
   });
 
   Future<void> openResetDialog(WidgetTester tester) async {
@@ -34,12 +33,6 @@ void main() {
     await openResetDialog(tester);
     await tapAndSettle(tester, find.text("Cancel"));
     verifyNever(managers.coinsManager.reset());
-  });
-
-  testWidgets("Show FPS can be turned on", (tester) async {
-    await pumpContext(tester, (_) => const DeveloperPage());
-    await tapAndSettle(tester, find.text("Show FPS"));
-    verify(managers.preferenceManager.isFpsOn = true).called(1);
   });
 
   testWidgets("Choosing a reward interval reschedules the reminder",

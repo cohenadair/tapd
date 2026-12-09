@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 /// A circle the player can tap to select, outlined while selected, such as a
 /// `TargetCircle` or `ColorCircle`.
 class SelectableCircle extends StatelessWidget {
-  static const _selectedBorderSize = 2.0;
+  /// The width of the outline, which is always reserved, so the circle is
+  /// this much smaller than [size] on each side.
+  static const borderSize = 2.0;
 
   final Widget circle;
 
@@ -15,6 +17,10 @@ class SelectableCircle extends StatelessWidget {
   /// The circle's width and height; null to fill its parent, such as a grid
   /// cell. A smaller circle still has a full size tap area around it.
   final double? size;
+
+  /// The width of the tap area, if it should be narrower than the full size,
+  /// such as in a tight row of small circles. Its height is still full size.
+  final double? tapWidth;
   final bool isSelected;
 
   /// Called when tapped; null when the circle can't be selected.
@@ -24,6 +30,7 @@ class SelectableCircle extends StatelessWidget {
     this.circle, {
     required this.label,
     this.size,
+    this.tapWidth,
     required this.isSelected,
     this.onTap,
   });
@@ -49,8 +56,10 @@ class SelectableCircle extends StatelessWidget {
       return _buildCircle(context);
     }
 
-    return SizedBox.square(
-      dimension: max(size!, kMinInteractiveDimension),
+    var fullSize = max(size!, kMinInteractiveDimension);
+    return SizedBox(
+      width: tapWidth ?? fullSize,
+      height: fullSize,
       child: Center(child: _buildCircle(context)),
     );
   }
@@ -65,7 +74,7 @@ class SelectableCircle extends StatelessWidget {
           color: isSelected
               ? Theme.of(context).colorScheme.primary
               : Colors.transparent,
-          width: _selectedBorderSize,
+          width: borderSize,
         ),
       ),
       child: circle,

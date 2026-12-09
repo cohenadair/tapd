@@ -484,19 +484,21 @@ void main() {
     expect(PreferenceManager.get.dailyRewardStreak, 4);
   });
 
-  test("selectDifficulty keeps the color if it can be chosen", () async {
+  test("fixedColorIndex is the chosen color if the difficulty allows it",
+      () async {
     await stubValues({});
     PreferenceManager.get.colorIndex = 2;
-    PreferenceManager.get.selectDifficulty(Difficulty.veryEasy);
-    expect(PreferenceManager.get.difficulty, Difficulty.veryEasy);
-    expect(PreferenceManager.get.colorIndex, 2);
+    PreferenceManager.get.difficulty = Difficulty.veryEasy;
+    expect(PreferenceManager.get.fixedColorIndex, 2);
   });
 
-  test("selectDifficulty clears the color if it can't be chosen", () async {
+  test("fixedColorIndex is null if the difficulty doesn't allow a color",
+      () async {
     await stubValues({});
     PreferenceManager.get.colorIndex = 2;
-    PreferenceManager.get.selectDifficulty(Difficulty.easy);
-    expect(PreferenceManager.get.difficulty, Difficulty.easy);
-    expect(PreferenceManager.get.colorIndex, isNull);
+    PreferenceManager.get.difficulty = Difficulty.easy;
+    expect(PreferenceManager.get.fixedColorIndex, isNull);
+    // Kept for when the player goes back to a difficulty that allows it.
+    expect(PreferenceManager.get.colorIndex, 2);
   });
 }

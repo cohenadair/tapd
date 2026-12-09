@@ -73,7 +73,7 @@ class _MenuOptionsState extends State<MenuOptions> {
         tooltip: Strings.of(context).menuDifficulty,
         initialValue: PreferenceManager.get.difficulty,
         onOpened: AudioManager.get.onButtonPressed(),
-        onSelected: PreferenceManager.get.selectDifficulty,
+        onSelected: (value) => PreferenceManager.get.difficulty = value,
         itemBuilder: (context) => Difficulty.values
             .map((difficulty) => PopupMenuItem(
                   value: difficulty,

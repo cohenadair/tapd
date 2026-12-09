@@ -9,6 +9,11 @@ import 'package:mobile/utils/text_utils.dart';
 /// The player's coin balance, kept up to date as it changes. Tappable if
 /// [onTap] is set.
 class CoinBalance extends StatelessWidget {
+  static const _padding = EdgeInsets.symmetric(
+    horizontal: paddingDefault,
+    vertical: paddingSmall,
+  );
+
   final VoidCallback? onTap;
 
   const CoinBalance({this.onTap});
@@ -23,30 +28,34 @@ class CoinBalance extends StatelessWidget {
     );
   }
 
+  /// Not a [Chip]: on Android, the home screen's tappable chip clipped and
+  /// faded the end of its label.
   Widget _buildChip(BuildContext context) {
     var balance = CoinsManager.get.balance;
-    const avatar = CoinIcon();
-    var label = ExcludeSemantics(
-      child: TitleMediumBoldText(balance.toString()),
-    );
     return Semantics(
       label: Strings.of(context).coinsBalanceLabel(balance),
-      child: onTap == null
-          ? Chip(
-              avatar: avatar,
-              label: label,
-              backgroundColor: colorCard,
-              side: BorderSide.none,
-              padding: insetsHorizontalSmall,
-            )
-          : ActionChip(
-              avatar: avatar,
-              label: label,
-              backgroundColor: colorCard,
-              side: BorderSide.none,
-              padding: insetsHorizontalSmall,
-              onPressed: AudioManager.get.onButtonPressed(onTap),
+      button: onTap != null,
+      child: Material(
+        color: colorCard,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap == null ? null : AudioManager.get.onButtonPressed(onTap),
+          child: Padding(
+            padding: _padding,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CoinIcon(),
+                const SizedBox(width: paddingSmall),
+                ExcludeSemantics(
+                  child: TitleMediumBoldText(balance.toString()),
+                ),
+              ],
             ),
+          ),
+        ),
+      ),
     );
   }
 }

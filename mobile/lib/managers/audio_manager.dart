@@ -39,6 +39,9 @@ class AudioManager {
   static const _fileFruitSquish = "fruit-squish.mp3";
   static const _filePopupCheer = "popup-cheer.mp3";
   static const _filePopupBest = "popup-best.mp3";
+  static const _filePopupNice = "popup-nice.mp3";
+  static const _filePopupAmazing = "popup-amazing.mp3";
+  static const _filePopupLegendary = "popup-legendary.mp3";
 
   /// The call of each [TargetType.animals] target, in the same order as the
   /// animals are drawn.
@@ -68,9 +71,12 @@ class AudioManager {
     _fileTargetCorrect: Duration(milliseconds: 150),
     _fileTargetIncorrect: Duration(milliseconds: 1400),
     _fileJewelShatter: Duration(milliseconds: 950),
-    _fileFruitSquish: Duration(milliseconds: 210),
+    _fileFruitSquish: Duration(milliseconds: 900),
     _filePopupCheer: _durationPopupCheer,
     _filePopupBest: _durationPopupBest,
+    _filePopupNice: _durationPopupNice,
+    _filePopupAmazing: _durationPopupAmazing,
+    _filePopupLegendary: _durationPopupLegendary,
     "animal-pig.mp3": Duration(milliseconds: 300),
     "animal-cat.mp3": Duration(milliseconds: 540),
     "animal-duck.mp3": Duration(milliseconds: 280),
@@ -84,6 +90,9 @@ class AudioManager {
   static const _durationButtonTap = Duration(milliseconds: 300);
   static const _durationPopupCheer = Duration(milliseconds: 600);
   static const _durationPopupBest = Duration(milliseconds: 1100);
+  static const _durationPopupNice = Duration(milliseconds: 700);
+  static const _durationPopupAmazing = Duration(milliseconds: 1150);
+  static const _durationPopupLegendary = Duration(milliseconds: 1900);
 
   /// The number of players preloaded for sound effects that can overlap when
   /// tapped in quick succession. A pool with no free player creates a new one,
@@ -107,6 +116,9 @@ class AudioManager {
   late final AudioPool _buttonTapPool;
   late final AudioPool _popupCheerPool;
   late final AudioPool _popupBestPool;
+  late final AudioPool _popupNicePool;
+  late final AudioPool _popupAmazingPool;
+  late final AudioPool _popupLegendaryPool;
 
   /// The sounds of the chosen type of target, keyed by file. Only these are
   /// loaded, and they're swapped when another type is chosen. A pool is null
@@ -130,6 +142,10 @@ class AudioManager {
   bool get _isLowLatency => PlatformWrapper.get.isAndroid;
 
   Future<void> init() async {
+    // Before any sound is played. On iOS, a sound played before the session
+    // is active can be dropped.
+    await _activateSession();
+
     // Cache the sounds used with every type of target. Target sounds are
     // cached as their pools are created.
     await FlameAudioWrapper.get.loadAll([
@@ -138,6 +154,9 @@ class AudioManager {
       _fileButtonTap,
       _filePopupCheer,
       _filePopupBest,
+      _filePopupNice,
+      _filePopupAmazing,
+      _filePopupLegendary,
     ]);
 
     FgbgWrapper.get.stream.listen((type) {
@@ -190,6 +209,9 @@ class AudioManager {
     );
     _popupCheerPool = await _createSoundPool(_filePopupCheer);
     _popupBestPool = await _createSoundPool(_filePopupBest);
+    _popupNicePool = await _createSoundPool(_filePopupNice);
+    _popupAmazingPool = await _createSoundPool(_filePopupAmazing);
+    _popupLegendaryPool = await _createSoundPool(_filePopupLegendary);
     await _loadTargetSounds();
   }
 
@@ -284,8 +306,8 @@ class AudioManager {
         _ => _playTargetSound(_fileTargetCorrect),
       };
 
-  /// Stops the music as the run is about to end. Jewels make no sound here,
-  /// since theirs is played by [playBreak].
+  /// Stops the music as the run is about to end, and plays the failure sound.
+  /// Jewels shatter later, with [playBreak].
   ///
   /// [index] is the slot of the target that was tapped, or null if a target was
   /// missed. A tapped animal also makes its call.
@@ -294,9 +316,6 @@ class AudioManager {
     if (index != null &&
         PreferenceManager.get.targetType == TargetType.animals) {
       unawaited(_playTargetSound(_filesAnimal[index]));
-    }
-    if (PreferenceManager.get.targetType == TargetType.jewels) {
-      return;
     }
     return _playTargetSound(_fileTargetIncorrect);
   }
@@ -310,10 +329,17 @@ class AudioManager {
     return _playTargetSound(_fileJewelShatter);
   }
 
-  /// Plays a chime as [popup] appears; a new best gets its own fanfare.
-  Future<void> playPopup(GamePopup popup) => popup == GamePopup.newBest
-      ? _playSound(_popupBestPool, _durationPopupBest)
-      : _playSound(_popupCheerPool, _durationPopupCheer);
+  /// Plays a chime as [popup] appears. A new best, "Nice", "Amazing", and
+  /// "Legendary" each have their own; the rest share a cheer.
+  Future<void> playPopup(GamePopup popup) => switch (popup) {
+        GamePopup.newBest => _playSound(_popupBestPool, _durationPopupBest),
+        GamePopup.nice => _playSound(_popupNicePool, _durationPopupNice),
+        GamePopup.amazing =>
+          _playSound(_popupAmazingPool, _durationPopupAmazing),
+        GamePopup.legendary =>
+          _playSound(_popupLegendaryPool, _durationPopupLegendary),
+        _ => _playSound(_popupCheerPool, _durationPopupCheer),
+      };
 
   /// Plays a fanfare as the player claims a reward, such as the daily
   /// reward. Shares the new best's fanfare.
@@ -321,7 +347,7 @@ class AudioManager {
 
   /// The sounds the chosen type of target makes.
   List<String> get _targetFiles => switch (PreferenceManager.get.targetType) {
-        TargetType.jewels => const [_fileJewelShatter],
+        TargetType.jewels => const [_fileJewelShatter, _fileTargetIncorrect],
         TargetType.fruit => const [_fileFruitSquish, _fileTargetIncorrect],
         TargetType.animals => const [..._filesAnimal, _fileTargetIncorrect],
         _ => const [_fileTargetCorrect, _fileTargetIncorrect],

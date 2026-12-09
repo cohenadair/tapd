@@ -17,6 +17,7 @@ import '../utils/dimens.dart';
 import '../widgets/coin_balance.dart';
 import '../widgets/circle_grid.dart';
 import '../widgets/color_circle.dart';
+import '../widgets/single_target_picker.dart';
 import '../widgets/target_appearance_builder.dart';
 import '../widgets/target_circle.dart';
 import '../widgets/custom_colors_sheet.dart';
@@ -84,6 +85,7 @@ class _TargetAppearancePageState extends State<TargetAppearancePage> {
               _buildHeader(Strings.of(context).targetAppearanceType),
               ...TargetType.displayOrder.map(_buildTypeOption),
               _buildColorOptions(),
+              const SingleTargetPicker(),
             ],
           ),
           _buildResetButton(),

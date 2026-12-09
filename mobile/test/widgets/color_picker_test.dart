@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/target_color.dart';
-import 'package:mobile/utils/style.dart';
 import 'package:mobile/widgets/color_picker.dart';
 import 'package:mobile/widgets/target_circle.dart';
 import 'package:mockito/mockito.dart';
@@ -30,6 +29,15 @@ void main() {
         (widget.decoration as BoxDecoration).shape == BoxShape.circle);
   }
 
+  testWidgets("Colors are as big and tight as other target rows",
+      (tester) async {
+    await pumpContext(tester, (_) => ColorPicker());
+    var first = tester.getRect(find.byType(TargetCircle).at(0));
+    var second = tester.getRect(find.byType(TargetCircle).at(1));
+    expect(first.size, const Size.square(20));
+    expect(second.left - first.right, 4);
+  });
+
   testWidgets("Picker is one row, scaled to fit a narrow list tile",
       (tester) async {
     await pumpContext(
@@ -52,26 +60,6 @@ void main() {
     expect(centers.last.dx, lessThan(tile.right));
   });
 
-  testWidgets("Picker is disabled", (tester) async {
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    await pumpContext(tester, (_) => ColorPicker());
-
-    expect(
-      tester.firstWidget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      opacityDisabled,
-    );
-  });
-
-  testWidgets("Picker is enabled", (tester) async {
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.veryEasy);
-    await pumpContext(tester, (_) => ColorPicker());
-
-    expect(
-      tester.firstWidget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      1.0,
-    );
-  });
-
   testWidgets("Picker shows selected color", (tester) async {
     when(managers.preferenceManager.colorIndex).thenReturn(2); // Yellow.
     var context = await pumpContext(tester, (_) => ColorPicker());
@@ -79,8 +67,8 @@ void main() {
     var colors = tester
         .widgetList<Container>(find.byWidgetPredicate((widget) =>
             widget is Container &&
-            widget.constraints?.minWidth == 30 &&
-            widget.constraints?.minHeight == 30))
+            widget.constraints?.minWidth == 24 &&
+            widget.constraints?.minHeight == 24))
         .toList();
     expect(colors.length, 8);
     expect(
@@ -97,8 +85,8 @@ void main() {
     var colors = tester
         .widgetList<Container>(find.byWidgetPredicate((widget) =>
             widget is Container &&
-            widget.constraints?.minWidth == 30 &&
-            widget.constraints?.minHeight == 30))
+            widget.constraints?.minWidth == 24 &&
+            widget.constraints?.minHeight == 24))
         .toList();
     expect(colors.length, 8);
 
@@ -136,30 +124,6 @@ void main() {
     var result = verify(managers.preferenceManager.colorIndex = captureAny);
     result.called(1);
     expect(result.captured.first, isNull);
-  });
-
-  testWidgets("Picker updates when preferences updates", (tester) async {
-    var controller = StreamController<String>.broadcast();
-    when(managers.preferenceManager.stream)
-        .thenAnswer((_) => controller.stream);
-
-    await pumpContext(tester, (_) => ColorPicker());
-
-    // Verify enabled.
-    expect(
-      tester.firstWidget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      1.0,
-    );
-
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    controller.add("");
-    await tester.pump(const Duration(milliseconds: 500));
-
-    // Verify disabled.
-    expect(
-      tester.firstWidget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      opacityDisabled,
-    );
   });
 
   testWidgets("Colors are drawn as their slots' targets", (tester) async {

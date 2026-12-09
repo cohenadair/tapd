@@ -65,6 +65,7 @@ void main() {
     world = MockTapdWorld();
     when(world.play()).thenAnswer((_) {});
     when(world.shouldShowNewHighScore).thenReturn(false);
+    when(world.didContinueAdFail).thenReturn(false);
     when(world.bestAtStart).thenReturn(0);
     when(world.runDifficulty).thenReturn(Difficulty.normal);
     when(world.score).thenReturn(0);
@@ -169,8 +170,7 @@ void main() {
     await tapAndSettle(tester, find.text("Normal"));
     await tapAndSettle(tester, find.text("Easy").last);
 
-    verify(managers.preferenceManager.selectDifficulty(Difficulty.easy))
-        .called(1);
+    verify(managers.preferenceManager.difficulty = Difficulty.easy).called(1);
   });
 
   testWidgets("Difficulty button's arrow opens the menu", (tester) async {
@@ -267,6 +267,16 @@ void main() {
     expect(find.text("30"), findsOneWidget);
     expect(find.text("40"), findsNothing);
     expect(find.text("45"), findsOneWidget);
+  });
+
+  testWidgets("Tells the player if the ad to continue failed", (tester) async {
+    when(world.didContinueAdFail).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    await tester.pumpAndSettle();
+
+    expect(find.text("No ad is available right now. Please try again later."),
+        findsOneWidget);
+    verify(world.didContinueAdFail = false).called(1);
   });
 
   testWidgets("High score page is not shown", (tester) async {
