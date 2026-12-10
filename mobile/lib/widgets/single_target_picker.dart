@@ -13,6 +13,14 @@ class SingleTargetPicker extends StatelessWidget {
   /// pick one.
   static const _defaultIndex = 0;
 
+  /// Space above the helper text. With the targets' own space around them, it
+  /// makes the gap below the targets match the one above them.
+  static const _helperTopPadding = 2.0;
+
+  /// Space above the helper text when there are no targets, so the gap below
+  /// the buttons matches the one above them.
+  static const _helperTopPaddingNoTargets = 7.0;
+
   const SingleTargetPicker();
 
   @override
@@ -31,7 +39,7 @@ class SingleTargetPicker extends StatelessWidget {
               _buildHeader(context),
               _buildChoices(context, isFixed: isFixed),
               _buildTargets(isFixed: isFixed),
-              _buildHelper(context),
+              _buildHelper(context, isFixed: isFixed),
             ],
           ),
         );
@@ -51,7 +59,10 @@ class SingleTargetPicker extends StatelessWidget {
 
   Widget _buildChoices(BuildContext context, {required bool isFixed}) {
     return Padding(
-      padding: insetsVerticalSmall,
+      // No bottom padding: the chips and the targets below them already have
+      // space around them for tapping, which is what separates them from the
+      // helper, so this matches the gap between the targets and the helper.
+      padding: insetsTopSmall,
       child: Wrap(
         spacing: paddingSmall,
         children: [
@@ -82,7 +93,14 @@ class SingleTargetPicker extends StatelessWidget {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: colors.primary,
+      // The theme's default fills are derived from its secondary color, which
+      // shows briefly while a chip changes state, so every state is set.
+      color: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.primary
+            : Colors.transparent,
+      ),
+      surfaceTintColor: Colors.transparent,
       checkmarkColor: colors.onPrimary,
       labelStyle: isSelected ? TextStyle(color: colors.onPrimary) : null,
       onSelected: (_) => AudioManager.get.onButtonPressed(
@@ -98,10 +116,15 @@ class SingleTargetPicker extends StatelessWidget {
     return ColorPicker();
   }
 
-  Widget _buildHelper(BuildContext context) {
-    return Text(
-      Strings.of(context).targetAppearanceSingleHelper,
-      style: Theme.of(context).textTheme.bodySmall,
+  Widget _buildHelper(BuildContext context, {required bool isFixed}) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: isFixed ? _helperTopPadding : _helperTopPaddingNoTargets,
+      ),
+      child: Text(
+        Strings.of(context).targetAppearanceSingleHelper,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
     );
   }
 }

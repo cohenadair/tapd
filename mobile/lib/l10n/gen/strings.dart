@@ -875,7 +875,7 @@ abstract class Strings {
   /// No description provided for @targetAppearanceSingleFixed.
   ///
   /// In en, this message translates to:
-  /// **'Always this one'**
+  /// **'Choose a target'**
   String get targetAppearanceSingleFixed;
 
   /// No description provided for @targetAppearanceSingleHelper.

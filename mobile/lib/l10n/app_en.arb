@@ -276,7 +276,7 @@
   "targetAppearanceType": "Type",
   "targetAppearanceSingleHeader": "Very Easy Difficulty",
   "targetAppearanceSingleRandom": "Random",
-  "targetAppearanceSingleFixed": "Always this one",
+  "targetAppearanceSingleFixed": "Choose a target",
   "targetAppearanceSingleHelper": "Choose whether to play with one target every time, or a random one. Tap the target again to go back to random.",
   "targetColorTitle": "Color {number}",
   "@targetColorTitle": {

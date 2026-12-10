@@ -43,7 +43,7 @@ void main() {
   testWidgets("Choosing a single target selects the first", (tester) async {
     await pumpContext(
         tester, (_) => const Scaffold(body: SingleTargetPicker()));
-    await tapAndSettle(tester, find.text("Always this one"));
+    await tapAndSettle(tester, find.text("Choose a target"));
     verify(managers.preferenceManager.colorIndex = 0).called(1);
   });
 

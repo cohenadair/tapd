@@ -463,7 +463,7 @@ class StringsEn extends Strings {
   String get targetAppearanceSingleRandom => 'Random';
 
   @override
-  String get targetAppearanceSingleFixed => 'Always this one';
+  String get targetAppearanceSingleFixed => 'Choose a target';
 
   @override
   String get targetAppearanceSingleHelper =>

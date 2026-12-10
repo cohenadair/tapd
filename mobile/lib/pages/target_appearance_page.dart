@@ -38,6 +38,10 @@ class _TargetAppearancePageState extends State<TargetAppearancePage> {
   static const _paletteTargetSize = 20.0;
   static const _previewElevation = 0.0;
 
+  /// The blank space a title's line has above its letters, which the row's
+  /// bottom padding matches so the row looks as padded below as above.
+  static const _titleLeading = 5.5;
+
   /// The target slots in the preview, arranged like a few rows of a game.
   static const _previewSlots = [0, 3, 5, 1, 6, 2, 7, 4, 2, 0, 4, 6];
   static const _previewColumns = 4;
@@ -297,9 +301,14 @@ class _TargetAppearancePageState extends State<TargetAppearancePage> {
   }) {
     return ListTile(
       contentPadding: insetsHorizontalDefault,
-      minVerticalPadding: paddingDefault,
+      minVerticalPadding: paddingMedium,
       title: Text(title),
-      subtitle: subtitle,
+      subtitle: subtitle == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: _titleLeading),
+              child: subtitle,
+            ),
       trailing: trailing ??
           (isSelected
               ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
