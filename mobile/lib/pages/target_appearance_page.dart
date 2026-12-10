@@ -14,6 +14,7 @@ import '../unlockable.dart';
 import '../utils/alert_utils.dart';
 import '../utils/colors.dart';
 import '../utils/dimens.dart';
+import '../widgets/audio_close_button.dart';
 import '../widgets/coin_balance.dart';
 import '../widgets/circle_grid.dart';
 import '../widgets/color_circle.dart';
@@ -56,6 +57,7 @@ class _TargetAppearancePageState extends State<TargetAppearancePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const AudioCloseButton(),
         title: Text(Strings.of(context).targetsTitle),
         actions: const [
           Padding(
