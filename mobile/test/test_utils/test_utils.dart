@@ -73,6 +73,28 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> ensureVisibleAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Taps [finder], which shares a score, and waits until [isShared].
+/// Drawing the score's image needs real async work, which is polled for,
+/// since a future made outside [WidgetTester.runAsync] never completes in it.
+Future<void> tapAndShare(
+  WidgetTester tester,
+  Finder finder, {
+  required bool Function() isShared,
+}) async {
+  await tester.runAsync(() async {
+    await tester.tap(finder);
+    for (var i = 0; i < 500 && !isShared(); i++) {
+      await Future.delayed(const Duration(milliseconds: 10));
+    }
+  });
+  await tester.pump();
+}
+
 /// Different from [Finder.widgetWithText] in that it works for widgets with
 /// generic arguments.
 T findFirstWithText<T>(WidgetTester tester, String text) =>

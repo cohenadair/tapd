@@ -80,12 +80,13 @@ void main() {
 
     fps.value = 58;
     await tester.pump();
-    var text = find.text("58 FPS");
+    var text = find.text("58");
     expect(text, findsOneWidget);
-    expect(tester.getTopRight(text).dx, 400 - 16);
+    // Inside the badge's padding.
+    expect(tester.getTopRight(text).dx, 400 - 16 - 8);
     // Centered in the top inset.
     expect(tester.getCenter(text).dy, 25);
-    expect(tester.widget<Text>(text).style!.color, isSameColorAs(colorFps));
+    expect(tester.widget<Text>(text).style!.color, isSameColorAs(colorFpsText));
   });
 
   testWidgets("FPS doesn't block the pause button with no top inset",
@@ -103,7 +104,7 @@ void main() {
     );
 
     // The label overlaps the button, so the tap lands on both.
-    var label = tester.getRect(find.text("60 FPS"));
+    var label = tester.getRect(find.text("60"));
     var button = tester.getRect(find.byIcon(Icons.play_arrow));
     expect(label.overlaps(button), isTrue);
     await tester.tapAt(label.intersect(button).center);
@@ -273,5 +274,16 @@ void main() {
 
     await tapAndSettle(tester, find.byIcon(Icons.pause));
     verify(world.scrollingPaused = true).called(1);
+  });
+
+  testWidgets("Pause button is labelled while running", (tester) async {
+    when(world.scrollingPaused).thenReturn(false);
+    await pumpContext(tester, (context) => Scoreboard(game));
+    expect(find.bySemanticsLabel("Pause"), findsOneWidget);
+  });
+
+  testWidgets("Pause button is labelled while paused", (tester) async {
+    await pumpContext(tester, (context) => Scoreboard(game));
+    expect(find.bySemanticsLabel("Resume"), findsOneWidget);
   });
 }

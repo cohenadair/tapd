@@ -42,4 +42,36 @@ void main() {
     var context = await pumpContext(tester, (_) => const SizedBox());
     expect(TargetPalette.custom.displayName(context), "Custom");
   });
+
+  test("displayOrder lists every palette once, with custom last", () {
+    expect(TargetPalette.displayOrder.toSet(), TargetPalette.values.toSet());
+    expect(TargetPalette.displayOrder.length, TargetPalette.values.length);
+    expect(TargetPalette.displayOrder.last, TargetPalette.custom);
+  });
+
+  test("Only the coin palettes cost coins", () {
+    expect(TargetPalette.standard.isFree, true);
+    expect(TargetPalette.colorBlindFriendly.isFree, true);
+    expect(TargetPalette.custom.isFree, true);
+    expect(TargetPalette.neon.isFree, false);
+    expect(TargetPalette.ocean.isFree, false);
+    expect(TargetPalette.pastel.isFree, false);
+  });
+
+  test("Coin palettes have distinct colors", () {
+    for (var palette in [
+      TargetPalette.neon,
+      TargetPalette.ocean,
+      TargetPalette.pastel,
+    ]) {
+      expect(palette.colors!.toSet().length, TargetPalette.colorCount);
+    }
+  });
+
+  testWidgets("displayName for coin palettes", (tester) async {
+    var context = await pumpContext(tester, (_) => const SizedBox());
+    expect(TargetPalette.neon.displayName(context), "Neon");
+    expect(TargetPalette.ocean.displayName(context), "Ocean");
+    expect(TargetPalette.pastel.displayName(context), "Pastel");
+  });
 }

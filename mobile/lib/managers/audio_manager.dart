@@ -3,11 +3,17 @@ import 'dart:async';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
+import 'package:mobile/game_popup.dart';
 import 'package:mobile/managers/preference_manager.dart';
+import 'package:mobile/target_type.dart';
+import 'package:mobile/wrappers/app_lifecycle_wrapper.dart';
 import 'package:mobile/wrappers/audio_pool_wrapper.dart';
+import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
+
+import '../log.dart';
 
 class AudioManager {
   static var _instance = AudioManager._();
@@ -22,12 +28,33 @@ class AudioManager {
 
   AudioManager._();
 
+  static const _log = Log("AudioManager");
+
   static const _fileGame = "bg-game.mp3";
   static const _fileMenu = "bg-menu.mp3";
   static const _fileButtonTap = "button-tap.mp3";
   static const _fileTargetCorrect = "target-correct.mp3";
   static const _fileTargetIncorrect = "target-incorrect.mp3";
-  static const _fileTargetSwitch = "target-switch.mp3";
+  static const _fileJewelShatter = "jewel-shatter.mp3";
+  static const _fileFruitSquish = "fruit-squish.mp3";
+  static const _filePopupCheer = "popup-cheer.mp3";
+  static const _filePopupBest = "popup-best.mp3";
+  static const _filePopupNice = "popup-nice.mp3";
+  static const _filePopupAmazing = "popup-amazing.mp3";
+  static const _filePopupLegendary = "popup-legendary.mp3";
+
+  /// The call of each [TargetType.animals] target, in the same order as the
+  /// animals are drawn.
+  static const _filesAnimal = [
+    "animal-pig.mp3",
+    "animal-cat.mp3",
+    "animal-duck.mp3",
+    "animal-frog.mp3",
+    "animal-penguin.mp3",
+    "animal-mouse.mp3",
+    "animal-dog.mp3",
+    "animal-cow.mp3",
+  ];
 
   static const _volumeSoundEffectDefault = 1.0;
   static const _volumeMusicDefault = 0.25;
@@ -41,21 +68,41 @@ class AudioManager {
   @visibleForTesting
   static const soundEffectDurations = {
     _fileButtonTap: _durationButtonTap,
-    _fileTargetCorrect: _durationTargetCorrect,
-    _fileTargetIncorrect: _durationTargetIncorrect,
-    _fileTargetSwitch: _durationTargetSwitch,
+    _fileTargetCorrect: Duration(milliseconds: 150),
+    _fileTargetIncorrect: Duration(milliseconds: 1400),
+    _fileJewelShatter: Duration(milliseconds: 950),
+    _fileFruitSquish: Duration(milliseconds: 900),
+    _filePopupCheer: _durationPopupCheer,
+    _filePopupBest: _durationPopupBest,
+    _filePopupNice: _durationPopupNice,
+    _filePopupAmazing: _durationPopupAmazing,
+    _filePopupLegendary: _durationPopupLegendary,
+    "animal-pig.mp3": Duration(milliseconds: 300),
+    "animal-cat.mp3": Duration(milliseconds: 540),
+    "animal-duck.mp3": Duration(milliseconds: 280),
+    "animal-frog.mp3": Duration(milliseconds: 410),
+    "animal-penguin.mp3": Duration(milliseconds: 460),
+    "animal-mouse.mp3": Duration(milliseconds: 350),
+    "animal-dog.mp3": Duration(milliseconds: 280),
+    "animal-cow.mp3": Duration(milliseconds: 590),
   };
 
   static const _durationButtonTap = Duration(milliseconds: 300);
-  static const _durationTargetCorrect = Duration(milliseconds: 150);
-  static const _durationTargetIncorrect = Duration(milliseconds: 1400);
-  static const _durationTargetSwitch = Duration(milliseconds: 550);
+  static const _durationPopupCheer = Duration(milliseconds: 600);
+  static const _durationPopupBest = Duration(milliseconds: 1100);
+  static const _durationPopupNice = Duration(milliseconds: 700);
+  static const _durationPopupAmazing = Duration(milliseconds: 1150);
+  static const _durationPopupLegendary = Duration(milliseconds: 1900);
 
   /// The number of players preloaded for sound effects that can overlap when
   /// tapped in quick succession. A pool with no free player creates a new one,
   /// then releases it when the sound ends. On Android, both happen on the main
   /// thread, which delays the next tap.
   static const _rapidSoundEffectPlayers = 3;
+
+  /// Like [_rapidSoundEffectPlayers], for sounds long enough that more of them
+  /// are playing at once.
+  static const _longRapidSoundEffectPlayers = 5;
 
   /// On Android, every player requests audio focus by default, and a music
   /// player that loses focus is paused. Sound effects must not request focus,
@@ -67,9 +114,16 @@ class AudioManager {
   late final AudioPlayer _gamePlayer;
   late final AudioPlayer _menuPlayer;
   late final AudioPool _buttonTapPool;
-  late final AudioPool _targetCorrectPool;
-  late final AudioPool _targetIncorrectPool;
-  late final AudioPool _targetSwitchPool;
+  late final AudioPool _popupCheerPool;
+  late final AudioPool _popupBestPool;
+  late final AudioPool _popupNicePool;
+  late final AudioPool _popupAmazingPool;
+  late final AudioPool _popupLegendaryPool;
+
+  /// The sounds of the chosen type of target, keyed by file. Only these are
+  /// loaded, and they're swapped when another type is chosen. A pool is null
+  /// if it failed to load.
+  final _targetPools = <String, Future<AudioPool?>>{};
 
   var _gameState = _AudioManagerState.inMenu;
 
@@ -88,14 +142,21 @@ class AudioManager {
   bool get _isLowLatency => PlatformWrapper.get.isAndroid;
 
   Future<void> init() async {
-    // Cache all sounds and music.
+    // Before any sound is played. On iOS, a sound played before the session
+    // is active can be dropped.
+    await _activateSession();
+
+    // Cache the sounds used with every type of target. Target sounds are
+    // cached as their pools are created.
     await FlameAudioWrapper.get.loadAll([
       _fileGame,
       _fileMenu,
       _fileButtonTap,
-      _fileTargetCorrect,
-      _fileTargetIncorrect,
-      _fileTargetSwitch,
+      _filePopupCheer,
+      _filePopupBest,
+      _filePopupNice,
+      _filePopupAmazing,
+      _filePopupLegendary,
     ]);
 
     FgbgWrapper.get.stream.listen((type) {
@@ -110,12 +171,27 @@ class AudioManager {
       }
     });
 
-    PreferenceManager.get.stream.listen((key) {
+    // Not FgbgWrapper, whose foreground event is sent before iOS lets the app
+    // activate its audio session.
+    AppLifecycleWrapper.get.listen(onResume: _onAppResumed);
+
+    PreferenceManager.get.stream.listen((key) async {
+      if (key == PreferenceManager.keyTargetType) {
+        await _loadTargetSounds();
+        return;
+      }
+
+      if (key == PreferenceManager.keySoundOn) {
+        await _activateSession();
+        return;
+      }
+
       if (key != PreferenceManager.keyMusicOn) {
         return;
       }
 
       if (PreferenceManager.get.isMusicOn) {
+        await _activateSession();
         resumeMusic();
       } else {
         pauseMusic();
@@ -131,12 +207,35 @@ class AudioManager {
       _fileButtonTap,
       players: _rapidSoundEffectPlayers,
     );
-    _targetCorrectPool = await _createSoundPool(
-      _fileTargetCorrect,
-      players: _rapidSoundEffectPlayers,
-    );
-    _targetIncorrectPool = await _createSoundPool(_fileTargetIncorrect);
-    _targetSwitchPool = await _createSoundPool(_fileTargetSwitch);
+    _popupCheerPool = await _createSoundPool(_filePopupCheer);
+    _popupBestPool = await _createSoundPool(_filePopupBest);
+    _popupNicePool = await _createSoundPool(_filePopupNice);
+    _popupAmazingPool = await _createSoundPool(_filePopupAmazing);
+    _popupLegendaryPool = await _createSoundPool(_filePopupLegendary);
+    await _loadTargetSounds();
+  }
+
+  Future<void> _onAppResumed() async {
+    await _activateSession();
+    // Music resumed before the session was active may not be audible.
+    await _playingPlayer?.resume();
+  }
+
+  /// iOS deactivates the game's audio session while it's in the background,
+  /// and nothing else reactivates it, leaving music and sound effects silent.
+  /// Skipped if both are off, since activating stops other apps' audio.
+  Future<void> _activateSession() async {
+    if (!PlatformWrapper.get.isIOS ||
+        (!PreferenceManager.get.isMusicOn &&
+            !PreferenceManager.get.isSoundOn)) {
+      return;
+    }
+
+    try {
+      await AudioSessionWrapper.get.activate();
+    } catch (e, stackTrace) {
+      _log.e(stackTrace, "Error activating the audio session: $e");
+    }
   }
 
   VoidCallback onButtonPressed([VoidCallback? callback]) {
@@ -197,20 +296,106 @@ class AudioManager {
     return resumeMusic();
   }
 
-  Future<void> playCorrectHit() =>
-      _playSound(_targetCorrectPool, _durationTargetCorrect);
+  /// Plays the sound of hitting the target for the slot at [index]. Jewels,
+  /// fruit, and animals have their own sounds.
+  Future<void> playCorrectHit(int index) =>
+      switch (PreferenceManager.get.targetType) {
+        TargetType.jewels => _playTargetSound(_fileJewelShatter),
+        TargetType.fruit => _playTargetSound(_fileFruitSquish),
+        TargetType.animals => _playTargetSound(_filesAnimal[index]),
+        _ => _playTargetSound(_fileTargetCorrect),
+      };
 
-  Future<void> playIncorrectHit() async {
+  /// Stops the music as the run is about to end, and plays the failure sound.
+  /// Jewels shatter later, with [playBreak].
+  ///
+  /// [index] is the slot of the target that was tapped, or null if a target was
+  /// missed. A tapped animal also makes its call.
+  Future<void> playIncorrectHit([int? index]) async {
     await pauseMusic();
-    return _playSound(
-      _targetIncorrectPool,
-      _durationTargetIncorrect,
-      volume: _volumeSoundEffectDefault,
-    );
+    if (index != null &&
+        PreferenceManager.get.targetType == TargetType.animals) {
+      unawaited(_playTargetSound(_filesAnimal[index]));
+    }
+    return _playTargetSound(_fileTargetIncorrect);
   }
 
-  Future<void> playSwitchTarget() =>
-      _playSound(_targetSwitchPool, _durationTargetSwitch);
+  /// Plays the sound of the target that ended the run breaking apart, for
+  /// targets that break.
+  Future<void> playBreak() async {
+    if (PreferenceManager.get.targetType != TargetType.jewels) {
+      return;
+    }
+    return _playTargetSound(_fileJewelShatter);
+  }
+
+  /// Plays a chime as [popup] appears. A new best, "Nice", "Amazing", and
+  /// "Legendary" each have their own; the rest share a cheer.
+  Future<void> playPopup(GamePopup popup) => switch (popup) {
+        GamePopup.newBest => _playSound(_popupBestPool, _durationPopupBest),
+        GamePopup.nice => _playSound(_popupNicePool, _durationPopupNice),
+        GamePopup.amazing =>
+          _playSound(_popupAmazingPool, _durationPopupAmazing),
+        GamePopup.legendary =>
+          _playSound(_popupLegendaryPool, _durationPopupLegendary),
+        _ => _playSound(_popupCheerPool, _durationPopupCheer),
+      };
+
+  /// Plays a fanfare as the player claims a reward, such as the daily
+  /// reward. Shares the new best's fanfare.
+  Future<void> playReward() => _playSound(_popupBestPool, _durationPopupBest);
+
+  /// The sounds the chosen type of target makes.
+  List<String> get _targetFiles => switch (PreferenceManager.get.targetType) {
+        TargetType.jewels => const [_fileJewelShatter, _fileTargetIncorrect],
+        TargetType.fruit => const [_fileFruitSquish, _fileTargetIncorrect],
+        TargetType.animals => const [..._filesAnimal, _fileTargetIncorrect],
+        _ => const [_fileTargetCorrect, _fileTargetIncorrect],
+      };
+
+  /// Loads the chosen type's sounds, and unloads any it doesn't make.
+  Future<void> _loadTargetSounds() async {
+    var files = _targetFiles;
+    var unused =
+        _targetPools.keys.where((file) => !files.contains(file)).toList();
+    await Future.wait([
+      for (var file in unused) _unload(_targetPools.remove(file)!),
+      for (var file in files) _targetPool(file),
+    ]);
+  }
+
+  Future<void> _unload(Future<AudioPool?> pool) async =>
+      (await pool)?.dispose();
+
+  /// The pool for [file], loading it if necessary.
+  Future<AudioPool?> _targetPool(String file) =>
+      _targetPools[file] ??= _createTargetPool(file);
+
+  Future<AudioPool?> _createTargetPool(String file) async {
+    try {
+      return await _createSoundPool(file, players: _targetPlayers(file));
+    } catch (e, stackTrace) {
+      _log.e(stackTrace, "Error loading $file: $e");
+      // Removed, so it's tried again the next time it's played.
+      unawaited(_targetPools.remove(file));
+      return null;
+    }
+  }
+
+  int _targetPlayers(String file) => switch (file) {
+        _fileJewelShatter => _longRapidSoundEffectPlayers,
+        _fileTargetIncorrect => 1,
+        // Including animals: one target is often tapped many times in a row.
+        _ => _rapidSoundEffectPlayers,
+      };
+
+  Future<void> _playTargetSound(String file) async {
+    var pool = await _targetPool(file);
+    if (pool == null) {
+      return;
+    }
+    return _playSound(pool, soundEffectDurations[file]!);
+  }
 
   Future<void> _playSound(
     AudioPool pool,

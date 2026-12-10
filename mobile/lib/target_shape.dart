@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'target_type.dart';
+import 'utils/path_utils.dart';
 
 /// The shapes of [TargetType.shapes] targets, one for each target slot.
 class TargetShape {
@@ -57,20 +58,11 @@ class TargetShape {
       _squareHalfSize,
     ));
 
-  static Path _star() {
-    var path = Path();
-    for (var i = 0; i < _starPoints * 2; i++) {
-      var radius = i.isEven ? 1.0 : _starInnerRadius;
-      var angle = -pi / 2 + i * pi / _starPoints;
-      var point = Offset(cos(angle) * radius, sin(angle) * radius);
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    return path..close();
-  }
+  static Path _star() => Path()
+    ..addPolygon(
+      starPoints(_starPoints, innerRadius: _starInnerRadius),
+      true,
+    );
 
   static Path _triangle() => Path()
     ..moveTo(0, -1)

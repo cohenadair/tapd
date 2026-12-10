@@ -15,6 +15,7 @@ void main() {
     managers = StubbedManagers();
 
     skin = MockTargetSkin();
+    when(skin.previewRadiusBonus).thenReturn(0);
     when(managers.preferenceManager.targetSkin).thenReturn(skin);
   });
 
@@ -41,6 +42,17 @@ void main() {
     )).called(1);
   });
 
+  testWidgets("Adds the skin's preview bonus to the radius", (tester) async {
+    when(skin.previewRadiusBonus).thenReturn(1);
+    await pumpCircle(tester, TargetCircle(3));
+    verify(skin.paint(
+      any,
+      index: 3,
+      center: const Offset(20, 20),
+      radius: 21,
+    )).called(1);
+  });
+
   testWidgets("Fills its parent without a size", (tester) async {
     await pumpCircle(tester, TargetCircle(3));
     expect(tester.getSize(find.byType(TargetCircle)), const Size(40, 40));
@@ -61,7 +73,9 @@ void main() {
     await pumpCircle(tester, TargetCircle(2));
     expect(painter(tester).shouldRepaint(original), isTrue);
 
-    when(managers.preferenceManager.targetSkin).thenReturn(MockTargetSkin());
+    var otherSkin = MockTargetSkin();
+    when(otherSkin.previewRadiusBonus).thenReturn(0);
+    when(managers.preferenceManager.targetSkin).thenReturn(otherSkin);
     await pumpCircle(tester, TargetCircle(1));
     expect(painter(tester).shouldRepaint(original), isTrue);
   });

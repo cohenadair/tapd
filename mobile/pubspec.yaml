@@ -2,7 +2,7 @@ name: mobile
 description: "A mobile tap arcade game that tests users' coordination skills."
 publish_to: "none"
 
-version: 3.0.5+2026120301
+version: 3.1.0+2026120705
 
 environment:
   sdk: ">=3.2.3 <4.0.0"
@@ -24,6 +24,7 @@ dependencies:
   flame: ^1.13.1                                  # https://pub.dev/packages/flame (Flame Engine)
   flame_audio: ^2.10.3                            # https://pub.dev/packages/flame_audio (verified)
   flutter_fgbg: ^0.8.0                            # https://pub.dev/packages/flutter_fgbg
+  flutter_local_notifications: ^19.4.1            # https://pub.dev/packages/flutter_local_notifications
 
   # TODO: Remove when https://github.com/dart-lang/build/issues/3745 is fixed.
   frontend_server_client: ^4.0.0
@@ -34,7 +35,9 @@ dependencies:
   package_info_plus: ^9.0.1                       # https://pub.dev/packages/package_info_plus (verified)
   purchases_flutter: ^10.1.0                      # https://pub.dev/packages/purchases_flutter (verified)
   quiver: ^3.2.2                                  # https://pub.dev/packages/quiver
+  share_plus: ^12.0.2                             # https://pub.dev/packages/share_plus (Flutter Community)
   shared_preferences: ^2.2.2                      # https://pub.dev/packages/shared_preferences (Flutter)
+  timezone: ^0.11.2                               # https://pub.dev/packages/timezone
   url_launcher: ^6.2.4                            # https://pub.dev/packages/url_launcher (Flutter)
   flutter:
     sdk: flutter

@@ -16,6 +16,7 @@ void main() {
   setUp(() {
     world = MockTapdWorld();
     when(world.shouldShowNewHighScore).thenReturn(false);
+    when(world.didContinueAdFail).thenReturn(false);
 
     game = MockTapdGame();
     when(game.world).thenReturn(world);

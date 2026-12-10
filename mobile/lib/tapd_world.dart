@@ -1,11 +1,15 @@
+import 'dart:async' as async;
 import 'dart:math';
 
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
+import 'package:mobile/game_popup.dart';
+import 'package:mobile/managers/coins_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
+import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/managers/stats_manager.dart';
 import 'package:mobile/utils/keys.dart';
 
@@ -61,6 +65,10 @@ class TapdWorld extends World with HasGameRef, Notifier {
   var _scrollingPaused = true;
   var shouldShowNewHighScore = false;
 
+  /// True if the ad for continuing couldn't be shown, until the game over menu
+  /// tells the player.
+  var didContinueAdFail = false;
+
   /// If set, marks where the current color "starts". Targets below it when it
   /// was placed are allowed to be missed. This prevents an immediate loss
   /// after a color change (or continue) due to the current color already
@@ -84,7 +92,52 @@ class TapdWorld extends World with HasGameRef, Notifier {
   /// continued.
   final continueSecondsLeft = ValueNotifier<int>(_continueCountdownSeconds);
 
+  /// The current difficulty's high score when the run started, so passing it
+  /// can be celebrated once.
+  var _bestAtStart = 0;
+  late Difficulty _runDifficulty;
+
+  /// The current difficulty's high score when the run started, before this
+  /// run's score could replace it.
+  int get bestAtStart => _bestAtStart;
+
+  /// The difficulty of the run, which is still shown after the player picks
+  /// another on the game over menu.
+  Difficulty get runDifficulty => _runDifficulty;
+
+  var _didBeatBest = false;
+
+  /// The number of times the target has changed during the current run.
+  var _targetChanges = 0;
+
+  final _popupController = async.StreamController<GamePopup>.broadcast();
+
+  /// The coins earned by the last run that ended, including any bonus.
+  var _runCoins = 0;
+
+  var _didDoubleRunCoins = false;
+
+  var _didGetAdFreeBonus = false;
+
   double? instructionsY;
+
+  /// Emits a [GamePopup] to celebrate the player's progress during a run.
+  Stream<GamePopup> get popups => _popupController.stream;
+
+  int get runCoins => _runCoins;
+
+  bool get didDoubleRunCoins => _didDoubleRunCoins;
+
+  /// True if ads had been removed when the last run ended, so [runCoins]
+  /// includes the ad-free bonus.
+  bool get didGetAdFreeBonus => _didGetAdFreeBonus;
+
+  /// True if the coins earned by the last run can be doubled by watching an
+  /// ad. Players who purchased "Remove Ads" already earn double.
+  bool get canDoubleRunCoins =>
+      _runCoins > 0 &&
+      !_didDoubleRunCoins &&
+      !PurchasesManager.get.hasRemovedAds;
 
   double get speed => _speed;
 
@@ -124,6 +177,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
     _resetForNewGame();
 
     game.overlays.add(overlayIdScoreboard);
+    game.overlays.add(overlayIdGamePopups);
     game.overlays.add(overlayIdMainMenu);
     AudioManager.get.playMenuBackground();
 
@@ -155,6 +209,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
   @override
   void onRemove() {
     fps.dispose();
+    _popupController.close();
     super.onRemove();
   }
 
@@ -165,15 +220,28 @@ class TapdWorld extends World with HasGameRef, Notifier {
       _speed += game.size.y * _difficulty.incSpeedBy;
       _score++;
 
-      if (PreferenceManager.get.colorIndex == null &&
+      var isBeatingBest =
+          !_didBeatBest && _bestAtStart > 0 && _score > _bestAtStart;
+      if (isBeatingBest) {
+        _didBeatBest = true;
+        _showPopup(GamePopup.newBest);
+      }
+
+      if (PreferenceManager.get.fixedColorIndex == null &&
           _score % _colorResetMod == 0) {
         // Ensure color always changes.
         _color = TargetColor.random(exclude: _color);
         _placeMissToleranceLine(_difficulty.missToleranceFactor);
         _updateColorResetMod();
-        AudioManager.get.playSwitchTarget();
-      } else {
-        AudioManager.get.playCorrectHit();
+
+        // Passing the high score is the bigger news.
+        _targetChanges++;
+        if (!isBeatingBest) {
+          _showPopup(GamePopup.forTargetChange(_targetChanges));
+        }
+      } else if (!isBeatingBest) {
+        // Otherwise, only the popup's sound is played.
+        AudioManager.get.playCorrectHit(_color.index);
       }
     } else if (_canOfferContinue) {
       // The run isn't over until the player declines the continue, or fails to
@@ -188,6 +256,11 @@ class TapdWorld extends World with HasGameRef, Notifier {
     }
 
     notifyListeners();
+  }
+
+  void _showPopup(GamePopup popup) {
+    _popupController.add(popup);
+    AudioManager.get.playPopup(popup);
   }
 
   void handleTargetMissed(Target target, TargetBoard board) {
@@ -256,6 +329,19 @@ class TapdWorld extends World with HasGameRef, Notifier {
       repeat: true,
       onTick: _onContinueTick,
     );
+  }
+
+  /// Earns the last run's coins again, after the player watched an ad to
+  /// double them.
+  void doubleRunCoins() {
+    if (!canDoubleRunCoins) {
+      return;
+    }
+    CoinsManager.get.earn(_runCoins);
+    _runCoins *= 2;
+    _didDoubleRunCoins = true;
+    AnalyticsWrapper.get.logEvent(name: "run_coins_doubled");
+    notifyListeners();
   }
 
   void hideInstructions() {
@@ -349,6 +435,11 @@ class TapdWorld extends World with HasGameRef, Notifier {
     AudioManager.get.playMenuBackground();
     OrientationManager.get.reset();
     shouldShowNewHighScore = StatsManager.get.updateCurrentHighScore(score);
+
+    _runCoins = CoinsManager.get.withBonus(_difficulty.coinsForScore(score));
+    _didDoubleRunCoins = false;
+    _didGetAdFreeBonus = PurchasesManager.get.hasRemovedAds;
+    CoinsManager.get.earn(_runCoins);
   }
 
   /// Places a [MissToleranceLine], in the current color, [factor] of the
@@ -399,6 +490,10 @@ class TapdWorld extends World with HasGameRef, Notifier {
     _score = 0;
     _removeMissToleranceLine();
     _hasUsedContinue = false;
+    _bestAtStart = StatsManager.get.currentHighScore;
+    _runDifficulty = _difficulty;
+    _didBeatBest = false;
+    _targetChanges = 0;
     _continueTimer = null;
     _playTimer = null;
     _updateColorResetMod();

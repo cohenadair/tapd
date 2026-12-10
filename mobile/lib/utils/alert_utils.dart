@@ -11,7 +11,7 @@ void showErrorSnackBar(BuildContext context, String errorMessage) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text(errorMessage, style: const TextStyle(color: colorLightText)),
     duration: const Duration(seconds: snackBarDurationDefault),
-    backgroundColor: Colors.red,
+    backgroundColor: colorErrorBackground,
   ));
 }
 
@@ -53,11 +53,17 @@ void showErrorDialog(
   );
 }
 
+/// Asks the player to continue, calling [onDismissed] if they do, or
+/// [onCancelled] if they don't. [continueLabel] and [cancelLabel] replace
+/// the buttons' default labels.
 void showContinueDialog(
   BuildContext context,
   String title,
   String message, {
   VoidCallback? onDismissed,
+  VoidCallback? onCancelled,
+  String? continueLabel,
+  String? cancelLabel,
 }) {
   showDialog(
     context: context,
@@ -65,11 +71,15 @@ void showContinueDialog(
       title: Text(title),
       content: Text(message),
       actions: <Widget>[
-        _buildButton(context, Text(Strings.of(context).cancel)),
+        _buildButton(
+          context,
+          Text(cancelLabel ?? Strings.of(context).cancel),
+          onDismissed: onCancelled,
+        ),
         _buildButton(
           context,
           Text(
-            Strings.of(context).continueLabel,
+            continueLabel ?? Strings.of(context).continueLabel,
             style: const TextStyle(fontWeight: fontWeightBold),
           ),
           onDismissed: onDismissed,

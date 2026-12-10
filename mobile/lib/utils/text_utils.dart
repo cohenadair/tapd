@@ -1,17 +1,5 @@
-import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:material_ui/material_ui.dart';
-
-class TitleMediumText extends StatelessWidget {
-  final String text;
-
-  const TitleMediumText(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text, style: Theme.of(context).textTheme.titleMedium);
-  }
-}
 
 class TitleMediumBoldText extends StatelessWidget {
   final String text;
@@ -46,16 +34,6 @@ class DisplayLargeText extends StatelessWidget {
           .textTheme
           .displayLarge
           ?.copyWith(fontWeight: isBold ? fontWeightBold : null),
-    );
-  }
-}
-
-class PaddedColonText extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: insetsHorizontalSmall,
-      child: TitleMediumText(":"),
     );
   }
 }

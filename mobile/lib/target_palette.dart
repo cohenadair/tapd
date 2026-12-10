@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
+import 'package:mobile/managers/preference_manager.dart';
+import 'package:mobile/unlockable.dart';
 
 /// The sets of colors targets can be painted with.
 ///
 /// Note that the palette indexes are stored in preferences and should *not*
 /// be changed.
-enum TargetPalette {
+enum TargetPalette with Unlockable {
   standard(
     colors: [
       Color(0xFFFF0000),
@@ -37,7 +39,65 @@ enum TargetPalette {
 
   /// The player's own colors. Has no preset [colors]; they're stored in
   /// preferences.
-  custom(colors: null);
+  custom(colors: null),
+
+  /// Fluorescent, highlighter colors that avoid the standard palette's
+  /// primary hues. Unlocked with coins.
+  neon(
+    price: 250,
+    colors: [
+      Color(0xFFFF2E88),
+      Color(0xFFFF6A13),
+      Color(0xFFFFD300),
+      Color(0xFFCCFF00),
+      Color(0xFF39FF88),
+      Color(0xFF2EB8FF),
+      Color(0xFF7B2CFF),
+      Color(0xFFFFFFFF),
+    ],
+  ),
+
+  /// Cool sea colors with a few warm beach accents. Unlocked with coins.
+  ocean(
+    price: 500,
+    colors: [
+      Color(0xFF00E5C7),
+      Color(0xFF1E90FF),
+      Color(0xFFA7E8FF),
+      Color(0xFF2ECC71),
+      Color(0xFFFF7F50),
+      Color(0xFFF4D58D),
+      Color(0xFF9B7BFF),
+      Color(0xFFFFFFFF),
+    ],
+  ),
+
+  /// Soft colors that are closer together, for an extra challenge. Unlocked
+  /// with coins.
+  pastel(
+    price: 750,
+    colors: [
+      Color(0xFFFF8A8A),
+      Color(0xFFFFC48A),
+      Color(0xFFFDFF9E),
+      Color(0xFFA8F5A0),
+      Color(0xFF8AEFFF),
+      Color(0xFF8AAEFF),
+      Color(0xFFC3A8FF),
+      Color(0xFFFFA8F0),
+    ],
+  );
+
+  /// The order palettes are listed in, which keeps the custom palette last,
+  /// even though palettes added after it have higher indexes.
+  static const displayOrder = [
+    standard,
+    colorBlindFriendly,
+    neon,
+    ocean,
+    pastel,
+    custom,
+  ];
 
   /// The number of colors in every palette, and so the number of distinct
   /// target colors in the game.
@@ -82,7 +142,13 @@ enum TargetPalette {
   /// The palette's preset colors, or null for [custom].
   final List<Color>? colors;
 
-  const TargetPalette({required this.colors});
+  @override
+  final int price;
+
+  const TargetPalette({required this.colors, this.price = 0});
+
+  @override
+  String get unlockedKey => PreferenceManager.keyUnlockedPalettes;
 
   String displayName(BuildContext context) {
     switch (this) {
@@ -92,6 +158,12 @@ enum TargetPalette {
         return Strings.of(context).targetPaletteColorBlindFriendly;
       case TargetPalette.custom:
         return Strings.of(context).targetPaletteCustom;
+      case TargetPalette.neon:
+        return Strings.of(context).targetPaletteNeon;
+      case TargetPalette.ocean:
+        return Strings.of(context).targetPaletteOcean;
+      case TargetPalette.pastel:
+        return Strings.of(context).targetPalettePastel;
     }
   }
 }

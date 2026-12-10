@@ -1,22 +1,19 @@
+import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
-import 'package:adair_flutter_lib/utils/page.dart';
+import 'package:adair_flutter_lib/widgets/app_version.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
+import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/difficulty.dart';
 import 'package:mobile/l10n/gen/strings.dart';
+import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
-import 'package:mobile/pages/target_appearance_page.dart';
-import 'package:mobile/target_palette.dart';
+import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/utils/alert_utils.dart';
-import 'package:mobile/widgets/color_picker.dart';
-import 'package:mobile/widgets/target_appearance_builder.dart';
-import 'package:mobile/widgets/target_circle.dart';
-import 'package:mobile/widgets/target_row.dart';
-import 'package:mobile/wrappers/package_info_wrapper.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:mobile/utils/page_utils.dart';
+import 'package:mobile/widgets/preference_switch_tile.dart';
 
 import '../managers/audio_manager.dart';
 import '../log.dart';
@@ -26,8 +23,8 @@ import '../widgets/audio_close_button.dart';
 class SettingsPage extends StatelessWidget {
   static const _urlFontLicense = "https://tapd.ca/font-license.txt";
   static const _urlAudioLicense = "https://www.zapsplat.com";
+  static const _urlSoundEffectLicense = "https://pixabay.com";
   static const _urlPrivacyPolicy = "https://tapd.ca/privacy.html";
-  static const _targetsTargetSize = 18.0;
 
   static const _log = Log("SettingsPage");
 
@@ -44,129 +41,30 @@ class SettingsPage extends StatelessWidget {
         bottom: false,
         child: ListView(
           children: [
-            _buildDifficulty(context),
-            _buildTargets(context),
-            _buildColorSelection(context),
             _buildMusic(context),
             _buildSoundEffects(context),
             _buildFps(context),
+            _buildDailyRewardReminders(context),
             _buildDataReset(context),
             const Divider(color: Colors.white10),
-            _buildFontLicense(context),
-            _buildAudioLicense(context),
+            _buildLink(
+                Strings.of(context).settingsFontLicense, _urlFontLicense),
+            _buildLink(
+                Strings.of(context).settingsAudioLicense, _urlAudioLicense),
+            _buildLink(Strings.of(context).settingsSoundEffectLicense,
+                _urlSoundEffectLicense),
             const Divider(color: Colors.white10),
-            _buildPrivacy(context),
+            _buildLink(Strings.of(context).settingsPrivacy, _urlPrivacyPolicy),
             const _RestorePurchasesTile(),
-            _buildVersion(context),
+            const _VersionTile(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDifficulty(BuildContext context) {
-    return StreamBuilder(
-      stream: PreferenceManager.get.stream,
-      builder: (context, _) {
-        return ListTile(
-          title: Text(Strings.of(context).settingsDifficulty),
-          contentPadding: insetsHorizontalDefault,
-          trailing: DropdownButton<Difficulty>(
-            value: PreferenceManager.get.difficulty,
-            items: Difficulty.values.map((e) {
-              return DropdownMenuItem<Difficulty>(
-                value: e,
-                onTap: AudioManager.get.onButtonPressed(),
-                child: _buildDifficultyItem(context, e),
-              );
-            }).toList(),
-            selectedItemBuilder: (context) => Difficulty.values.map((e) {
-              return Padding(
-                padding: insetsHorizontalSmall,
-                child: Center(
-                  child: _buildDifficultyItem(context, e),
-                ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              PreferenceManager.get.difficulty = value ?? Difficulty.normal;
-              if (!PreferenceManager.get.difficulty.canChooseColor) {
-                PreferenceManager.get.colorIndex = null;
-              }
-            },
-            onTap: AudioManager.get.onButtonPressed(),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildDifficultyItem(BuildContext context, Difficulty difficulty) {
-    return Text(
-      difficulty.displayName(context),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _buildTargets(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).targetsTitle),
-      contentPadding: insetsHorizontalDefault,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildTargetsPreview(),
-          // Matches the space between the chevron and the edge of the screen.
-          const SizedBox(width: paddingDefault),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
-      onTap: AudioManager.get
-          .onButtonPressed(() => push(context, TargetAppearancePage())),
-    );
-  }
-
-  Widget _buildTargetsPreview() {
-    return TargetAppearanceBuilder(
-      builder: (_) => TargetRow(
-        List.generate(TargetPalette.colorCount, TargetCircle.new),
-        size: _targetsTargetSize,
-      ),
-    );
-  }
-
-  Widget _buildColorSelection(BuildContext context) {
-    // Named after the current target type, so it changes with it.
-    return TargetAppearanceBuilder(
-      builder: (context) {
-        var type = PreferenceManager.get.targetType;
-        return ListTile(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(type.chooseTitle(context)),
-              IconButton(
-                icon: const Icon(Icons.info_outline),
-                onPressed: AudioManager.get.onButtonPressed(
-                  () => showInfoDialog(
-                    context,
-                    type.chooseTitle(context),
-                    type.chooseMessage(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          contentPadding: insetsHorizontalDefault,
-          trailing: ColorPicker(),
-        );
-      },
-    );
-  }
-
   Widget _buildMusic(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
+    return PreferenceSwitchTile(
       label: Strings.of(context).settingsMusic,
       value: () => PreferenceManager.get.isMusicOn,
       setValue: (value) => PreferenceManager.get.isMusicOn = value,
@@ -174,8 +72,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildSoundEffects(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
+    return PreferenceSwitchTile(
       label: Strings.of(context).settingsSoundEffects,
       value: () => PreferenceManager.get.isSoundOn,
       setValue: (value) => PreferenceManager.get.isSoundOn = value,
@@ -183,11 +80,37 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildFps(BuildContext context) {
-    return _buildPreferenceSwitch(
-      context,
+    return PreferenceSwitchTile(
       label: Strings.of(context).settingsFps,
       value: () => PreferenceManager.get.isFpsOn,
       setValue: (value) => PreferenceManager.get.isFpsOn = value,
+    );
+  }
+
+  Widget _buildDailyRewardReminders(BuildContext context) {
+    return PreferenceSwitchTile(
+      label: Strings.of(context).dailyRewardRemindersTitle,
+      value: () => PreferenceManager.get.isDailyRewardRemindersOn ?? false,
+      setValue: (value) => _setDailyRewardReminders(context, value),
+    );
+  }
+
+  /// If permission isn't granted, the system won't ask again, so the player
+  /// is told why, and sent to the app's settings to turn it on.
+  Future<void> _setDailyRewardReminders(BuildContext context, bool isOn) async {
+    var strings = Strings.of(context);
+    var isGranted =
+        await NotificationManager.get.setDailyRewardRemindersOn(isOn, strings);
+    if (!isOn || isGranted || !context.mounted) {
+      return;
+    }
+
+    showContinueDialog(
+      context,
+      strings.dailyRewardRemindersDialogTitle,
+      strings.dailyRewardRemindersDeniedMessage,
+      continueLabel: strings.openSettings,
+      onDismissed: PermissionHandlerWrapper.get.openSettings,
     );
   }
 
@@ -204,73 +127,18 @@ class SettingsPage extends StatelessWidget {
         context,
         Strings.of(context).settingsResetTitle,
         Strings.of(context).settingsResetMessage,
+        continueLabel: Strings.of(context).targetAppearanceReset,
         onDismissed: () => StatsManager.get.reset(),
       ),
     );
   }
 
-  Widget _buildPreferenceSwitch(
-    BuildContext context, {
-    required String label,
-    required bool Function() value,
-    required void Function(bool) setValue,
-  }) {
+  Widget _buildLink(String label, String url) {
     return ListTile(
-      contentPadding: insetsHorizontalDefault,
       title: Text(label),
-      trailing: StreamBuilder(
-        stream: PreferenceManager.get.stream,
-        builder: (context, snapshot) {
-          return Switch(
-            value: value(),
-            onChanged: (value) =>
-                AudioManager.get.onButtonPressed(() => setValue(value))(),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildFontLicense(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsFontLicense),
       contentPadding: insetsHorizontalDefault,
       trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get.onButtonPressed(() => _launch(_urlFontLicense)),
-    );
-  }
-
-  Widget _buildAudioLicense(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsAudioLicense),
-      contentPadding: insetsHorizontalDefault,
-      trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get.onButtonPressed(() => _launch(_urlAudioLicense)),
-    );
-  }
-
-  Widget _buildPrivacy(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsPrivacy),
-      contentPadding: insetsHorizontalDefault,
-      trailing: const Icon(Icons.open_in_new),
-      onTap: AudioManager.get.onButtonPressed(() => _launch(_urlPrivacyPolicy)),
-    );
-  }
-
-  Widget _buildVersion(BuildContext context) {
-    return ListTile(
-      title: Text(Strings.of(context).settingsVersion),
-      contentPadding: insetsHorizontalDefault,
-      trailing: FutureBuilder<PackageInfo>(
-        future: PackageInfoWrapper.get.fromPlatform(),
-        builder: (context, snapshot) => Text(
-          snapshot.hasData
-              ? "${snapshot.data!.version} (${snapshot.data!.buildNumber})"
-              : "",
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ),
+      onTap: AudioManager.get.onButtonPressed(() => _launch(url)),
     );
   }
 
@@ -337,6 +205,58 @@ class _RestorePurchasesTileState extends State<_RestorePurchasesTile> {
         return Strings.of(context).purchasePending;
       case RestorePurchasesResult.error:
         return Strings.of(context).settingsRestorePurchasesError;
+    }
+  }
+}
+
+/// Shows the app version. Tapping it [_developerTapCount] times in quick
+/// succession opens the developer menu, for users granted access to it.
+class _VersionTile extends StatefulWidget {
+  const _VersionTile();
+
+  @override
+  State<_VersionTile> createState() => _VersionTileState();
+}
+
+class _VersionTileState extends State<_VersionTile> {
+  static const _developerTapCount = 10;
+
+  /// The longest pause between taps that are counted together.
+  static const _maxTapInterval = Duration(seconds: 1);
+
+  var _tapCount = 0;
+  var _lastTapTimestamp = 0;
+  var _isCheckingAccess = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(Strings.of(context).settingsVersion),
+      contentPadding: insetsHorizontalDefault,
+      trailing: AppVersion(style: Theme.of(context).textTheme.bodyLarge),
+      // No sound or haptics, so the taps don't hint at anything hidden.
+      enableFeedback: false,
+      onTap: _onTap,
+    );
+  }
+
+  Future<void> _onTap() async {
+    var now = TimeManager.get.currentTimestamp;
+    var isQuick = now - _lastTapTimestamp <= _maxTapInterval.inMilliseconds;
+    _tapCount = isQuick ? _tapCount + 1 : 1;
+    _lastTapTimestamp = now;
+
+    if (_tapCount < _developerTapCount || _isCheckingAccess) {
+      return;
+    }
+
+    _tapCount = 0;
+    _isCheckingAccess = true;
+    var isDeveloper = await PurchasesManager.get.checkDeveloperAccess();
+    _isCheckingAccess = false;
+
+    if (isDeveloper && mounted) {
+      push(context, const DeveloperPage());
     }
   }
 }

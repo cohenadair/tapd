@@ -4,6 +4,7 @@ import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/utils/keys.dart';
 import 'package:mobile/utils/theme.dart';
@@ -29,6 +30,8 @@ class _ScoreboardState extends State<Scoreboard> {
   static const _shadowBlur = 5.0;
   static const _shadowOffset = Offset(0, _shadowBlur);
   static const _iconSize = 30.0;
+  static const _fpsRadius = 6.0;
+  static const _fpsPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
 
   late ComponentsNotifier<TapdWorld> _worldNotifier;
   late bool _isPaused;
@@ -125,12 +128,22 @@ class _ScoreboardState extends State<Scoreboard> {
     if (fps == null) {
       return const SizedBox();
     }
-    return Text(
-      // Not localized, like Flame's own FPS counter: it's a debugging aid,
-      // and the scoreboard isn't under the app's localizations.
-      "$fps FPS",
-      style:
-          Theme.of(context).textTheme.headlineMedium?.copyWith(color: colorFps),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorFpsBackground,
+        borderRadius: BorderRadius.circular(_fpsRadius),
+      ),
+      child: Padding(
+        padding: _fpsPadding,
+        // Just the number: it's a debugging aid, so it isn't localized.
+        child: Text(
+          "$fps",
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(color: colorFpsText, fontWeight: fontWeightBold),
+        ),
+      ),
     );
   }
 
@@ -144,14 +157,23 @@ class _ScoreboardState extends State<Scoreboard> {
       alignment: Alignment.centerRight,
       child: IconButton(
         key: keyPauseResume,
-        icon:
-            _isPaused ? const Icon(Icons.play_arrow) : const Icon(Icons.pause),
+        icon: Icon(
+          _isPaused ? Icons.play_arrow : Icons.pause,
+          semanticLabel: _pauseLabel,
+        ),
         iconSize: _iconSize,
         // The world notifies its listeners when paused, updating the icon.
         onPressed: AudioManager.get.onButtonPressed(
             () => _game.world.scrollingPaused = !_game.world.scrollingPaused),
       ),
     );
+  }
+
+  /// The scoreboard isn't under the app's localizations, so strings are
+  /// looked up directly. These two are the same in every English variant.
+  String get _pauseLabel {
+    var strings = lookupStrings(const Locale("en"));
+    return _isPaused ? strings.scoreboardResume : strings.scoreboardPause;
   }
 
   /// The world notifies on every target hit, but only pausing changes this

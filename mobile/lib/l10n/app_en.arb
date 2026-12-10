@@ -9,17 +9,41 @@
   "next": "Next",
 
   "gameTitle": "Tapd",
-  "gameSubtitle": "A Coordination Game",
 
   "menuMainPlay": "Play",
   "menuGameOverTitle": "Game Over",
   "menuGameOverPlayAgain": "Play Again",
-  "menuRemoveAdsTitle": "Go ad-free",
-  "menuRemoveAdsSubtitle": "One-time purchase",
+  "menuRemoveAdsTitle": "Upgrade",
+  "menuRemoveAdsNoAds": "No ads",
+  "menuRemoveAdsGameCoins": "{bonus} game coins",
+  "@menuRemoveAdsGameCoins": {
+    "placeholders": {
+      "bonus": {
+        "type": "String"
+      }
+    }
+  },
+  "menuRemoveAdsDailyReward": "{bonus} daily reward",
+  "@menuRemoveAdsDailyReward": {
+    "placeholders": {
+      "bonus": {
+        "type": "String"
+      }
+    }
+  },
+  "menuRemoveAdsMultiplier": "{count}x",
+  "@menuRemoveAdsMultiplier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuRemoveAdsOneTime": "One-time purchase",
   "menuRemoveAdsBuy": "Buy",
   "menuRemoveAdsError": "Unable to load the purchase. Please check your connection and try again.",
   "menuRemoveAdsPurchaseError": "Unable to complete the purchase. Please check your connection and try again.",
-  "purchasePending": "Your purchase is waiting for approval. Ads will be removed the next time you open Tapd after it's approved.",
+  "purchasePending": "Your purchase is waiting for approval. Your upgrade will apply the next time you open Tapd after it's approved.",
   "menuFeedback": "Send Feedback",
   "menuDifficulty": "Difficulty",
   "menuHighScore": "High Score",
@@ -33,26 +57,174 @@
     }
   },
   "menuAllGames": "All Games",
+  "menuTargets": "Targets",
+  "menuShare": "Share Score",
+  "menuShareText": "I scored {score} on {difficulty} in Tapd! Can you beat me? https://tapd.ca",
+  "@menuShareText": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "difficulty": {
+        "type": "String",
+        "example": "Hard"
+      }
+    }
+  },
+  "menuBestGap": "{count, plural, =1{Just 1 away from your best!} other{{count} away from your best}}",
+  "@menuBestGap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuNewBest": "New best!",
+  "menuTiedBest": "You tied your best!",
+
+  "coinsEarned": "{count, plural, =1{+1 coin} other{+{count} coins}}",
+  "@coinsEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsDoubleWithAd": "Double It",
+  "coinsDoubleMessage": "Watch a short ad to double them.",
+  "coinsDoubled": "Doubled!",
+  "coinsAdFreeBonus": "Includes 2x upgrade bonus",
+  "coinsAdUnavailable": "No ad is available right now. Please try again later.",
+  "coinsBalanceLabel": "{count} coins",
+  "@coinsBalanceLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "dailyRewardTitle": "Daily Reward · Day {day}",
+  "@dailyRewardTitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardClaim": "Claim",
+  "dailyRewardClaimWithAd": "Claim x5",
+  "dailyRewardClaimed": "Come back tomorrow for +{count}",
+  "@dailyRewardClaimed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardRemindersTitle": "Daily Reward Reminders",
+  "dailyRewardRemindersDialogTitle": "Reminders",
+  "dailyRewardRemindersMessage": "Get a reminder when your next daily reward is ready, so you never lose your streak.",
+  "dailyRewardRemindersDeniedMessage": "Notifications are turned off for Tapd, so reminders can't be sent. Turn them on in your device's settings to get reminders.",
+  "openSettings": "Open Settings",
+  "dailyRewardRemindersAccept": "Remind Me",
+  "dailyRewardRemindersDecline": "Not Now",
+  "notificationDailyRewardTitle": "Your daily reward is ready!",
+  "notificationDailyRewardBody": "Claim +{count} coins and keep your streak going.",
+  "@notificationDailyRewardBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationChannelDailyReward": "Daily rewards",
+
+  "unlockTitle": "Unlock {name}?",
+  "@unlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Neon"
+      }
+    }
+  },
+  "unlockPaletteMessage": "Spend {price} coins to unlock this palette.",
+  "unlockTargetTypeMessage": "Spend {price} coins to unlock these targets.",
+  "@unlockTargetTypeMessage": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "@unlockPaletteMessage": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockNotEnoughTitle": "Not Enough Coins",
+  "unlockNotEnoughMessage": "You need {count} more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!",
+  "@unlockNotEnoughMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "popupNice": "Nice!",
+  "popupGreat": "Great!",
+  "popupAwesome": "Awesome!",
+  "popupAmazing": "Amazing!",
+  "popupUnstoppable": "Unstoppable!",
+  "popupLegendary": "Legendary!",
+  "popupNewBest": "New Best!",
 
   "settingsTitle": "Settings",
-  "settingsDifficulty": "Difficulty",
   "settingsChooseColorTitle": "Color",
-  "settingsChooseColorMessage": "Selecting a color ensures the same target color is always used in the game. If none is selected, a random color is used. This option is only available in the Very Easy difficulty.",
   "settingsChooseShapeTitle": "Shape",
-  "settingsChooseShapeMessage": "Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.",
+  "settingsChooseJewelTitle": "Jewel",
+  "settingsChooseFruitTitle": "Fruit",
+  "settingsChooseAnimalTitle": "Animal",
   "settingsMusic": "Music",
   "settingsSoundEffects": "Sound Effects",
   "settingsFps": "Show FPS",
   "settingsFontLicense": "Font License",
-  "settingsAudioLicense": "Music & Sound by ZapSplat",
+  "settingsAudioLicense": "Music by ZapSplat",
+  "settingsSoundEffectLicense": "Sound effects by Pixabay",
   "settingsPrivacy": "Privacy Policy",
   "settingsVersion": "Version",
   "settingsRestorePurchases": "Restore Purchases",
-  "settingsRestorePurchasesSuccess": "Your purchase was restored. Ads have been removed.",
+  "settingsRestorePurchasesSuccess": "Your upgrade was restored.",
   "settingsRestorePurchasesNone": "No previous purchases were found.",
   "settingsRestorePurchasesError": "Unable to restore purchases. Please ensure your device is connected to the internet and try again.",
   "settingsResetTitle": "Reset Stats",
   "settingsResetMessage": "Games played and high scores for all difficulties will be reset to 0. This cannot be undone.",
+
+  "developerTitle": "Developer",
+  "developerRewardInterval": "Reward Interval",
+  "developerRewardIntervalDaily": "Daily",
+  "developerRewardIntervalMinutes": "{minutes} min",
+  "@developerRewardIntervalMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "developerAddCoins": "Add {amount} Coins",
+  "@developerAddCoins": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "developerResetTitle": "Reset Coins and Unlocks",
+  "developerResetMessage": "Coins will be set to 0, and everything bought with them will be locked again.",
 
   "continueOfferTitle": "Continue?",
   "continueOfferMessage": "Watch a short ad to pick up right where you left off.",
@@ -78,8 +250,18 @@
   "feedbackPageRequiredFields": "Please fix all form errors before sending your feedback.",
   "feedbackPageErrorSending": "Error sending feedback. Please try again later, or email %s directly.",
 
-  "newHighScorePageTitle": "High Score",
-  "newHighScorePageDifficulty": "Difficulty",
+  "newHighScorePageTitle": "New High Score",
+  "newHighScorePageOldBest": "Old best: {score}",
+  "@newHighScorePageOldBest": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "newHighScorePageShare": "Share",
+
+  "shareImageChallenge": "Can you beat me?",
 
   "instructionsResume": "Resume Game",
   "instructionsScore": "Your score will increase by 1 each time you tap a correct target.",
@@ -92,6 +274,10 @@
   "targetColorsTitle": "Custom Colors",
   "targetAppearanceReset": "Reset",
   "targetAppearanceType": "Type",
+  "targetAppearanceSingleHeader": "Very Easy Difficulty",
+  "targetAppearanceSingleRandom": "Random",
+  "targetAppearanceSingleFixed": "Choose a target",
+  "targetAppearanceSingleHelper": "Choose whether to play with one target every time, or a random one. Tap the target again to go back to random.",
   "targetColorTitle": "Color {number}",
   "@targetColorTitle": {
     "placeholders": {
@@ -102,9 +288,39 @@
   },
   "targetColorsUseDefaults": "Use Defaults",
   "targetColorsDone": "Done",
+  "targetAppearanceResetTitle": "Reset Targets?",
+  "targetAppearanceResetMessage": "Targets go back to the default colors, and your custom colors are erased.",
+  "targetChoiceLabel": "{choice} {number}",
+  "@targetChoiceLabel": {
+    "placeholders": {
+      "choice": {
+        "type": "String",
+        "example": "Shape"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "targetSwatchTitle": "Swatch {number}",
+  "@targetSwatchTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreboardPause": "Pause",
+  "scoreboardResume": "Resume",
   "targetPaletteStandard": "Default",
   "targetPaletteColorBlindFriendly": "Color-Blind Friendly",
   "targetPaletteCustom": "Custom",
+  "targetPaletteNeon": "Neon",
+  "targetPaletteOcean": "Ocean",
+  "targetPalettePastel": "Pastel",
   "targetTypeColors": "Colors",
-  "targetTypeShapes": "Shapes"
+  "targetTypeShapes": "Shapes",
+  "targetTypeJewels": "Jewels",
+  "targetTypeFruit": "Fruit",
+  "targetTypeAnimals": "Animals"
 }

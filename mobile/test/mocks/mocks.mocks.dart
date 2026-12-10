@@ -5,15 +5,24 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i5;
-import 'dart:isolate' as _i60;
-import 'dart:typed_data' as _i32;
+import 'dart:isolate' as _i75;
+import 'dart:typed_data' as _i38;
 import 'dart:ui' as _i9;
 
-import 'package:adair_flutter_lib/managers/email_manager.dart' as _i47;
-import 'package:adair_flutter_lib/managers/properties_manager.dart' as _i66;
-import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart' as _i30;
-import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart' as _i43;
-import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart' as _i75;
+import 'package:adair_flutter_lib/managers/email_manager.dart' as _i60;
+import 'package:adair_flutter_lib/managers/permissions_manager.dart' as _i93;
+import 'package:adair_flutter_lib/managers/properties_manager.dart' as _i81;
+import 'package:adair_flutter_lib/managers/time_manager.dart' as _i34;
+import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart' as _i36;
+import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart' as _i56;
+import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart' as _i94;
+import 'package:adair_flutter_lib/wrappers/local_notifications_wrapper.dart'
+    as _i68;
+import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart' as _i74;
+import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart'
+    as _i92;
+import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart' as _i84;
+import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart' as _i90;
 import 'package:audioplayers/audioplayers.dart' as _i4;
 import 'package:confetti/confetti.dart' as _i19;
 import 'package:device_info_plus/device_info_plus.dart' as _i2;
@@ -21,70 +30,82 @@ import 'package:file/file.dart' as _i3;
 import 'package:flame/cache.dart' as _i13;
 import 'package:flame/camera.dart' as _i11;
 import 'package:flame/components.dart' as _i12;
-import 'package:flame/events.dart' as _i74;
+import 'package:flame/events.dart' as _i89;
 import 'package:flame/game.dart' as _i18;
-import 'package:flame/src/components/core/component_tree_root.dart' as _i38;
+import 'package:flame/src/components/core/component_tree_root.dart' as _i51;
 import 'package:flame/src/game/game_render_box.dart' as _i15;
 import 'package:flame/src/game/game_widget/gesture_detector_builder.dart'
     as _i14;
 import 'package:flame/src/game/overlay_manager.dart' as _i16;
-import 'package:flame/src/rendering/decorator.dart' as _i28;
-import 'package:flutter/foundation.dart' as _i8;
-import 'package:flutter/gestures.dart' as _i37;
-import 'package:flutter/material.dart' as _i7;
-import 'package:flutter/rendering.dart' as _i39;
-import 'package:flutter/services.dart' as _i53;
-import 'package:flutter_fgbg/flutter_fgbg.dart' as _i51;
-import 'package:google_mobile_ads/google_mobile_ads.dart' as _i6;
-import 'package:listen/src/listen.dart' as _i42;
-import 'package:mobile/components/target.dart' as _i40;
-import 'package:mobile/components/target_board.dart' as _i41;
-import 'package:mobile/difficulty.dart' as _i27;
-import 'package:mobile/managers/audio_manager.dart' as _i33;
-import 'package:mobile/managers/orientation_manager.dart' as _i58;
-import 'package:mobile/managers/preference_manager.dart' as _i63;
-import 'package:mobile/managers/properties_manager.dart' as _i67;
-import 'package:mobile/managers/purchases_manager.dart' as _i68;
-import 'package:mobile/managers/stats_manager.dart' as _i73;
-import 'package:mobile/tapd_game.dart' as _i29;
+import 'package:flame/src/rendering/decorator.dart' as _i31;
+import 'package:flutter/foundation.dart' as _i7;
+import 'package:flutter/gestures.dart' as _i50;
+import 'package:flutter/material.dart' as _i6;
+import 'package:flutter/rendering.dart' as _i52;
+import 'package:flutter/services.dart' as _i41;
+import 'package:flutter_fgbg/flutter_fgbg.dart' as _i64;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as _i21;
+import 'package:google_mobile_ads/google_mobile_ads.dart' as _i8;
+import 'package:listen/src/listen.dart' as _i55;
+import 'package:material_ui/material_ui.dart' as _i35;
+import 'package:mobile/components/target.dart' as _i53;
+import 'package:mobile/components/target_board.dart' as _i54;
+import 'package:mobile/difficulty.dart' as _i30;
+import 'package:mobile/game_popup.dart' as _i40;
+import 'package:mobile/l10n/gen/strings.dart' as _i70;
+import 'package:mobile/managers/audio_manager.dart' as _i39;
+import 'package:mobile/managers/coins_manager.dart' as _i46;
+import 'package:mobile/managers/daily_reward_manager.dart' as _i49;
+import 'package:mobile/managers/notification_manager.dart' as _i69;
+import 'package:mobile/managers/orientation_manager.dart' as _i73;
+import 'package:mobile/managers/preference_manager.dart' as _i78;
+import 'package:mobile/managers/properties_manager.dart' as _i82;
+import 'package:mobile/managers/purchases_manager.dart' as _i83;
+import 'package:mobile/managers/stats_manager.dart' as _i88;
+import 'package:mobile/tapd_game.dart' as _i32;
 import 'package:mobile/tapd_world.dart' as _i10;
 import 'package:mobile/target_color.dart' as _i17;
-import 'package:mobile/target_palette.dart' as _i64;
-import 'package:mobile/target_skin.dart' as _i24;
-import 'package:mobile/target_type.dart' as _i65;
-import 'package:mobile/wrappers/audio_pool_wrapper.dart' as _i34;
-import 'package:mobile/wrappers/banner_ad_wrapper.dart' as _i35;
-import 'package:mobile/wrappers/confetti_wrapper.dart' as _i44;
-import 'package:mobile/wrappers/crashlytics_wrapper.dart' as _i36;
-import 'package:mobile/wrappers/device_info_wrapper.dart' as _i46;
-import 'package:mobile/wrappers/fgbg_wrapper.dart' as _i50;
-import 'package:mobile/wrappers/flame_audio_wrapper.dart' as _i54;
-import 'package:mobile/wrappers/flame_wrapper.dart' as _i52;
-import 'package:mobile/wrappers/in_app_review_wrapper.dart' as _i55;
-import 'package:mobile/wrappers/package_info_wrapper.dart' as _i59;
-import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart' as _i61;
-import 'package:mobile/wrappers/platform_wrapper.dart' as _i62;
-import 'package:mobile/wrappers/purchases_wrapper.dart' as _i69;
-import 'package:mobile/wrappers/rewarded_ad_wrapper.dart' as _i71;
+import 'package:mobile/target_palette.dart' as _i79;
+import 'package:mobile/target_skin.dart' as _i25;
+import 'package:mobile/target_type.dart' as _i80;
+import 'package:mobile/unlockable.dart' as _i47;
+import 'package:mobile/wrappers/app_lifecycle_wrapper.dart' as _i42;
+import 'package:mobile/wrappers/audio_pool_wrapper.dart' as _i44;
+import 'package:mobile/wrappers/audio_session_wrapper.dart' as _i43;
+import 'package:mobile/wrappers/banner_ad_wrapper.dart' as _i45;
+import 'package:mobile/wrappers/confetti_wrapper.dart' as _i57;
+import 'package:mobile/wrappers/crashlytics_wrapper.dart' as _i48;
+import 'package:mobile/wrappers/device_info_wrapper.dart' as _i59;
+import 'package:mobile/wrappers/fgbg_wrapper.dart' as _i63;
+import 'package:mobile/wrappers/flame_audio_wrapper.dart' as _i66;
+import 'package:mobile/wrappers/flame_wrapper.dart' as _i65;
+import 'package:mobile/wrappers/in_app_review_wrapper.dart' as _i67;
+import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart' as _i76;
+import 'package:mobile/wrappers/platform_wrapper.dart' as _i77;
+import 'package:mobile/wrappers/rewarded_ad_wrapper.dart' as _i85;
+import 'package:mobile/wrappers/share_wrapper.dart' as _i87;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i31;
-import 'package:package_info_plus/package_info_plus.dart' as _i23;
-import 'package:purchases_flutter/models/customer_info_wrapper.dart' as _i25;
+import 'package:mockito/src/dummies.dart' as _i37;
+import 'package:package_info_plus/package_info_plus.dart' as _i24;
+import 'package:purchases_flutter/models/customer_info_wrapper.dart' as _i26;
 import 'package:purchases_flutter/models/entitlement_infos_wrapper.dart'
     as _i20;
-import 'package:purchases_flutter/models/offering_wrapper.dart' as _i56;
-import 'package:purchases_flutter/models/package_wrapper.dart' as _i57;
+import 'package:purchases_flutter/models/offering_wrapper.dart' as _i71;
+import 'package:purchases_flutter/models/package_wrapper.dart' as _i72;
 import 'package:purchases_flutter/models/presented_offering_context_wrapper.dart'
-    as _i22;
-import 'package:purchases_flutter/models/store.dart' as _i48;
-import 'package:purchases_flutter/models/store_transaction.dart' as _i26;
+    as _i23;
+import 'package:purchases_flutter/models/store.dart' as _i61;
+import 'package:purchases_flutter/models/store_transaction.dart' as _i27;
 import 'package:purchases_flutter/models/subscription_info_wrapper.dart'
-    as _i45;
-import 'package:purchases_flutter/models/verification_result.dart' as _i49;
-import 'package:purchases_flutter/object_wrappers.dart' as _i21;
-import 'package:purchases_flutter/purchases_flutter.dart' as _i70;
-import 'package:shared_preferences/shared_preferences.dart' as _i72;
-import 'package:url_launcher/url_launcher.dart' as _i76;
+    as _i58;
+import 'package:purchases_flutter/models/verification_result.dart' as _i62;
+import 'package:purchases_flutter/object_wrappers.dart' as _i22;
+import 'package:purchases_flutter/purchases_flutter.dart' as _i28;
+import 'package:share_plus/share_plus.dart' as _i29;
+import 'package:shared_preferences/shared_preferences.dart' as _i86;
+import 'package:timezone/timezone.dart' as _i33;
+import 'package:url_launcher/url_launcher.dart' as _i91;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -153,8 +174,9 @@ class _FakeCompleter_4<T> extends _i1.SmartFake implements _i5.Completer<T> {
         );
 }
 
-class _FakeSource_5 extends _i1.SmartFake implements _i4.Source {
-  _FakeSource_5(
+class _FakeWidgetsBinding_5 extends _i1.SmartFake
+    implements _i6.WidgetsBinding {
+  _FakeWidgetsBinding_5(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -163,59 +185,9 @@ class _FakeSource_5 extends _i1.SmartFake implements _i4.Source {
         );
 }
 
-class _FakeAudioPool_6 extends _i1.SmartFake implements _i4.AudioPool {
-  _FakeAudioPool_6(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-class _FakeAdRequest_7 extends _i1.SmartFake implements _i6.AdRequest {
-  _FakeAdRequest_7(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-class _FakeAdSize_8 extends _i1.SmartFake implements _i6.AdSize {
-  _FakeAdSize_8(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-class _FakeBannerAdListener_9 extends _i1.SmartFake
-    implements _i6.BannerAdListener {
-  _FakeBannerAdListener_9(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-class _FakeBannerAd_10 extends _i1.SmartFake implements _i6.BannerAd {
-  _FakeBannerAd_10(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-class _FakeWidget_11 extends _i1.SmartFake implements _i7.Widget {
-  _FakeWidget_11(
+class _FakeDiagnosticsNode_6 extends _i1.SmartFake
+    implements _i7.DiagnosticsNode {
+  _FakeDiagnosticsNode_6(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -224,12 +196,30 @@ class _FakeWidget_11 extends _i1.SmartFake implements _i7.Widget {
         );
 
   @override
-  String toString({_i8.DiagnosticLevel? minLevel = _i8.DiagnosticLevel.info}) =>
+  String toString({
+    _i7.TextTreeConfiguration? parentConfiguration,
+    _i7.DiagnosticLevel? minLevel = _i7.DiagnosticLevel.info,
+  }) =>
       super.toString();
 }
 
-class _FakeRect_12 extends _i1.SmartFake implements _i9.Rect {
-  _FakeRect_12(
+class _FakeAppLifecycleListener_7 extends _i1.SmartFake
+    implements _i6.AppLifecycleListener {
+  _FakeAppLifecycleListener_7(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+
+  @override
+  String toString({_i7.DiagnosticLevel? minLevel = _i7.DiagnosticLevel.info}) =>
+      super.toString();
+}
+
+class _FakeSource_8 extends _i1.SmartFake implements _i4.Source {
+  _FakeSource_8(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -238,8 +228,8 @@ class _FakeRect_12 extends _i1.SmartFake implements _i9.Rect {
         );
 }
 
-class _FakeTapdWorld_13 extends _i1.SmartFake implements _i10.TapdWorld {
-  _FakeTapdWorld_13(
+class _FakeAudioPool_9 extends _i1.SmartFake implements _i4.AudioPool {
+  _FakeAudioPool_9(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -248,9 +238,84 @@ class _FakeTapdWorld_13 extends _i1.SmartFake implements _i10.TapdWorld {
         );
 }
 
-class _FakeCameraComponent_14 extends _i1.SmartFake
+class _FakeAdRequest_10 extends _i1.SmartFake implements _i8.AdRequest {
+  _FakeAdRequest_10(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeAdSize_11 extends _i1.SmartFake implements _i8.AdSize {
+  _FakeAdSize_11(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeBannerAdListener_12 extends _i1.SmartFake
+    implements _i8.BannerAdListener {
+  _FakeBannerAdListener_12(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeBannerAd_13 extends _i1.SmartFake implements _i8.BannerAd {
+  _FakeBannerAd_13(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeWidget_14 extends _i1.SmartFake implements _i6.Widget {
+  _FakeWidget_14(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+
+  @override
+  String toString({_i7.DiagnosticLevel? minLevel = _i7.DiagnosticLevel.info}) =>
+      super.toString();
+}
+
+class _FakeRect_15 extends _i1.SmartFake implements _i9.Rect {
+  _FakeRect_15(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeTapdWorld_16 extends _i1.SmartFake implements _i10.TapdWorld {
+  _FakeTapdWorld_16(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeCameraComponent_17 extends _i1.SmartFake
     implements _i11.CameraComponent {
-  _FakeCameraComponent_14(
+  _FakeCameraComponent_17(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -259,8 +324,8 @@ class _FakeCameraComponent_14 extends _i1.SmartFake
         );
 }
 
-class _FakeVector2_15 extends _i1.SmartFake implements _i12.Vector2 {
-  _FakeVector2_15(
+class _FakeVector2_18 extends _i1.SmartFake implements _i12.Vector2 {
+  _FakeVector2_18(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -269,8 +334,8 @@ class _FakeVector2_15 extends _i1.SmartFake implements _i12.Vector2 {
         );
 }
 
-class _FakeComponentSet_16 extends _i1.SmartFake implements _i12.ComponentSet {
-  _FakeComponentSet_16(
+class _FakeComponentSet_19 extends _i1.SmartFake implements _i12.ComponentSet {
+  _FakeComponentSet_19(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -279,8 +344,8 @@ class _FakeComponentSet_16 extends _i1.SmartFake implements _i12.ComponentSet {
         );
 }
 
-class _FakeColor_17 extends _i1.SmartFake implements _i9.Color {
-  _FakeColor_17(
+class _FakeColor_20 extends _i1.SmartFake implements _i9.Color {
+  _FakeColor_20(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -289,8 +354,8 @@ class _FakeColor_17 extends _i1.SmartFake implements _i9.Color {
         );
 }
 
-class _FakeTextPaint_18 extends _i1.SmartFake implements _i12.TextPaint {
-  _FakeTextPaint_18(
+class _FakeTextPaint_21 extends _i1.SmartFake implements _i12.TextPaint {
+  _FakeTextPaint_21(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -299,8 +364,8 @@ class _FakeTextPaint_18 extends _i1.SmartFake implements _i12.TextPaint {
         );
 }
 
-class _FakeImages_19 extends _i1.SmartFake implements _i13.Images {
-  _FakeImages_19(
+class _FakeImages_22 extends _i1.SmartFake implements _i13.Images {
+  _FakeImages_22(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -309,8 +374,8 @@ class _FakeImages_19 extends _i1.SmartFake implements _i13.Images {
         );
 }
 
-class _FakeAssetsCache_20 extends _i1.SmartFake implements _i13.AssetsCache {
-  _FakeAssetsCache_20(
+class _FakeAssetsCache_23 extends _i1.SmartFake implements _i13.AssetsCache {
+  _FakeAssetsCache_23(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -319,9 +384,9 @@ class _FakeAssetsCache_20 extends _i1.SmartFake implements _i13.AssetsCache {
         );
 }
 
-class _FakeGestureDetectorBuilder_21 extends _i1.SmartFake
+class _FakeGestureDetectorBuilder_24 extends _i1.SmartFake
     implements _i14.GestureDetectorBuilder {
-  _FakeGestureDetectorBuilder_21(
+  _FakeGestureDetectorBuilder_24(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -330,9 +395,9 @@ class _FakeGestureDetectorBuilder_21 extends _i1.SmartFake
         );
 }
 
-class _FakeGameRenderBox_22 extends _i1.SmartFake
+class _FakeGameRenderBox_25 extends _i1.SmartFake
     implements _i15.GameRenderBox {
-  _FakeGameRenderBox_22(
+  _FakeGameRenderBox_25(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -341,13 +406,13 @@ class _FakeGameRenderBox_22 extends _i1.SmartFake
         );
 
   @override
-  String toString({_i8.DiagnosticLevel? minLevel = _i8.DiagnosticLevel.info}) =>
+  String toString({_i7.DiagnosticLevel? minLevel = _i7.DiagnosticLevel.info}) =>
       super.toString();
 }
 
-class _FakeOverlayManager_23 extends _i1.SmartFake
+class _FakeOverlayManager_26 extends _i1.SmartFake
     implements _i16.OverlayManager {
-  _FakeOverlayManager_23(
+  _FakeOverlayManager_26(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -356,8 +421,8 @@ class _FakeOverlayManager_23 extends _i1.SmartFake
         );
 }
 
-class _FakeMouseCursor_24 extends _i1.SmartFake implements _i7.MouseCursor {
-  _FakeMouseCursor_24(
+class _FakeMouseCursor_27 extends _i1.SmartFake implements _i6.MouseCursor {
+  _FakeMouseCursor_27(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -366,13 +431,13 @@ class _FakeMouseCursor_24 extends _i1.SmartFake implements _i7.MouseCursor {
         );
 
   @override
-  String toString({_i8.DiagnosticLevel? minLevel = _i8.DiagnosticLevel.info}) =>
+  String toString({_i7.DiagnosticLevel? minLevel = _i7.DiagnosticLevel.info}) =>
       super.toString();
 }
 
-class _FakeComponentsNotifier_25<T1 extends _i12.Component>
+class _FakeComponentsNotifier_28<T1 extends _i12.Component>
     extends _i1.SmartFake implements _i12.ComponentsNotifier<T1> {
-  _FakeComponentsNotifier_25(
+  _FakeComponentsNotifier_28(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -381,8 +446,8 @@ class _FakeComponentsNotifier_25<T1 extends _i12.Component>
         );
 }
 
-class _FakeSprite_26 extends _i1.SmartFake implements _i12.Sprite {
-  _FakeSprite_26(
+class _FakeSprite_29 extends _i1.SmartFake implements _i12.Sprite {
+  _FakeSprite_29(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -391,9 +456,9 @@ class _FakeSprite_26 extends _i1.SmartFake implements _i12.Sprite {
         );
 }
 
-class _FakeSpriteAnimation_27 extends _i1.SmartFake
+class _FakeSpriteAnimation_30 extends _i1.SmartFake
     implements _i12.SpriteAnimation {
-  _FakeSpriteAnimation_27(
+  _FakeSpriteAnimation_30(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -402,9 +467,9 @@ class _FakeSpriteAnimation_27 extends _i1.SmartFake
         );
 }
 
-class _FakeValueNotifier_28<T> extends _i1.SmartFake
-    implements _i8.ValueNotifier<T> {
-  _FakeValueNotifier_28(
+class _FakeValueNotifier_31<T> extends _i1.SmartFake
+    implements _i7.ValueNotifier<T> {
+  _FakeValueNotifier_31(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -413,8 +478,8 @@ class _FakeValueNotifier_28<T> extends _i1.SmartFake
         );
 }
 
-class _FakeTargetColor_29 extends _i1.SmartFake implements _i17.TargetColor {
-  _FakeTargetColor_29(
+class _FakeTargetColor_32 extends _i1.SmartFake implements _i17.TargetColor {
+  _FakeTargetColor_32(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -423,9 +488,9 @@ class _FakeTargetColor_29 extends _i1.SmartFake implements _i17.TargetColor {
         );
 }
 
-class _FakeFlameGame_30<W extends _i11.World> extends _i1.SmartFake
+class _FakeFlameGame_33<W extends _i11.World> extends _i1.SmartFake
     implements _i18.FlameGame<W> {
-  _FakeFlameGame_30(
+  _FakeFlameGame_33(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -434,8 +499,8 @@ class _FakeFlameGame_30<W extends _i11.World> extends _i1.SmartFake
         );
 }
 
-class _FakeDuration_31 extends _i1.SmartFake implements Duration {
-  _FakeDuration_31(
+class _FakeDuration_34 extends _i1.SmartFake implements Duration {
+  _FakeDuration_34(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -444,9 +509,9 @@ class _FakeDuration_31 extends _i1.SmartFake implements Duration {
         );
 }
 
-class _FakeConfettiController_32 extends _i1.SmartFake
+class _FakeConfettiController_35 extends _i1.SmartFake
     implements _i19.ConfettiController {
-  _FakeConfettiController_32(
+  _FakeConfettiController_35(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -455,9 +520,9 @@ class _FakeConfettiController_32 extends _i1.SmartFake
         );
 }
 
-class _FakeEntitlementInfos_33 extends _i1.SmartFake
+class _FakeEntitlementInfos_36 extends _i1.SmartFake
     implements _i20.EntitlementInfos {
-  _FakeEntitlementInfos_33(
+  _FakeEntitlementInfos_36(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -466,9 +531,9 @@ class _FakeEntitlementInfos_33 extends _i1.SmartFake
         );
 }
 
-class _FakeAndroidDeviceInfo_34 extends _i1.SmartFake
+class _FakeAndroidDeviceInfo_37 extends _i1.SmartFake
     implements _i2.AndroidDeviceInfo {
-  _FakeAndroidDeviceInfo_34(
+  _FakeAndroidDeviceInfo_37(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -477,8 +542,8 @@ class _FakeAndroidDeviceInfo_34 extends _i1.SmartFake
         );
 }
 
-class _FakeIosDeviceInfo_35 extends _i1.SmartFake implements _i2.IosDeviceInfo {
-  _FakeIosDeviceInfo_35(
+class _FakeIosDeviceInfo_38 extends _i1.SmartFake implements _i2.IosDeviceInfo {
+  _FakeIosDeviceInfo_38(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -487,8 +552,8 @@ class _FakeIosDeviceInfo_35 extends _i1.SmartFake implements _i2.IosDeviceInfo {
         );
 }
 
-class _FakeAudioPlayer_36 extends _i1.SmartFake implements _i4.AudioPlayer {
-  _FakeAudioPlayer_36(
+class _FakeAudioPlayer_39 extends _i1.SmartFake implements _i4.AudioPlayer {
+  _FakeAudioPlayer_39(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -497,9 +562,9 @@ class _FakeAudioPlayer_36 extends _i1.SmartFake implements _i4.AudioPlayer {
         );
 }
 
-class _FakePlatformDispatcher_37 extends _i1.SmartFake
+class _FakePlatformDispatcher_40 extends _i1.SmartFake
     implements _i9.PlatformDispatcher {
-  _FakePlatformDispatcher_37(
+  _FakePlatformDispatcher_40(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -508,8 +573,8 @@ class _FakePlatformDispatcher_37 extends _i1.SmartFake
         );
 }
 
-class _FakeDisplay_38 extends _i1.SmartFake implements _i9.Display {
-  _FakeDisplay_38(
+class _FakeDisplay_41 extends _i1.SmartFake implements _i9.Display {
+  _FakeDisplay_41(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -518,9 +583,9 @@ class _FakeDisplay_38 extends _i1.SmartFake implements _i9.Display {
         );
 }
 
-class _FakeViewConstraints_39 extends _i1.SmartFake
+class _FakeViewConstraints_42 extends _i1.SmartFake
     implements _i9.ViewConstraints {
-  _FakeViewConstraints_39(
+  _FakeViewConstraints_42(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -529,8 +594,8 @@ class _FakeViewConstraints_39 extends _i1.SmartFake
         );
 }
 
-class _FakeSize_40 extends _i1.SmartFake implements _i9.Size {
-  _FakeSize_40(
+class _FakeSize_43 extends _i1.SmartFake implements _i9.Size {
+  _FakeSize_43(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -539,8 +604,8 @@ class _FakeSize_40 extends _i1.SmartFake implements _i9.Size {
         );
 }
 
-class _FakeViewPadding_41 extends _i1.SmartFake implements _i9.ViewPadding {
-  _FakeViewPadding_41(
+class _FakeViewPadding_44 extends _i1.SmartFake implements _i9.ViewPadding {
+  _FakeViewPadding_44(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -549,9 +614,9 @@ class _FakeViewPadding_41 extends _i1.SmartFake implements _i9.ViewPadding {
         );
 }
 
-class _FakeGestureSettings_42 extends _i1.SmartFake
+class _FakeGestureSettings_45 extends _i1.SmartFake
     implements _i9.GestureSettings {
-  _FakeGestureSettings_42(
+  _FakeGestureSettings_45(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -560,8 +625,9 @@ class _FakeGestureSettings_42 extends _i1.SmartFake
         );
 }
 
-class _FakeStoreProduct_43 extends _i1.SmartFake implements _i21.StoreProduct {
-  _FakeStoreProduct_43(
+class _FakeFlutterLocalNotificationsPlugin_46 extends _i1.SmartFake
+    implements _i21.FlutterLocalNotificationsPlugin {
+  _FakeFlutterLocalNotificationsPlugin_46(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -570,9 +636,8 @@ class _FakeStoreProduct_43 extends _i1.SmartFake implements _i21.StoreProduct {
         );
 }
 
-class _FakePresentedOfferingContext_44 extends _i1.SmartFake
-    implements _i22.PresentedOfferingContext {
-  _FakePresentedOfferingContext_44(
+class _FakeStoreProduct_47 extends _i1.SmartFake implements _i22.StoreProduct {
+  _FakeStoreProduct_47(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -581,8 +646,9 @@ class _FakePresentedOfferingContext_44 extends _i1.SmartFake
         );
 }
 
-class _FakePackageInfo_45 extends _i1.SmartFake implements _i23.PackageInfo {
-  _FakePackageInfo_45(
+class _FakePresentedOfferingContext_48 extends _i1.SmartFake
+    implements _i23.PresentedOfferingContext {
+  _FakePresentedOfferingContext_48(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -591,9 +657,19 @@ class _FakePackageInfo_45 extends _i1.SmartFake implements _i23.PackageInfo {
         );
 }
 
-class _FakeAccessibilityFeatures_46 extends _i1.SmartFake
+class _FakePackageInfo_49 extends _i1.SmartFake implements _i24.PackageInfo {
+  _FakePackageInfo_49(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeAccessibilityFeatures_50 extends _i1.SmartFake
     implements _i9.AccessibilityFeatures {
-  _FakeAccessibilityFeatures_46(
+  _FakeAccessibilityFeatures_50(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -602,8 +678,8 @@ class _FakeAccessibilityFeatures_46 extends _i1.SmartFake
         );
 }
 
-class _FakeLocale_47 extends _i1.SmartFake implements _i9.Locale {
-  _FakeLocale_47(
+class _FakeLocale_51 extends _i1.SmartFake implements _i9.Locale {
+  _FakeLocale_51(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -612,8 +688,8 @@ class _FakeLocale_47 extends _i1.SmartFake implements _i9.Locale {
         );
 }
 
-class _FakeFrameData_48 extends _i1.SmartFake implements _i9.FrameData {
-  _FakeFrameData_48(
+class _FakeFrameData_52 extends _i1.SmartFake implements _i9.FrameData {
+  _FakeFrameData_52(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -622,8 +698,8 @@ class _FakeFrameData_48 extends _i1.SmartFake implements _i9.FrameData {
         );
 }
 
-class _FakeTargetSkin_49 extends _i1.SmartFake implements _i24.TargetSkin {
-  _FakeTargetSkin_49(
+class _FakeTargetSkin_53 extends _i1.SmartFake implements _i25.TargetSkin {
+  _FakeTargetSkin_53(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -632,8 +708,8 @@ class _FakeTargetSkin_49 extends _i1.SmartFake implements _i24.TargetSkin {
         );
 }
 
-class _FakeCustomerInfo_50 extends _i1.SmartFake implements _i25.CustomerInfo {
-  _FakeCustomerInfo_50(
+class _FakeCustomerInfo_54 extends _i1.SmartFake implements _i26.CustomerInfo {
+  _FakeCustomerInfo_54(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -642,9 +718,9 @@ class _FakeCustomerInfo_50 extends _i1.SmartFake implements _i25.CustomerInfo {
         );
 }
 
-class _FakeStoreTransaction_51 extends _i1.SmartFake
-    implements _i26.StoreTransaction {
-  _FakeStoreTransaction_51(
+class _FakeStoreTransaction_55 extends _i1.SmartFake
+    implements _i27.StoreTransaction {
+  _FakeStoreTransaction_55(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -653,8 +729,8 @@ class _FakeStoreTransaction_51 extends _i1.SmartFake
         );
 }
 
-class _FakeOfferings_52 extends _i1.SmartFake implements _i21.Offerings {
-  _FakeOfferings_52(
+class _FakeOfferings_56 extends _i1.SmartFake implements _i22.Offerings {
+  _FakeOfferings_56(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -663,9 +739,8 @@ class _FakeOfferings_52 extends _i1.SmartFake implements _i21.Offerings {
         );
 }
 
-class _FakePurchaseResult_53 extends _i1.SmartFake
-    implements _i21.PurchaseResult {
-  _FakePurchaseResult_53(
+class _FakeLogInResult_57 extends _i1.SmartFake implements _i28.LogInResult {
+  _FakeLogInResult_57(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -674,9 +749,9 @@ class _FakePurchaseResult_53 extends _i1.SmartFake
         );
 }
 
-class _FakeRewardedAdLoadCallback_54 extends _i1.SmartFake
-    implements _i6.RewardedAdLoadCallback {
-  _FakeRewardedAdLoadCallback_54(
+class _FakePurchaseResult_58 extends _i1.SmartFake
+    implements _i22.PurchaseResult {
+  _FakePurchaseResult_58(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -685,9 +760,9 @@ class _FakeRewardedAdLoadCallback_54 extends _i1.SmartFake
         );
 }
 
-class _FakeDifficultyStats_55 extends _i1.SmartFake
-    implements _i27.DifficultyStats {
-  _FakeDifficultyStats_55(
+class _FakeRewardedAdLoadCallback_59 extends _i1.SmartFake
+    implements _i8.RewardedAdLoadCallback {
+  _FakeRewardedAdLoadCallback_59(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -696,8 +771,8 @@ class _FakeDifficultyStats_55 extends _i1.SmartFake
         );
 }
 
-class _FakeTransform2D_56 extends _i1.SmartFake implements _i18.Transform2D {
-  _FakeTransform2D_56(
+class _FakeShareResult_60 extends _i1.SmartFake implements _i29.ShareResult {
+  _FakeShareResult_60(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -706,8 +781,9 @@ class _FakeTransform2D_56 extends _i1.SmartFake implements _i18.Transform2D {
         );
 }
 
-class _FakeDecorator_57 extends _i1.SmartFake implements _i28.Decorator {
-  _FakeDecorator_57(
+class _FakeDifficultyStats_61 extends _i1.SmartFake
+    implements _i30.DifficultyStats {
+  _FakeDifficultyStats_61(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -716,8 +792,8 @@ class _FakeDecorator_57 extends _i1.SmartFake implements _i28.Decorator {
         );
 }
 
-class _FakeMatrix4_58 extends _i1.SmartFake implements _i12.Matrix4 {
-  _FakeMatrix4_58(
+class _FakeTransform2D_62 extends _i1.SmartFake implements _i18.Transform2D {
+  _FakeTransform2D_62(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -726,9 +802,29 @@ class _FakeMatrix4_58 extends _i1.SmartFake implements _i12.Matrix4 {
         );
 }
 
-class _FakeNotifyingVector2_59 extends _i1.SmartFake
+class _FakeDecorator_63 extends _i1.SmartFake implements _i31.Decorator {
+  _FakeDecorator_63(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeMatrix4_64 extends _i1.SmartFake implements _i12.Matrix4 {
+  _FakeMatrix4_64(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeNotifyingVector2_65 extends _i1.SmartFake
     implements _i18.NotifyingVector2 {
-  _FakeNotifyingVector2_59(
+  _FakeNotifyingVector2_65(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -737,8 +833,8 @@ class _FakeNotifyingVector2_59 extends _i1.SmartFake
         );
 }
 
-class _FakeAnchor_60 extends _i1.SmartFake implements _i12.Anchor {
-  _FakeAnchor_60(
+class _FakeAnchor_66 extends _i1.SmartFake implements _i12.Anchor {
+  _FakeAnchor_66(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -747,8 +843,8 @@ class _FakeAnchor_60 extends _i1.SmartFake implements _i12.Anchor {
         );
 }
 
-class _FakeTapdGame_61 extends _i1.SmartFake implements _i29.TapdGame {
-  _FakeTapdGame_61(
+class _FakeTapdGame_67 extends _i1.SmartFake implements _i32.TapdGame {
+  _FakeTapdGame_67(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -757,20 +853,127 @@ class _FakeTapdGame_61 extends _i1.SmartFake implements _i29.TapdGame {
         );
 }
 
-class _FakeComponentKey_62 extends _i1.SmartFake implements _i12.ComponentKey {
-  _FakeComponentKey_62(
+class _FakeComponentKey_68 extends _i1.SmartFake implements _i12.ComponentKey {
+  _FakeComponentKey_68(
     Object parent,
     Invocation parentInvocation,
   ) : super(
           parent,
           parentInvocation,
         );
+}
+
+class _FakeTZDateTime_69 extends _i1.SmartFake implements _i33.TZDateTime {
+  _FakeTZDateTime_69(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeTimeZoneLocation_70 extends _i1.SmartFake
+    implements _i34.TimeZoneLocation {
+  _FakeTimeZoneLocation_70(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeTimeOfDay_71 extends _i1.SmartFake implements _i35.TimeOfDay {
+  _FakeTimeOfDay_71(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+/// A class which mocks [AccessibilityFeatures].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAccessibilityFeatures extends _i1.Mock
+    implements _i9.AccessibilityFeatures {
+  MockAccessibilityFeatures() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  bool get accessibleNavigation => (super.noSuchMethod(
+        Invocation.getter(#accessibleNavigation),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get invertColors => (super.noSuchMethod(
+        Invocation.getter(#invertColors),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get disableAnimations => (super.noSuchMethod(
+        Invocation.getter(#disableAnimations),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get boldText => (super.noSuchMethod(
+        Invocation.getter(#boldText),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get reduceMotion => (super.noSuchMethod(
+        Invocation.getter(#reduceMotion),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get highContrast => (super.noSuchMethod(
+        Invocation.getter(#highContrast),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get onOffSwitchLabels => (super.noSuchMethod(
+        Invocation.getter(#onOffSwitchLabels),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get supportsAnnounce => (super.noSuchMethod(
+        Invocation.getter(#supportsAnnounce),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get autoPlayAnimatedImages => (super.noSuchMethod(
+        Invocation.getter(#autoPlayAnimatedImages),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get autoPlayVideos => (super.noSuchMethod(
+        Invocation.getter(#autoPlayVideos),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get deterministicCursor => (super.noSuchMethod(
+        Invocation.getter(#deterministicCursor),
+        returnValue: false,
+      ) as bool);
 }
 
 /// A class which mocks [AnalyticsWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAnalyticsWrapper extends _i1.Mock implements _i30.AnalyticsWrapper {
+class MockAnalyticsWrapper extends _i1.Mock implements _i36.AnalyticsWrapper {
   MockAnalyticsWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -817,7 +1020,7 @@ class MockAndroidBuildVersion extends _i1.Mock
   @override
   String get codename => (super.noSuchMethod(
         Invocation.getter(#codename),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#codename),
         ),
@@ -826,7 +1029,7 @@ class MockAndroidBuildVersion extends _i1.Mock
   @override
   String get incremental => (super.noSuchMethod(
         Invocation.getter(#incremental),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#incremental),
         ),
@@ -835,7 +1038,7 @@ class MockAndroidBuildVersion extends _i1.Mock
   @override
   String get release => (super.noSuchMethod(
         Invocation.getter(#release),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#release),
         ),
@@ -877,7 +1080,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get board => (super.noSuchMethod(
         Invocation.getter(#board),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#board),
         ),
@@ -886,7 +1089,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get bootloader => (super.noSuchMethod(
         Invocation.getter(#bootloader),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#bootloader),
         ),
@@ -895,7 +1098,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get brand => (super.noSuchMethod(
         Invocation.getter(#brand),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#brand),
         ),
@@ -904,7 +1107,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get device => (super.noSuchMethod(
         Invocation.getter(#device),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#device),
         ),
@@ -913,7 +1116,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get display => (super.noSuchMethod(
         Invocation.getter(#display),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#display),
         ),
@@ -922,7 +1125,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get fingerprint => (super.noSuchMethod(
         Invocation.getter(#fingerprint),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#fingerprint),
         ),
@@ -931,7 +1134,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get hardware => (super.noSuchMethod(
         Invocation.getter(#hardware),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#hardware),
         ),
@@ -940,7 +1143,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get host => (super.noSuchMethod(
         Invocation.getter(#host),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#host),
         ),
@@ -949,7 +1152,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get id => (super.noSuchMethod(
         Invocation.getter(#id),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#id),
         ),
@@ -958,7 +1161,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get manufacturer => (super.noSuchMethod(
         Invocation.getter(#manufacturer),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#manufacturer),
         ),
@@ -967,7 +1170,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get model => (super.noSuchMethod(
         Invocation.getter(#model),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#model),
         ),
@@ -976,7 +1179,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get product => (super.noSuchMethod(
         Invocation.getter(#product),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#product),
         ),
@@ -985,7 +1188,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get name => (super.noSuchMethod(
         Invocation.getter(#name),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#name),
         ),
@@ -1012,7 +1215,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get tags => (super.noSuchMethod(
         Invocation.getter(#tags),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#tags),
         ),
@@ -1021,7 +1224,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get type => (super.noSuchMethod(
         Invocation.getter(#type),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#type),
         ),
@@ -1054,7 +1257,7 @@ class MockAndroidDeviceInfo extends _i1.Mock implements _i2.AndroidDeviceInfo {
   @override
   String get serialNumber => (super.noSuchMethod(
         Invocation.getter(#serialNumber),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#serialNumber),
         ),
@@ -1111,7 +1314,7 @@ class MockAudioCache extends _i1.Mock implements _i4.AudioCache {
   @override
   String get prefix => (super.noSuchMethod(
         Invocation.getter(#prefix),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#prefix),
         ),
@@ -1156,13 +1359,13 @@ class MockAudioCache extends _i1.Mock implements _i4.AudioCache {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<_i32.ByteData> loadAsset(String? path) => (super.noSuchMethod(
+  _i5.Future<_i38.ByteData> loadAsset(String? path) => (super.noSuchMethod(
         Invocation.method(
           #loadAsset,
           [path],
         ),
-        returnValue: _i5.Future<_i32.ByteData>.value(_i32.ByteData(0)),
-      ) as _i5.Future<_i32.ByteData>);
+        returnValue: _i5.Future<_i38.ByteData>.value(_i38.ByteData(0)),
+      ) as _i5.Future<_i38.ByteData>);
 
   @override
   _i5.Future<String> getTempDir() => (super.noSuchMethod(
@@ -1170,7 +1373,7 @@ class MockAudioCache extends _i1.Mock implements _i4.AudioCache {
           #getTempDir,
           [],
         ),
-        returnValue: _i5.Future<String>.value(_i31.dummyValue<String>(
+        returnValue: _i5.Future<String>.value(_i37.dummyValue<String>(
           this,
           Invocation.method(
             #getTempDir,
@@ -1215,7 +1418,7 @@ class MockAudioCache extends _i1.Mock implements _i4.AudioCache {
           #loadPath,
           [fileName],
         ),
-        returnValue: _i5.Future<String>.value(_i31.dummyValue<String>(
+        returnValue: _i5.Future<String>.value(_i37.dummyValue<String>(
           this,
           Invocation.method(
             #loadPath,
@@ -1240,14 +1443,14 @@ class MockAudioCache extends _i1.Mock implements _i4.AudioCache {
       ) as _i5.Future<_i3.File>);
 
   @override
-  _i5.Future<_i32.Uint8List> loadAsBytes(String? fileName) =>
+  _i5.Future<_i38.Uint8List> loadAsBytes(String? fileName) =>
       (super.noSuchMethod(
         Invocation.method(
           #loadAsBytes,
           [fileName],
         ),
-        returnValue: _i5.Future<_i32.Uint8List>.value(_i32.Uint8List(0)),
-      ) as _i5.Future<_i32.Uint8List>);
+        returnValue: _i5.Future<_i38.Uint8List>.value(_i38.Uint8List(0)),
+      ) as _i5.Future<_i38.Uint8List>);
 
   @override
   _i5.Future<List<Uri>> loadAll(List<String>? fileNames) => (super.noSuchMethod(
@@ -1262,7 +1465,7 @@ class MockAudioCache extends _i1.Mock implements _i4.AudioCache {
 /// A class which mocks [AudioManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAudioManager extends _i1.Mock implements _i33.AudioManager {
+class MockAudioManager extends _i1.Mock implements _i39.AudioManager {
   MockAudioManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -1328,19 +1531,29 @@ class MockAudioManager extends _i1.Mock implements _i33.AudioManager {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> playCorrectHit() => (super.noSuchMethod(
+  _i5.Future<void> playCorrectHit(int? index) => (super.noSuchMethod(
         Invocation.method(
           #playCorrectHit,
-          [],
+          [index],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> playIncorrectHit() => (super.noSuchMethod(
+  _i5.Future<void> playIncorrectHit([int? index]) => (super.noSuchMethod(
         Invocation.method(
           #playIncorrectHit,
+          [index],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> playBreak() => (super.noSuchMethod(
+        Invocation.method(
+          #playBreak,
           [],
         ),
         returnValue: _i5.Future<void>.value(),
@@ -1348,9 +1561,19 @@ class MockAudioManager extends _i1.Mock implements _i33.AudioManager {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> playSwitchTarget() => (super.noSuchMethod(
+  _i5.Future<void> playPopup(_i40.GamePopup? popup) => (super.noSuchMethod(
         Invocation.method(
-          #playSwitchTarget,
+          #playPopup,
+          [popup],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> playReward() => (super.noSuchMethod(
+        Invocation.method(
+          #playReward,
           [],
         ),
         returnValue: _i5.Future<void>.value(),
@@ -1378,7 +1601,7 @@ class MockAudioPlayer extends _i1.Mock implements _i4.AudioPlayer {
   @override
   String get playerId => (super.noSuchMethod(
         Invocation.getter(#playerId),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#playerId),
         ),
@@ -1708,7 +1931,7 @@ class MockAudioPlayer extends _i1.Mock implements _i4.AudioPlayer {
 
   @override
   _i5.Future<void> setSourceBytes(
-    _i32.Uint8List? bytes, {
+    _i38.Uint8List? bytes, {
     String? mimeType,
   }) =>
       (super.noSuchMethod(
@@ -1750,6 +1973,277 @@ class MockAudioPlayer extends _i1.Mock implements _i4.AudioPlayer {
       ) as _i5.Future<void>);
 }
 
+/// A class which mocks [AppLifecycleListener].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAppLifecycleListener extends _i1.Mock
+    implements _i6.AppLifecycleListener {
+  MockAppLifecycleListener() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.WidgetsBinding get binding => (super.noSuchMethod(
+        Invocation.getter(#binding),
+        returnValue: _FakeWidgetsBinding_5(
+          this,
+          Invocation.getter(#binding),
+        ),
+      ) as _i6.WidgetsBinding);
+
+  @override
+  void dispose() => super.noSuchMethod(
+        Invocation.method(
+          #dispose,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  _i5.Future<_i9.AppExitResponse> didRequestAppExit() => (super.noSuchMethod(
+        Invocation.method(
+          #didRequestAppExit,
+          [],
+        ),
+        returnValue:
+            _i5.Future<_i9.AppExitResponse>.value(_i9.AppExitResponse.exit),
+      ) as _i5.Future<_i9.AppExitResponse>);
+
+  @override
+  void didChangeAppLifecycleState(_i9.AppLifecycleState? state) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #didChangeAppLifecycleState,
+          [state],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void debugFillProperties(_i7.DiagnosticPropertiesBuilder? properties) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #debugFillProperties,
+          [properties],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  String toString({_i7.DiagnosticLevel? minLevel = _i7.DiagnosticLevel.info}) =>
+      super.toString();
+
+  @override
+  _i5.Future<bool> didPopRoute() => (super.noSuchMethod(
+        Invocation.method(
+          #didPopRoute,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  bool handleStartBackGesture(_i41.PredictiveBackEvent? backEvent) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #handleStartBackGesture,
+          [backEvent],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  void handleUpdateBackGestureProgress(_i41.PredictiveBackEvent? backEvent) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #handleUpdateBackGestureProgress,
+          [backEvent],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void handleCommitBackGesture() => super.noSuchMethod(
+        Invocation.method(
+          #handleCommitBackGesture,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void handleCancelBackGesture() => super.noSuchMethod(
+        Invocation.method(
+          #handleCancelBackGesture,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void handleStatusBarTap() => super.noSuchMethod(
+        Invocation.method(
+          #handleStatusBarTap,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  _i5.Future<bool> didPushRoute(String? route) => (super.noSuchMethod(
+        Invocation.method(
+          #didPushRoute,
+          [route],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> didPushRouteInformation(
+          _i6.RouteInformation? routeInformation) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #didPushRouteInformation,
+          [routeInformation],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  void didChangeMetrics() => super.noSuchMethod(
+        Invocation.method(
+          #didChangeMetrics,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void didChangeTextScaleFactor() => super.noSuchMethod(
+        Invocation.method(
+          #didChangeTextScaleFactor,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void didChangePlatformBrightness() => super.noSuchMethod(
+        Invocation.method(
+          #didChangePlatformBrightness,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void didChangeLocales(List<_i9.Locale>? locales) => super.noSuchMethod(
+        Invocation.method(
+          #didChangeLocales,
+          [locales],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void didChangeViewFocus(_i9.ViewFocusEvent? event) => super.noSuchMethod(
+        Invocation.method(
+          #didChangeViewFocus,
+          [event],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void didHaveMemoryPressure() => super.noSuchMethod(
+        Invocation.method(
+          #didHaveMemoryPressure,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void didChangeAccessibilityFeatures() => super.noSuchMethod(
+        Invocation.method(
+          #didChangeAccessibilityFeatures,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  String toStringShort() => (super.noSuchMethod(
+        Invocation.method(
+          #toStringShort,
+          [],
+        ),
+        returnValue: _i37.dummyValue<String>(
+          this,
+          Invocation.method(
+            #toStringShort,
+            [],
+          ),
+        ),
+      ) as String);
+
+  @override
+  _i7.DiagnosticsNode toDiagnosticsNode({
+    String? name,
+    _i7.DiagnosticsTreeStyle? style,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #toDiagnosticsNode,
+          [],
+          {
+            #name: name,
+            #style: style,
+          },
+        ),
+        returnValue: _FakeDiagnosticsNode_6(
+          this,
+          Invocation.method(
+            #toDiagnosticsNode,
+            [],
+            {
+              #name: name,
+              #style: style,
+            },
+          ),
+        ),
+      ) as _i7.DiagnosticsNode);
+}
+
+/// A class which mocks [AppLifecycleWrapper].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAppLifecycleWrapper extends _i1.Mock
+    implements _i42.AppLifecycleWrapper {
+  MockAppLifecycleWrapper() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.AppLifecycleListener listen({required _i9.VoidCallback? onResume}) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #listen,
+          [],
+          {#onResume: onResume},
+        ),
+        returnValue: _FakeAppLifecycleListener_7(
+          this,
+          Invocation.method(
+            #listen,
+            [],
+            {#onResume: onResume},
+          ),
+        ),
+      ) as _i6.AppLifecycleListener);
+}
+
 /// A class which mocks [AudioPool].
 ///
 /// See the documentation for Mockito's code generation for more information.
@@ -1782,7 +2276,7 @@ class MockAudioPool extends _i1.Mock implements _i4.AudioPool {
   @override
   _i4.Source get source => (super.noSuchMethod(
         Invocation.getter(#source),
-        returnValue: _FakeSource_5(
+        returnValue: _FakeSource_8(
           this,
           Invocation.getter(#source),
         ),
@@ -1847,10 +2341,30 @@ class MockAudioPool extends _i1.Mock implements _i4.AudioPool {
       ) as _i5.Future<void>);
 }
 
+/// A class which mocks [AudioSessionWrapper].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAudioSessionWrapper extends _i1.Mock
+    implements _i43.AudioSessionWrapper {
+  MockAudioSessionWrapper() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<void> activate() => (super.noSuchMethod(
+        Invocation.method(
+          #activate,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+}
+
 /// A class which mocks [AudioPoolWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAudioPoolWrapper extends _i1.Mock implements _i34.AudioPoolWrapper {
+class MockAudioPoolWrapper extends _i1.Mock implements _i44.AudioPoolWrapper {
   MockAudioPoolWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -1877,7 +2391,7 @@ class MockAudioPoolWrapper extends _i1.Mock implements _i34.AudioPoolWrapper {
             #playerMode: playerMode,
           },
         ),
-        returnValue: _i5.Future<_i4.AudioPool>.value(_FakeAudioPool_6(
+        returnValue: _i5.Future<_i4.AudioPool>.value(_FakeAudioPool_9(
           this,
           Invocation.method(
             #create,
@@ -1898,37 +2412,37 @@ class MockAudioPoolWrapper extends _i1.Mock implements _i34.AudioPoolWrapper {
 /// A class which mocks [BannerAd].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockBannerAd extends _i1.Mock implements _i6.BannerAd {
+class MockBannerAd extends _i1.Mock implements _i8.BannerAd {
   MockBannerAd() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i6.AdRequest get request => (super.noSuchMethod(
+  _i8.AdRequest get request => (super.noSuchMethod(
         Invocation.getter(#request),
-        returnValue: _FakeAdRequest_7(
+        returnValue: _FakeAdRequest_10(
           this,
           Invocation.getter(#request),
         ),
-      ) as _i6.AdRequest);
+      ) as _i8.AdRequest);
 
   @override
-  _i6.AdSize get size => (super.noSuchMethod(
+  _i8.AdSize get size => (super.noSuchMethod(
         Invocation.getter(#size),
-        returnValue: _FakeAdSize_8(
+        returnValue: _FakeAdSize_11(
           this,
           Invocation.getter(#size),
         ),
-      ) as _i6.AdSize);
+      ) as _i8.AdSize);
 
   @override
-  _i6.BannerAdListener get listener => (super.noSuchMethod(
+  _i8.BannerAdListener get listener => (super.noSuchMethod(
         Invocation.getter(#listener),
-        returnValue: _FakeBannerAdListener_9(
+        returnValue: _FakeBannerAdListener_12(
           this,
           Invocation.getter(#listener),
         ),
-      ) as _i6.BannerAdListener);
+      ) as _i8.BannerAdListener);
 
   @override
   _i5.Future<bool> get isCollapsible => (super.noSuchMethod(
@@ -1939,14 +2453,14 @@ class MockBannerAd extends _i1.Mock implements _i6.BannerAd {
   @override
   String get adUnitId => (super.noSuchMethod(
         Invocation.getter(#adUnitId),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#adUnitId),
         ),
       ) as String);
 
   @override
-  set responseInfo(_i6.ResponseInfo? value) => super.noSuchMethod(
+  set responseInfo(_i8.ResponseInfo? value) => super.noSuchMethod(
         Invocation.setter(
           #responseInfo,
           value,
@@ -1971,13 +2485,13 @@ class MockBannerAd extends _i1.Mock implements _i6.BannerAd {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<_i6.AdSize?> getPlatformAdSize() => (super.noSuchMethod(
+  _i5.Future<_i8.AdSize?> getPlatformAdSize() => (super.noSuchMethod(
         Invocation.method(
           #getPlatformAdSize,
           [],
         ),
-        returnValue: _i5.Future<_i6.AdSize?>.value(),
-      ) as _i5.Future<_i6.AdSize?>);
+        returnValue: _i5.Future<_i8.AdSize?>.value(),
+      ) as _i5.Future<_i8.AdSize?>);
 
   @override
   _i5.Future<void> dispose() => (super.noSuchMethod(
@@ -1993,17 +2507,17 @@ class MockBannerAd extends _i1.Mock implements _i6.BannerAd {
 /// A class which mocks [BannerAdWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockBannerAdWrapper extends _i1.Mock implements _i35.BannerAdWrapper {
+class MockBannerAdWrapper extends _i1.Mock implements _i45.BannerAdWrapper {
   MockBannerAdWrapper() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i6.BannerAd newAd({
-    required _i6.AdSize? size,
+  _i8.BannerAd newAd({
+    required _i8.AdSize? size,
     required String? adUnitId,
-    required _i6.BannerAdListener? listener,
-    required _i6.AdRequest? request,
+    required _i8.BannerAdListener? listener,
+    required _i8.AdRequest? request,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2016,7 +2530,7 @@ class MockBannerAdWrapper extends _i1.Mock implements _i35.BannerAdWrapper {
             #request: request,
           },
         ),
-        returnValue: _FakeBannerAd_10(
+        returnValue: _FakeBannerAd_13(
           this,
           Invocation.method(
             #newAd,
@@ -2029,16 +2543,16 @@ class MockBannerAdWrapper extends _i1.Mock implements _i35.BannerAdWrapper {
             },
           ),
         ),
-      ) as _i6.BannerAd);
+      ) as _i8.BannerAd);
 
   @override
-  _i7.Widget newWidget({required _i6.AdWithView? ad}) => (super.noSuchMethod(
+  _i6.Widget newWidget({required _i8.AdWithView? ad}) => (super.noSuchMethod(
         Invocation.method(
           #newWidget,
           [],
           {#ad: ad},
         ),
-        returnValue: _FakeWidget_11(
+        returnValue: _FakeWidget_14(
           this,
           Invocation.method(
             #newWidget,
@@ -2046,7 +2560,7 @@ class MockBannerAdWrapper extends _i1.Mock implements _i35.BannerAdWrapper {
             {#ad: ad},
           ),
         ),
-      ) as _i7.Widget);
+      ) as _i6.Widget);
 }
 
 /// A class which mocks [Canvas].
@@ -2167,7 +2681,7 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
       );
 
   @override
-  void transform(_i32.Float64List? matrix4) => super.noSuchMethod(
+  void transform(_i38.Float64List? matrix4) => super.noSuchMethod(
         Invocation.method(
           #transform,
           [matrix4],
@@ -2176,13 +2690,13 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
       );
 
   @override
-  _i32.Float64List getTransform() => (super.noSuchMethod(
+  _i38.Float64List getTransform() => (super.noSuchMethod(
         Invocation.method(
           #getTransform,
           [],
         ),
-        returnValue: _i32.Float64List(0),
-      ) as _i32.Float64List);
+        returnValue: _i38.Float64List(0),
+      ) as _i38.Float64List);
 
   @override
   void clipRect(
@@ -2250,7 +2764,7 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
           #getLocalClipBounds,
           [],
         ),
-        returnValue: _FakeRect_12(
+        returnValue: _FakeRect_15(
           this,
           Invocation.method(
             #getLocalClipBounds,
@@ -2265,7 +2779,7 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
           #getDestinationClipBounds,
           [],
         ),
-        returnValue: _FakeRect_12(
+        returnValue: _FakeRect_15(
           this,
           Invocation.method(
             #getDestinationClipBounds,
@@ -2559,7 +3073,7 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
   @override
   void drawRawPoints(
     _i9.PointMode? pointMode,
-    _i32.Float32List? points,
+    _i38.Float32List? points,
     _i9.Paint? paint,
   ) =>
       super.noSuchMethod(
@@ -2621,9 +3135,9 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
   @override
   void drawRawAtlas(
     _i9.Image? atlas,
-    _i32.Float32List? rstTransforms,
-    _i32.Float32List? rects,
-    _i32.Int32List? colors,
+    _i38.Float32List? rstTransforms,
+    _i38.Float32List? rects,
+    _i38.Int32List? colors,
     _i9.BlendMode? blendMode,
     _i9.Rect? cullRect,
     _i9.Paint? paint,
@@ -2665,11 +3179,95 @@ class MockCanvas extends _i1.Mock implements _i9.Canvas {
       );
 }
 
+/// A class which mocks [CoinsManager].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockCoinsManager extends _i1.Mock implements _i46.CoinsManager {
+  MockCoinsManager() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Stream<String> get stream => (super.noSuchMethod(
+        Invocation.getter(#stream),
+        returnValue: _i5.Stream<String>.empty(),
+      ) as _i5.Stream<String>);
+
+  @override
+  int get balance => (super.noSuchMethod(
+        Invocation.getter(#balance),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  int withBonus(int? base) => (super.noSuchMethod(
+        Invocation.method(
+          #withBonus,
+          [base],
+        ),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  void earn(int? amount) => super.noSuchMethod(
+        Invocation.method(
+          #earn,
+          [amount],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void reset() => super.noSuchMethod(
+        Invocation.method(
+          #reset,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  bool isUnlocked(_i47.Unlockable? item) => (super.noSuchMethod(
+        Invocation.method(
+          #isUnlocked,
+          [item],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool canAfford(_i47.Unlockable? item) => (super.noSuchMethod(
+        Invocation.method(
+          #canAfford,
+          [item],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool canUnlockAny(Iterable<_i47.Unlockable>? items) => (super.noSuchMethod(
+        Invocation.method(
+          #canUnlockAny,
+          [items],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool unlock(_i47.Unlockable? item) => (super.noSuchMethod(
+        Invocation.method(
+          #unlock,
+          [item],
+        ),
+        returnValue: false,
+      ) as bool);
+}
+
 /// A class which mocks [CrashlyticsWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockCrashlyticsWrapper extends _i1.Mock
-    implements _i36.CrashlyticsWrapper {
+    implements _i48.CrashlyticsWrapper {
   MockCrashlyticsWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -2704,10 +3302,63 @@ class MockCrashlyticsWrapper extends _i1.Mock
       ) as _i5.Future<void>);
 }
 
+/// A class which mocks [DailyRewardManager].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockDailyRewardManager extends _i1.Mock
+    implements _i49.DailyRewardManager {
+  MockDailyRewardManager() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Stream<String> get stream => (super.noSuchMethod(
+        Invocation.getter(#stream),
+        returnValue: _i5.Stream<String>.empty(),
+      ) as _i5.Stream<String>);
+
+  @override
+  bool get isAvailable => (super.noSuchMethod(
+        Invocation.getter(#isAvailable),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  int get streakDay => (super.noSuchMethod(
+        Invocation.getter(#streakDay),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  int get nextStreakDay => (super.noSuchMethod(
+        Invocation.getter(#nextStreakDay),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  int coinsForStreakDay(int? day) => (super.noSuchMethod(
+        Invocation.method(
+          #coinsForStreakDay,
+          [day],
+        ),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  int claim({int? multiplier = 1}) => (super.noSuchMethod(
+        Invocation.method(
+          #claim,
+          [],
+          {#multiplier: multiplier},
+        ),
+        returnValue: 0,
+      ) as int);
+}
+
 /// A class which mocks [TapdGame].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
+class MockTapdGame extends _i1.Mock implements _i32.TapdGame {
   MockTapdGame() {
     _i1.throwOnMissingStub(this);
   }
@@ -2715,7 +3366,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i10.TapdWorld get world => (super.noSuchMethod(
         Invocation.getter(#world),
-        returnValue: _FakeTapdWorld_13(
+        returnValue: _FakeTapdWorld_16(
           this,
           Invocation.getter(#world),
         ),
@@ -2724,7 +3375,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i11.CameraComponent get camera => (super.noSuchMethod(
         Invocation.getter(#camera),
-        returnValue: _FakeCameraComponent_14(
+        returnValue: _FakeCameraComponent_17(
           this,
           Invocation.getter(#camera),
         ),
@@ -2740,7 +3391,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i12.Vector2 get size => (super.noSuchMethod(
         Invocation.getter(#size),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#size),
         ),
@@ -2848,7 +3499,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i12.ComponentSet get children => (super.noSuchMethod(
         Invocation.getter(#children),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.getter(#children),
         ),
@@ -2875,7 +3526,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i9.Color get debugColor => (super.noSuchMethod(
         Invocation.getter(#debugColor),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.getter(#debugColor),
         ),
@@ -2884,7 +3535,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i9.Paint get debugPaint => (super.noSuchMethod(
         Invocation.getter(#debugPaint),
-        returnValue: _i31.dummyValue<_i9.Paint>(
+        returnValue: _i37.dummyValue<_i9.Paint>(
           this,
           Invocation.getter(#debugPaint),
         ),
@@ -2893,7 +3544,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i12.TextPaint get debugTextPaint => (super.noSuchMethod(
         Invocation.getter(#debugTextPaint),
-        returnValue: _FakeTextPaint_18(
+        returnValue: _FakeTextPaint_21(
           this,
           Invocation.getter(#debugTextPaint),
         ),
@@ -2947,7 +3598,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i13.Images get images => (super.noSuchMethod(
         Invocation.getter(#images),
-        returnValue: _FakeImages_19(
+        returnValue: _FakeImages_22(
           this,
           Invocation.getter(#images),
         ),
@@ -2956,7 +3607,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i13.AssetsCache get assets => (super.noSuchMethod(
         Invocation.getter(#assets),
-        returnValue: _FakeAssetsCache_20(
+        returnValue: _FakeAssetsCache_23(
           this,
           Invocation.getter(#assets),
         ),
@@ -2965,7 +3616,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i14.GestureDetectorBuilder get gestureDetectors => (super.noSuchMethod(
         Invocation.getter(#gestureDetectors),
-        returnValue: _FakeGestureDetectorBuilder_21(
+        returnValue: _FakeGestureDetectorBuilder_24(
           this,
           Invocation.getter(#gestureDetectors),
         ),
@@ -2974,7 +3625,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i15.GameRenderBox get renderBox => (super.noSuchMethod(
         Invocation.getter(#renderBox),
-        returnValue: _FakeGameRenderBox_22(
+        returnValue: _FakeGameRenderBox_25(
           this,
           Invocation.getter(#renderBox),
         ),
@@ -2989,7 +3640,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i12.Vector2 get canvasSize => (super.noSuchMethod(
         Invocation.getter(#canvasSize),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#canvasSize),
         ),
@@ -3010,20 +3661,20 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
   @override
   _i16.OverlayManager get overlays => (super.noSuchMethod(
         Invocation.getter(#overlays),
-        returnValue: _FakeOverlayManager_23(
+        returnValue: _FakeOverlayManager_26(
           this,
           Invocation.getter(#overlays),
         ),
       ) as _i16.OverlayManager);
 
   @override
-  _i7.MouseCursor get mouseCursor => (super.noSuchMethod(
+  _i6.MouseCursor get mouseCursor => (super.noSuchMethod(
         Invocation.getter(#mouseCursor),
-        returnValue: _FakeMouseCursor_24(
+        returnValue: _FakeMouseCursor_27(
           this,
           Invocation.getter(#mouseCursor),
         ),
-      ) as _i7.MouseCursor);
+      ) as _i6.MouseCursor);
 
   @override
   List<_i9.VoidCallback> get gameStateListeners => (super.noSuchMethod(
@@ -3050,7 +3701,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
       );
 
   @override
-  set mouseDetector(void Function(_i37.PointerHoverEvent)? newMouseDetector) =>
+  set mouseDetector(void Function(_i50.PointerHoverEvent)? newMouseDetector) =>
       super.noSuchMethod(
         Invocation.setter(
           #mouseDetector,
@@ -3069,7 +3720,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
       );
 
   @override
-  set mouseCursor(_i7.MouseCursor? value) => super.noSuchMethod(
+  set mouseCursor(_i6.MouseCursor? value) => super.noSuchMethod(
         Invocation.setter(
           #mouseCursor,
           value,
@@ -3083,7 +3734,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
           #backgroundColor,
           [],
         ),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.method(
             #backgroundColor,
@@ -3190,7 +3841,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
           #componentsNotifier,
           [],
         ),
-        returnValue: _FakeComponentsNotifier_25<T>(
+        returnValue: _FakeComponentsNotifier_28<T>(
           this,
           Invocation.method(
             #componentsNotifier,
@@ -3396,7 +4047,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
           #createComponentSet,
           [],
         ),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.method(
             #createComponentSet,
@@ -3620,36 +4271,36 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i51.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventRemove(
+  _i51.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventMove(
+  _i51.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
   void setLoaded() => super.noSuchMethod(
@@ -3698,7 +4349,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
 
   @override
   void attach(
-    _i39.PipelineOwner? owner,
+    _i52.PipelineOwner? owner,
     _i15.GameRenderBox? gameRenderBox,
   ) =>
       super.noSuchMethod(
@@ -3755,7 +4406,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
           #convertGlobalToLocalCoordinate,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #convertGlobalToLocalCoordinate,
@@ -3771,7 +4422,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
           #convertLocalToGlobalCoordinate,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #convertLocalToGlobalCoordinate,
@@ -3795,7 +4446,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
             #srcPosition: srcPosition,
           },
         ),
-        returnValue: _i5.Future<_i12.Sprite>.value(_FakeSprite_26(
+        returnValue: _i5.Future<_i12.Sprite>.value(_FakeSprite_29(
           this,
           Invocation.method(
             #loadSprite,
@@ -3822,7 +4473,7 @@ class MockTapdGame extends _i1.Mock implements _i29.TapdGame {
           ],
         ),
         returnValue:
-            _i5.Future<_i12.SpriteAnimation>.value(_FakeSpriteAnimation_27(
+            _i5.Future<_i12.SpriteAnimation>.value(_FakeSpriteAnimation_30(
           this,
           Invocation.method(
             #loadSpriteAnimation,
@@ -3884,13 +4535,13 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   }
 
   @override
-  _i8.ValueNotifier<int?> get fps => (super.noSuchMethod(
+  _i7.ValueNotifier<int?> get fps => (super.noSuchMethod(
         Invocation.getter(#fps),
-        returnValue: _FakeValueNotifier_28<int?>(
+        returnValue: _FakeValueNotifier_31<int?>(
           this,
           Invocation.getter(#fps),
         ),
-      ) as _i8.ValueNotifier<int?>);
+      ) as _i7.ValueNotifier<int?>);
 
   @override
   bool get shouldShowNewHighScore => (super.noSuchMethod(
@@ -3899,13 +4550,61 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
       ) as bool);
 
   @override
-  _i8.ValueNotifier<int> get continueSecondsLeft => (super.noSuchMethod(
+  bool get didContinueAdFail => (super.noSuchMethod(
+        Invocation.getter(#didContinueAdFail),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  _i7.ValueNotifier<int> get continueSecondsLeft => (super.noSuchMethod(
         Invocation.getter(#continueSecondsLeft),
-        returnValue: _FakeValueNotifier_28<int>(
+        returnValue: _FakeValueNotifier_31<int>(
           this,
           Invocation.getter(#continueSecondsLeft),
         ),
-      ) as _i8.ValueNotifier<int>);
+      ) as _i7.ValueNotifier<int>);
+
+  @override
+  int get bestAtStart => (super.noSuchMethod(
+        Invocation.getter(#bestAtStart),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  _i30.Difficulty get runDifficulty => (super.noSuchMethod(
+        Invocation.getter(#runDifficulty),
+        returnValue: _i30.Difficulty.veryEasy,
+      ) as _i30.Difficulty);
+
+  @override
+  _i5.Stream<_i40.GamePopup> get popups => (super.noSuchMethod(
+        Invocation.getter(#popups),
+        returnValue: _i5.Stream<_i40.GamePopup>.empty(),
+      ) as _i5.Stream<_i40.GamePopup>);
+
+  @override
+  int get runCoins => (super.noSuchMethod(
+        Invocation.getter(#runCoins),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  bool get didDoubleRunCoins => (super.noSuchMethod(
+        Invocation.getter(#didDoubleRunCoins),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get didGetAdFreeBonus => (super.noSuchMethod(
+        Invocation.getter(#didGetAdFreeBonus),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  bool get canDoubleRunCoins => (super.noSuchMethod(
+        Invocation.getter(#canDoubleRunCoins),
+        returnValue: false,
+      ) as bool);
 
   @override
   double get speed => (super.noSuchMethod(
@@ -3916,7 +4615,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i17.TargetColor get color => (super.noSuchMethod(
         Invocation.getter(#color),
-        returnValue: _FakeTargetColor_29(
+        returnValue: _FakeTargetColor_32(
           this,
           Invocation.getter(#color),
         ),
@@ -3938,6 +4637,15 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   set shouldShowNewHighScore(bool? value) => super.noSuchMethod(
         Invocation.setter(
           #shouldShowNewHighScore,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set didContinueAdFail(bool? value) => super.noSuchMethod(
+        Invocation.setter(
+          #didContinueAdFail,
           value,
         ),
         returnValueForMissingStub: null,
@@ -4018,7 +4726,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i12.ComponentSet get children => (super.noSuchMethod(
         Invocation.getter(#children),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.getter(#children),
         ),
@@ -4045,7 +4753,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i9.Color get debugColor => (super.noSuchMethod(
         Invocation.getter(#debugColor),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.getter(#debugColor),
         ),
@@ -4054,7 +4762,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i9.Paint get debugPaint => (super.noSuchMethod(
         Invocation.getter(#debugPaint),
-        returnValue: _i31.dummyValue<_i9.Paint>(
+        returnValue: _i37.dummyValue<_i9.Paint>(
           this,
           Invocation.getter(#debugPaint),
         ),
@@ -4063,7 +4771,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i12.TextPaint get debugTextPaint => (super.noSuchMethod(
         Invocation.getter(#debugTextPaint),
-        returnValue: _FakeTextPaint_18(
+        returnValue: _FakeTextPaint_21(
           this,
           Invocation.getter(#debugTextPaint),
         ),
@@ -4117,7 +4825,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i18.FlameGame<_i11.World> get game => (super.noSuchMethod(
         Invocation.getter(#game),
-        returnValue: _FakeFlameGame_30<_i11.World>(
+        returnValue: _FakeFlameGame_33<_i11.World>(
           this,
           Invocation.getter(#game),
         ),
@@ -4126,7 +4834,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   @override
   _i18.FlameGame<_i11.World> get gameRef => (super.noSuchMethod(
         Invocation.getter(#gameRef),
-        returnValue: _FakeFlameGame_30<_i11.World>(
+        returnValue: _FakeFlameGame_33<_i11.World>(
           this,
           Invocation.getter(#gameRef),
         ),
@@ -4160,6 +4868,15 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
       );
 
   @override
+  void onRemove() => super.noSuchMethod(
+        Invocation.method(
+          #onRemove,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
   void handleTargetHit({required bool? isCorrect}) => super.noSuchMethod(
         Invocation.method(
           #handleTargetHit,
@@ -4171,8 +4888,8 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
 
   @override
   void handleTargetMissed(
-    _i40.Target? target,
-    _i41.TargetBoard? board,
+    _i53.Target? target,
+    _i54.TargetBoard? board,
   ) =>
       super.noSuchMethod(
         Invocation.method(
@@ -4207,6 +4924,15 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   void continueRun() => super.noSuchMethod(
         Invocation.method(
           #continueRun,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void doubleRunCoins() => super.noSuchMethod(
+        Invocation.method(
+          #doubleRunCoins,
           [],
         ),
         returnValueForMissingStub: null,
@@ -4268,7 +4994,7 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
           #createComponentSet,
           [],
         ),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.method(
             #createComponentSet,
@@ -4349,15 +5075,6 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
   void onMount() => super.noSuchMethod(
         Invocation.method(
           #onMount,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void onRemove() => super.noSuchMethod(
-        Invocation.method(
-          #onRemove,
           [],
         ),
         returnValueForMissingStub: null,
@@ -4519,36 +5236,36 @@ class MockTapdWorld extends _i1.Mock implements _i10.TapdWorld {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i51.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventRemove(
+  _i51.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventMove(
+  _i51.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -4663,7 +5380,7 @@ class MockComponentsNotifier<T extends _i12.Component> extends _i1.Mock
       );
 
   @override
-  void addListener(_i42.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i55.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #addListener,
           [listener],
@@ -4672,7 +5389,7 @@ class MockComponentsNotifier<T extends _i12.Component> extends _i1.Mock
       );
 
   @override
-  void removeListener(_i42.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i55.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #removeListener,
           [listener],
@@ -4702,7 +5419,7 @@ class MockComponentsNotifier<T extends _i12.Component> extends _i1.Mock
 /// A class which mocks [ConnectionWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockConnectionWrapper extends _i1.Mock implements _i43.ConnectionWrapper {
+class MockConnectionWrapper extends _i1.Mock implements _i56.ConnectionWrapper {
   MockConnectionWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -4730,7 +5447,7 @@ class MockConfettiController extends _i1.Mock
   @override
   Duration get duration => (super.noSuchMethod(
         Invocation.getter(#duration),
-        returnValue: _FakeDuration_31(
+        returnValue: _FakeDuration_34(
           this,
           Invocation.getter(#duration),
         ),
@@ -4776,7 +5493,7 @@ class MockConfettiController extends _i1.Mock
       );
 
   @override
-  void addListener(_i42.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i55.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #addListener,
           [listener],
@@ -4785,7 +5502,7 @@ class MockConfettiController extends _i1.Mock
       );
 
   @override
-  void removeListener(_i42.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i55.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #removeListener,
           [listener],
@@ -4815,7 +5532,7 @@ class MockConfettiController extends _i1.Mock
 /// A class which mocks [ConfettiWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockConfettiWrapper extends _i1.Mock implements _i44.ConfettiWrapper {
+class MockConfettiWrapper extends _i1.Mock implements _i57.ConfettiWrapper {
   MockConfettiWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -4829,7 +5546,7 @@ class MockConfettiWrapper extends _i1.Mock implements _i44.ConfettiWrapper {
           [],
           {#duration: duration},
         ),
-        returnValue: _FakeConfettiController_32(
+        returnValue: _FakeConfettiController_35(
           this,
           Invocation.method(
             #newConfettiController,
@@ -4843,7 +5560,7 @@ class MockConfettiWrapper extends _i1.Mock implements _i44.ConfettiWrapper {
 /// A class which mocks [CustomerInfo].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockCustomerInfo extends _i1.Mock implements _i25.CustomerInfo {
+class MockCustomerInfo extends _i1.Mock implements _i26.CustomerInfo {
   MockCustomerInfo() {
     _i1.throwOnMissingStub(this);
   }
@@ -4851,7 +5568,7 @@ class MockCustomerInfo extends _i1.Mock implements _i25.CustomerInfo {
   @override
   _i20.EntitlementInfos get entitlements => (super.noSuchMethod(
         Invocation.getter(#entitlements),
-        returnValue: _FakeEntitlementInfos_33(
+        returnValue: _FakeEntitlementInfos_36(
           this,
           Invocation.getter(#entitlements),
         ),
@@ -4876,16 +5593,16 @@ class MockCustomerInfo extends _i1.Mock implements _i25.CustomerInfo {
       ) as List<String>);
 
   @override
-  List<_i26.StoreTransaction> get nonSubscriptionTransactions =>
+  List<_i27.StoreTransaction> get nonSubscriptionTransactions =>
       (super.noSuchMethod(
         Invocation.getter(#nonSubscriptionTransactions),
-        returnValue: <_i26.StoreTransaction>[],
-      ) as List<_i26.StoreTransaction>);
+        returnValue: <_i27.StoreTransaction>[],
+      ) as List<_i27.StoreTransaction>);
 
   @override
   String get firstSeen => (super.noSuchMethod(
         Invocation.getter(#firstSeen),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#firstSeen),
         ),
@@ -4894,7 +5611,7 @@ class MockCustomerInfo extends _i1.Mock implements _i25.CustomerInfo {
   @override
   String get originalAppUserId => (super.noSuchMethod(
         Invocation.getter(#originalAppUserId),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#originalAppUserId),
         ),
@@ -4909,18 +5626,18 @@ class MockCustomerInfo extends _i1.Mock implements _i25.CustomerInfo {
   @override
   String get requestDate => (super.noSuchMethod(
         Invocation.getter(#requestDate),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#requestDate),
         ),
       ) as String);
 
   @override
-  Map<String, _i45.SubscriptionInfo> get subscriptionsByProductIdentifier =>
+  Map<String, _i58.SubscriptionInfo> get subscriptionsByProductIdentifier =>
       (super.noSuchMethod(
         Invocation.getter(#subscriptionsByProductIdentifier),
-        returnValue: <String, _i45.SubscriptionInfo>{},
-      ) as Map<String, _i45.SubscriptionInfo>);
+        returnValue: <String, _i58.SubscriptionInfo>{},
+      ) as Map<String, _i58.SubscriptionInfo>);
 
   @override
   List<Object?> get props => (super.noSuchMethod(
@@ -4932,7 +5649,7 @@ class MockCustomerInfo extends _i1.Mock implements _i25.CustomerInfo {
 /// A class which mocks [DeviceInfoWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockDeviceInfoWrapper extends _i1.Mock implements _i46.DeviceInfoWrapper {
+class MockDeviceInfoWrapper extends _i1.Mock implements _i59.DeviceInfoWrapper {
   MockDeviceInfoWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -4941,7 +5658,7 @@ class MockDeviceInfoWrapper extends _i1.Mock implements _i46.DeviceInfoWrapper {
   _i5.Future<_i2.AndroidDeviceInfo> get androidInfo => (super.noSuchMethod(
         Invocation.getter(#androidInfo),
         returnValue:
-            _i5.Future<_i2.AndroidDeviceInfo>.value(_FakeAndroidDeviceInfo_34(
+            _i5.Future<_i2.AndroidDeviceInfo>.value(_FakeAndroidDeviceInfo_37(
           this,
           Invocation.getter(#androidInfo),
         )),
@@ -4950,7 +5667,7 @@ class MockDeviceInfoWrapper extends _i1.Mock implements _i46.DeviceInfoWrapper {
   @override
   _i5.Future<_i2.IosDeviceInfo> get iosInfo => (super.noSuchMethod(
         Invocation.getter(#iosInfo),
-        returnValue: _i5.Future<_i2.IosDeviceInfo>.value(_FakeIosDeviceInfo_35(
+        returnValue: _i5.Future<_i2.IosDeviceInfo>.value(_FakeIosDeviceInfo_38(
           this,
           Invocation.getter(#iosInfo),
         )),
@@ -4960,20 +5677,20 @@ class MockDeviceInfoWrapper extends _i1.Mock implements _i46.DeviceInfoWrapper {
 /// A class which mocks [EmailManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockEmailManager extends _i1.Mock implements _i47.EmailManager {
+class MockEmailManager extends _i1.Mock implements _i60.EmailManager {
   MockEmailManager() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i5.Future<_i47.EmailSendResult> send({
+  _i5.Future<_i60.EmailSendResult> send({
     required String? appName,
     required String? replyToEmail,
     required String? replyToName,
     required String? subject,
     required String? text,
     required String? userMessage,
-    List<_i47.EmailAttachment>? attachments = const [],
+    List<_i60.EmailAttachment>? attachments = const [],
     bool? isSpamFilterEnabled = true,
   }) =>
       (super.noSuchMethod(
@@ -4992,14 +5709,14 @@ class MockEmailManager extends _i1.Mock implements _i47.EmailManager {
           },
         ),
         returnValue:
-            _i5.Future<_i47.EmailSendResult>.value(_i47.EmailSendResult.sent),
-      ) as _i5.Future<_i47.EmailSendResult>);
+            _i5.Future<_i60.EmailSendResult>.value(_i60.EmailSendResult.sent),
+      ) as _i5.Future<_i60.EmailSendResult>);
 }
 
 /// A class which mocks [EntitlementInfo].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
+class MockEntitlementInfo extends _i1.Mock implements _i22.EntitlementInfo {
   MockEntitlementInfo() {
     _i1.throwOnMissingStub(this);
   }
@@ -5007,7 +5724,7 @@ class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
   @override
   String get identifier => (super.noSuchMethod(
         Invocation.getter(#identifier),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
@@ -5028,7 +5745,7 @@ class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
   @override
   String get latestPurchaseDate => (super.noSuchMethod(
         Invocation.getter(#latestPurchaseDate),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#latestPurchaseDate),
         ),
@@ -5037,7 +5754,7 @@ class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
   @override
   String get originalPurchaseDate => (super.noSuchMethod(
         Invocation.getter(#originalPurchaseDate),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#originalPurchaseDate),
         ),
@@ -5046,7 +5763,7 @@ class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
   @override
   String get productIdentifier => (super.noSuchMethod(
         Invocation.getter(#productIdentifier),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#productIdentifier),
         ),
@@ -5059,28 +5776,28 @@ class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
       ) as bool);
 
   @override
-  _i21.OwnershipType get ownershipType => (super.noSuchMethod(
+  _i22.OwnershipType get ownershipType => (super.noSuchMethod(
         Invocation.getter(#ownershipType),
-        returnValue: _i21.OwnershipType.purchased,
-      ) as _i21.OwnershipType);
+        returnValue: _i22.OwnershipType.purchased,
+      ) as _i22.OwnershipType);
 
   @override
-  _i48.Store get store => (super.noSuchMethod(
+  _i61.Store get store => (super.noSuchMethod(
         Invocation.getter(#store),
-        returnValue: _i48.Store.appStore,
-      ) as _i48.Store);
+        returnValue: _i61.Store.appStore,
+      ) as _i61.Store);
 
   @override
-  _i21.PeriodType get periodType => (super.noSuchMethod(
+  _i22.PeriodType get periodType => (super.noSuchMethod(
         Invocation.getter(#periodType),
-        returnValue: _i21.PeriodType.intro,
-      ) as _i21.PeriodType);
+        returnValue: _i22.PeriodType.intro,
+      ) as _i22.PeriodType);
 
   @override
-  _i49.VerificationResult get verification => (super.noSuchMethod(
+  _i62.VerificationResult get verification => (super.noSuchMethod(
         Invocation.getter(#verification),
-        returnValue: _i49.VerificationResult.notRequested,
-      ) as _i49.VerificationResult);
+        returnValue: _i62.VerificationResult.notRequested,
+      ) as _i62.VerificationResult);
 
   @override
   List<Object?> get props => (super.noSuchMethod(
@@ -5092,22 +5809,22 @@ class MockEntitlementInfo extends _i1.Mock implements _i21.EntitlementInfo {
 /// A class which mocks [FgbgWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFgbgWrapper extends _i1.Mock implements _i50.FgbgWrapper {
+class MockFgbgWrapper extends _i1.Mock implements _i63.FgbgWrapper {
   MockFgbgWrapper() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i5.Stream<_i51.FGBGType> get stream => (super.noSuchMethod(
+  _i5.Stream<_i64.FGBGType> get stream => (super.noSuchMethod(
         Invocation.getter(#stream),
-        returnValue: _i5.Stream<_i51.FGBGType>.empty(),
-      ) as _i5.Stream<_i51.FGBGType>);
+        returnValue: _i5.Stream<_i64.FGBGType>.empty(),
+      ) as _i5.Stream<_i64.FGBGType>);
 }
 
 /// A class which mocks [FlameWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFlameWrapper extends _i1.Mock implements _i52.FlameWrapper {
+class MockFlameWrapper extends _i1.Mock implements _i65.FlameWrapper {
   MockFlameWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -5134,7 +5851,7 @@ class MockFlameWrapper extends _i1.Mock implements _i52.FlameWrapper {
 
   @override
   _i5.Future<void> setOrientations(
-          List<_i53.DeviceOrientation>? orientations) =>
+          List<_i41.DeviceOrientation>? orientations) =>
       (super.noSuchMethod(
         Invocation.method(
           #setOrientations,
@@ -5148,7 +5865,7 @@ class MockFlameWrapper extends _i1.Mock implements _i52.FlameWrapper {
 /// A class which mocks [FlameAudioWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFlameAudioWrapper extends _i1.Mock implements _i54.FlameAudioWrapper {
+class MockFlameAudioWrapper extends _i1.Mock implements _i66.FlameAudioWrapper {
   MockFlameAudioWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -5182,7 +5899,7 @@ class MockFlameAudioWrapper extends _i1.Mock implements _i54.FlameAudioWrapper {
           [file],
           {#volume: volume},
         ),
-        returnValue: _i5.Future<_i4.AudioPlayer>.value(_FakeAudioPlayer_36(
+        returnValue: _i5.Future<_i4.AudioPlayer>.value(_FakeAudioPlayer_39(
           this,
           Invocation.method(
             #loop,
@@ -5191,6 +5908,218 @@ class MockFlameAudioWrapper extends _i1.Mock implements _i54.FlameAudioWrapper {
           ),
         )),
       ) as _i5.Future<_i4.AudioPlayer>);
+}
+
+/// A class which mocks [FlutterLocalNotificationsPlugin].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockFlutterLocalNotificationsPlugin extends _i1.Mock
+    implements _i21.FlutterLocalNotificationsPlugin {
+  MockFlutterLocalNotificationsPlugin() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<bool?> initialize(
+    _i21.InitializationSettings? initializationSettings, {
+    _i21.DidReceiveNotificationResponseCallback?
+        onDidReceiveNotificationResponse,
+    _i21.DidReceiveBackgroundNotificationResponseCallback?
+        onDidReceiveBackgroundNotificationResponse,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #initialize,
+          [initializationSettings],
+          {
+            #onDidReceiveNotificationResponse: onDidReceiveNotificationResponse,
+            #onDidReceiveBackgroundNotificationResponse:
+                onDidReceiveBackgroundNotificationResponse,
+          },
+        ),
+        returnValue: _i5.Future<bool?>.value(),
+      ) as _i5.Future<bool?>);
+
+  @override
+  _i5.Future<_i21.NotificationAppLaunchDetails?>
+      getNotificationAppLaunchDetails() => (super.noSuchMethod(
+            Invocation.method(
+              #getNotificationAppLaunchDetails,
+              [],
+            ),
+            returnValue: _i5.Future<_i21.NotificationAppLaunchDetails?>.value(),
+          ) as _i5.Future<_i21.NotificationAppLaunchDetails?>);
+
+  @override
+  _i5.Future<void> show(
+    int? id,
+    String? title,
+    String? body,
+    _i21.NotificationDetails? notificationDetails, {
+    String? payload,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #show,
+          [
+            id,
+            title,
+            body,
+            notificationDetails,
+          ],
+          {#payload: payload},
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> cancel(
+    int? id, {
+    String? tag,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #cancel,
+          [id],
+          {#tag: tag},
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> cancelAll() => (super.noSuchMethod(
+        Invocation.method(
+          #cancelAll,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> cancelAllPendingNotifications() => (super.noSuchMethod(
+        Invocation.method(
+          #cancelAllPendingNotifications,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> zonedSchedule(
+    int? id,
+    String? title,
+    String? body,
+    _i33.TZDateTime? scheduledDate,
+    _i21.NotificationDetails? notificationDetails, {
+    required _i21.AndroidScheduleMode? androidScheduleMode,
+    String? payload,
+    _i21.DateTimeComponents? matchDateTimeComponents,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #zonedSchedule,
+          [
+            id,
+            title,
+            body,
+            scheduledDate,
+            notificationDetails,
+          ],
+          {
+            #androidScheduleMode: androidScheduleMode,
+            #payload: payload,
+            #matchDateTimeComponents: matchDateTimeComponents,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> periodicallyShow(
+    int? id,
+    String? title,
+    String? body,
+    _i21.RepeatInterval? repeatInterval,
+    _i21.NotificationDetails? notificationDetails, {
+    required _i21.AndroidScheduleMode? androidScheduleMode,
+    String? payload,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #periodicallyShow,
+          [
+            id,
+            title,
+            body,
+            repeatInterval,
+            notificationDetails,
+          ],
+          {
+            #androidScheduleMode: androidScheduleMode,
+            #payload: payload,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> periodicallyShowWithDuration(
+    int? id,
+    String? title,
+    String? body,
+    Duration? repeatDurationInterval,
+    _i21.NotificationDetails? notificationDetails, {
+    _i21.AndroidScheduleMode? androidScheduleMode =
+        _i21.AndroidScheduleMode.exact,
+    String? payload,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #periodicallyShowWithDuration,
+          [
+            id,
+            title,
+            body,
+            repeatDurationInterval,
+            notificationDetails,
+          ],
+          {
+            #androidScheduleMode: androidScheduleMode,
+            #payload: payload,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<List<_i21.PendingNotificationRequest>>
+      pendingNotificationRequests() => (super.noSuchMethod(
+            Invocation.method(
+              #pendingNotificationRequests,
+              [],
+            ),
+            returnValue:
+                _i5.Future<List<_i21.PendingNotificationRequest>>.value(
+                    <_i21.PendingNotificationRequest>[]),
+          ) as _i5.Future<List<_i21.PendingNotificationRequest>>);
+
+  @override
+  _i5.Future<List<_i21.ActiveNotification>> getActiveNotifications() =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getActiveNotifications,
+          [],
+        ),
+        returnValue: _i5.Future<List<_i21.ActiveNotification>>.value(
+            <_i21.ActiveNotification>[]),
+      ) as _i5.Future<List<_i21.ActiveNotification>>);
 }
 
 /// A class which mocks [FlutterView].
@@ -5210,7 +6139,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.PlatformDispatcher get platformDispatcher => (super.noSuchMethod(
         Invocation.getter(#platformDispatcher),
-        returnValue: _FakePlatformDispatcher_37(
+        returnValue: _FakePlatformDispatcher_40(
           this,
           Invocation.getter(#platformDispatcher),
         ),
@@ -5219,7 +6148,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.Display get display => (super.noSuchMethod(
         Invocation.getter(#display),
-        returnValue: _FakeDisplay_38(
+        returnValue: _FakeDisplay_41(
           this,
           Invocation.getter(#display),
         ),
@@ -5234,7 +6163,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.ViewConstraints get physicalConstraints => (super.noSuchMethod(
         Invocation.getter(#physicalConstraints),
-        returnValue: _FakeViewConstraints_39(
+        returnValue: _FakeViewConstraints_42(
           this,
           Invocation.getter(#physicalConstraints),
         ),
@@ -5243,7 +6172,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.Size get physicalSize => (super.noSuchMethod(
         Invocation.getter(#physicalSize),
-        returnValue: _FakeSize_40(
+        returnValue: _FakeSize_43(
           this,
           Invocation.getter(#physicalSize),
         ),
@@ -5252,7 +6181,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.ViewPadding get viewInsets => (super.noSuchMethod(
         Invocation.getter(#viewInsets),
-        returnValue: _FakeViewPadding_41(
+        returnValue: _FakeViewPadding_44(
           this,
           Invocation.getter(#viewInsets),
         ),
@@ -5261,7 +6190,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.ViewPadding get viewPadding => (super.noSuchMethod(
         Invocation.getter(#viewPadding),
-        returnValue: _FakeViewPadding_41(
+        returnValue: _FakeViewPadding_44(
           this,
           Invocation.getter(#viewPadding),
         ),
@@ -5270,7 +6199,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.ViewPadding get systemGestureInsets => (super.noSuchMethod(
         Invocation.getter(#systemGestureInsets),
-        returnValue: _FakeViewPadding_41(
+        returnValue: _FakeViewPadding_44(
           this,
           Invocation.getter(#systemGestureInsets),
         ),
@@ -5279,7 +6208,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.ViewPadding get padding => (super.noSuchMethod(
         Invocation.getter(#padding),
-        returnValue: _FakeViewPadding_41(
+        returnValue: _FakeViewPadding_44(
           this,
           Invocation.getter(#padding),
         ),
@@ -5288,7 +6217,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
   @override
   _i9.GestureSettings get gestureSettings => (super.noSuchMethod(
         Invocation.getter(#gestureSettings),
-        returnValue: _FakeGestureSettings_42(
+        returnValue: _FakeGestureSettings_45(
           this,
           Invocation.getter(#gestureSettings),
         ),
@@ -5328,7 +6257,7 @@ class MockFlutterView extends _i1.Mock implements _i9.FlutterView {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockInAppReviewWrapper extends _i1.Mock
-    implements _i55.InAppReviewWrapper {
+    implements _i67.InAppReviewWrapper {
   MockInAppReviewWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -5353,10 +6282,189 @@ class MockInAppReviewWrapper extends _i1.Mock
       ) as _i5.Future<void>);
 }
 
+/// A class which mocks [LocalNotificationsWrapper].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockLocalNotificationsWrapper extends _i1.Mock
+    implements _i68.LocalNotificationsWrapper {
+  MockLocalNotificationsWrapper() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i21.FlutterLocalNotificationsPlugin newInstance() => (super.noSuchMethod(
+        Invocation.method(
+          #newInstance,
+          [],
+        ),
+        returnValue: _FakeFlutterLocalNotificationsPlugin_46(
+          this,
+          Invocation.method(
+            #newInstance,
+            [],
+          ),
+        ),
+      ) as _i21.FlutterLocalNotificationsPlugin);
+}
+
+/// A class which mocks [NotificationManager].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockNotificationManager extends _i1.Mock
+    implements _i69.NotificationManager {
+  MockNotificationManager() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  List<_i21.DarwinNotificationCategory> get iosCategories =>
+      (super.noSuchMethod(
+        Invocation.getter(#iosCategories),
+        returnValue: <_i21.DarwinNotificationCategory>[],
+      ) as List<_i21.DarwinNotificationCategory>);
+
+  @override
+  set onDidReceiveNotificationResponse(_i9.VoidCallback? value) =>
+      super.noSuchMethod(
+        Invocation.setter(
+          #onDidReceiveNotificationResponse,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  _i5.Future<void> init() => (super.noSuchMethod(
+        Invocation.method(
+          #init,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<bool> setDailyRewardRemindersOn(
+    bool? isOn,
+    _i70.Strings? strings,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setDailyRewardRemindersOn,
+          [
+            isOn,
+            strings,
+          ],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<void> updateDailyRewardReminder(_i70.Strings? strings) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateDailyRewardReminder,
+          [strings],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<bool> requestPermissionIfNeeded({
+    _i6.BuildContext? context,
+    String? userDescription = '',
+    bool? showPermissionPage = true,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #requestPermissionIfNeeded,
+          [],
+          {
+            #context: context,
+            #userDescription: userDescription,
+            #showPermissionPage: showPermissionPage,
+          },
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<void> show({
+    required int? id,
+    String? title,
+    String? body,
+    _i21.NotificationDetails? details,
+    String? payload,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #show,
+          [],
+          {
+            #id: id,
+            #title: title,
+            #body: body,
+            #details: details,
+            #payload: payload,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> zonedSchedule({
+    required int? id,
+    String? title,
+    String? body,
+    required _i33.TZDateTime? scheduledDate,
+    required _i21.NotificationDetails? details,
+    required _i21.AndroidScheduleMode? androidScheduleMode,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #zonedSchedule,
+          [],
+          {
+            #id: id,
+            #title: title,
+            #body: body,
+            #scheduledDate: scheduledDate,
+            #details: details,
+            #androidScheduleMode: androidScheduleMode,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> cancel({required int? id}) => (super.noSuchMethod(
+        Invocation.method(
+          #cancel,
+          [],
+          {#id: id},
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> onSignOut() => (super.noSuchMethod(
+        Invocation.method(
+          #onSignOut,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+}
+
 /// A class which mocks [Offering].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockOffering extends _i1.Mock implements _i56.Offering {
+class MockOffering extends _i1.Mock implements _i71.Offering {
   MockOffering() {
     _i1.throwOnMissingStub(this);
   }
@@ -5364,7 +6472,7 @@ class MockOffering extends _i1.Mock implements _i56.Offering {
   @override
   String get identifier => (super.noSuchMethod(
         Invocation.getter(#identifier),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
@@ -5373,7 +6481,7 @@ class MockOffering extends _i1.Mock implements _i56.Offering {
   @override
   String get serverDescription => (super.noSuchMethod(
         Invocation.getter(#serverDescription),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#serverDescription),
         ),
@@ -5386,10 +6494,10 @@ class MockOffering extends _i1.Mock implements _i56.Offering {
       ) as Map<String, Object>);
 
   @override
-  List<_i57.Package> get availablePackages => (super.noSuchMethod(
+  List<_i72.Package> get availablePackages => (super.noSuchMethod(
         Invocation.getter(#availablePackages),
-        returnValue: <_i57.Package>[],
-      ) as List<_i57.Package>);
+        returnValue: <_i72.Package>[],
+      ) as List<_i72.Package>);
 
   @override
   List<Object?> get props => (super.noSuchMethod(
@@ -5398,26 +6506,26 @@ class MockOffering extends _i1.Mock implements _i56.Offering {
       ) as List<Object?>);
 
   @override
-  _i57.Package? getPackage(String? identifier) =>
+  _i72.Package? getPackage(String? identifier) =>
       (super.noSuchMethod(Invocation.method(
         #getPackage,
         [identifier],
-      )) as _i57.Package?);
+      )) as _i72.Package?);
 }
 
 /// A class which mocks [Offerings].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockOfferings extends _i1.Mock implements _i21.Offerings {
+class MockOfferings extends _i1.Mock implements _i22.Offerings {
   MockOfferings() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  Map<String, _i56.Offering> get all => (super.noSuchMethod(
+  Map<String, _i71.Offering> get all => (super.noSuchMethod(
         Invocation.getter(#all),
-        returnValue: <String, _i56.Offering>{},
-      ) as Map<String, _i56.Offering>);
+        returnValue: <String, _i71.Offering>{},
+      ) as Map<String, _i71.Offering>);
 
   @override
   List<Object?> get props => (super.noSuchMethod(
@@ -5426,18 +6534,18 @@ class MockOfferings extends _i1.Mock implements _i21.Offerings {
       ) as List<Object?>);
 
   @override
-  _i56.Offering? getOffering(String? identifier) =>
+  _i71.Offering? getOffering(String? identifier) =>
       (super.noSuchMethod(Invocation.method(
         #getOffering,
         [identifier],
-      )) as _i56.Offering?);
+      )) as _i71.Offering?);
 }
 
 /// A class which mocks [OrientationManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOrientationManager extends _i1.Mock
-    implements _i58.OrientationManager {
+    implements _i73.OrientationManager {
   MockOrientationManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -5449,7 +6557,7 @@ class MockOrientationManager extends _i1.Mock
       ) as _i5.Stream<dynamic>);
 
   @override
-  set orientation(_i7.Orientation? orientation) => super.noSuchMethod(
+  set orientation(_i6.Orientation? orientation) => super.noSuchMethod(
         Invocation.setter(
           #orientation,
           orientation,
@@ -5481,7 +6589,7 @@ class MockOrientationManager extends _i1.Mock
 /// A class which mocks [Package].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPackage extends _i1.Mock implements _i57.Package {
+class MockPackage extends _i1.Mock implements _i72.Package {
   MockPackage() {
     _i1.throwOnMissingStub(this);
   }
@@ -5489,36 +6597,36 @@ class MockPackage extends _i1.Mock implements _i57.Package {
   @override
   String get identifier => (super.noSuchMethod(
         Invocation.getter(#identifier),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
       ) as String);
 
   @override
-  _i57.PackageType get packageType => (super.noSuchMethod(
+  _i72.PackageType get packageType => (super.noSuchMethod(
         Invocation.getter(#packageType),
-        returnValue: _i57.PackageType.unknown,
-      ) as _i57.PackageType);
+        returnValue: _i72.PackageType.unknown,
+      ) as _i72.PackageType);
 
   @override
-  _i21.StoreProduct get storeProduct => (super.noSuchMethod(
+  _i22.StoreProduct get storeProduct => (super.noSuchMethod(
         Invocation.getter(#storeProduct),
-        returnValue: _FakeStoreProduct_43(
+        returnValue: _FakeStoreProduct_47(
           this,
           Invocation.getter(#storeProduct),
         ),
-      ) as _i21.StoreProduct);
+      ) as _i22.StoreProduct);
 
   @override
-  _i22.PresentedOfferingContext get presentedOfferingContext =>
+  _i23.PresentedOfferingContext get presentedOfferingContext =>
       (super.noSuchMethod(
         Invocation.getter(#presentedOfferingContext),
-        returnValue: _FakePresentedOfferingContext_44(
+        returnValue: _FakePresentedOfferingContext_48(
           this,
           Invocation.getter(#presentedOfferingContext),
         ),
-      ) as _i22.PresentedOfferingContext);
+      ) as _i23.PresentedOfferingContext);
 
   @override
   List<Object?> get props => (super.noSuchMethod(
@@ -5531,25 +6639,25 @@ class MockPackage extends _i1.Mock implements _i57.Package {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPackageInfoWrapper extends _i1.Mock
-    implements _i59.PackageInfoWrapper {
+    implements _i74.PackageInfoWrapper {
   MockPackageInfoWrapper() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i5.Future<_i23.PackageInfo> fromPlatform() => (super.noSuchMethod(
+  _i5.Future<_i24.PackageInfo> fromPlatform() => (super.noSuchMethod(
         Invocation.method(
           #fromPlatform,
           [],
         ),
-        returnValue: _i5.Future<_i23.PackageInfo>.value(_FakePackageInfo_45(
+        returnValue: _i5.Future<_i24.PackageInfo>.value(_FakePackageInfo_49(
           this,
           Invocation.method(
             #fromPlatform,
             [],
           ),
         )),
-      ) as _i5.Future<_i23.PackageInfo>);
+      ) as _i5.Future<_i24.PackageInfo>);
 }
 
 /// A class which mocks [PlatformDispatcher].
@@ -5576,7 +6684,7 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   _i9.AccessibilityFeatures get accessibilityFeatures => (super.noSuchMethod(
         Invocation.getter(#accessibilityFeatures),
-        returnValue: _FakeAccessibilityFeatures_46(
+        returnValue: _FakeAccessibilityFeatures_50(
           this,
           Invocation.getter(#accessibilityFeatures),
         ),
@@ -5585,7 +6693,7 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   _i9.Locale get locale => (super.noSuchMethod(
         Invocation.getter(#locale),
-        returnValue: _FakeLocale_47(
+        returnValue: _FakeLocale_51(
           this,
           Invocation.getter(#locale),
         ),
@@ -5600,7 +6708,7 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   String get initialLifecycleState => (super.noSuchMethod(
         Invocation.getter(#initialLifecycleState),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#initialLifecycleState),
         ),
@@ -5651,7 +6759,7 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   _i9.FrameData get frameData => (super.noSuchMethod(
         Invocation.getter(#frameData),
-        returnValue: _FakeFrameData_48(
+        returnValue: _FakeFrameData_52(
           this,
           Invocation.getter(#frameData),
         ),
@@ -5660,7 +6768,7 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   String get defaultRouteName => (super.noSuchMethod(
         Invocation.getter(#defaultRouteName),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#defaultRouteName),
         ),
@@ -5886,7 +6994,7 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   void sendPlatformMessage(
     String? name,
-    _i32.ByteData? data,
+    _i38.ByteData? data,
     _i9.PlatformMessageResponseCallback? callback,
   ) =>
       super.noSuchMethod(
@@ -5904,9 +7012,9 @@ class MockPlatformDispatcher extends _i1.Mock
   @override
   void sendPortPlatformMessage(
     String? name,
-    _i32.ByteData? data,
+    _i38.ByteData? data,
     int? identifier,
-    _i60.SendPort? port,
+    _i75.SendPort? port,
   ) =>
       super.noSuchMethod(
         Invocation.method(
@@ -6025,15 +7133,24 @@ class MockPlatformDispatcher extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPlatformDispatcherWrapper extends _i1.Mock
-    implements _i61.PlatformDispatcherWrapper {
+    implements _i76.PlatformDispatcherWrapper {
   MockPlatformDispatcherWrapper() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
+  _i9.AccessibilityFeatures get accessibilityFeatures => (super.noSuchMethod(
+        Invocation.getter(#accessibilityFeatures),
+        returnValue: _FakeAccessibilityFeatures_50(
+          this,
+          Invocation.getter(#accessibilityFeatures),
+        ),
+      ) as _i9.AccessibilityFeatures);
+
+  @override
   _i9.Size get displaySize => (super.noSuchMethod(
         Invocation.getter(#displaySize),
-        returnValue: _FakeSize_40(
+        returnValue: _FakeSize_43(
           this,
           Invocation.getter(#displaySize),
         ),
@@ -6049,7 +7166,7 @@ class MockPlatformDispatcherWrapper extends _i1.Mock
 /// A class which mocks [PlatformException].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPlatformException extends _i1.Mock implements _i53.PlatformException {
+class MockPlatformException extends _i1.Mock implements _i41.PlatformException {
   MockPlatformException() {
     _i1.throwOnMissingStub(this);
   }
@@ -6057,7 +7174,7 @@ class MockPlatformException extends _i1.Mock implements _i53.PlatformException {
   @override
   String get code => (super.noSuchMethod(
         Invocation.getter(#code),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#code),
         ),
@@ -6067,7 +7184,7 @@ class MockPlatformException extends _i1.Mock implements _i53.PlatformException {
 /// A class which mocks [PlatformWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPlatformWrapper extends _i1.Mock implements _i62.PlatformWrapper {
+class MockPlatformWrapper extends _i1.Mock implements _i77.PlatformWrapper {
   MockPlatformWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -6094,7 +7211,7 @@ class MockPlatformWrapper extends _i1.Mock implements _i62.PlatformWrapper {
 /// A class which mocks [PreferenceManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
+class MockPreferenceManager extends _i1.Mock implements _i78.PreferenceManager {
   MockPreferenceManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6106,16 +7223,16 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       ) as _i5.Stream<String>);
 
   @override
-  _i27.Difficulty get difficulty => (super.noSuchMethod(
+  _i30.Difficulty get difficulty => (super.noSuchMethod(
         Invocation.getter(#difficulty),
-        returnValue: _i27.Difficulty.veryEasy,
-      ) as _i27.Difficulty);
+        returnValue: _i30.Difficulty.veryEasy,
+      ) as _i30.Difficulty);
 
   @override
-  _i64.TargetPalette get targetPalette => (super.noSuchMethod(
+  _i79.TargetPalette get targetPalette => (super.noSuchMethod(
         Invocation.getter(#targetPalette),
-        returnValue: _i64.TargetPalette.standard,
-      ) as _i64.TargetPalette);
+        returnValue: _i79.TargetPalette.standard,
+      ) as _i79.TargetPalette);
 
   @override
   List<_i9.Color> get targetColors => (super.noSuchMethod(
@@ -6124,19 +7241,19 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       ) as List<_i9.Color>);
 
   @override
-  _i65.TargetType get targetType => (super.noSuchMethod(
+  _i80.TargetType get targetType => (super.noSuchMethod(
         Invocation.getter(#targetType),
-        returnValue: _i65.TargetType.colors,
-      ) as _i65.TargetType);
+        returnValue: _i80.TargetType.colors,
+      ) as _i80.TargetType);
 
   @override
-  _i24.TargetSkin get targetSkin => (super.noSuchMethod(
+  _i25.TargetSkin get targetSkin => (super.noSuchMethod(
         Invocation.getter(#targetSkin),
-        returnValue: _FakeTargetSkin_49(
+        returnValue: _FakeTargetSkin_53(
           this,
           Invocation.getter(#targetSkin),
         ),
-      ) as _i24.TargetSkin);
+      ) as _i25.TargetSkin);
 
   @override
   bool get isSoundOn => (super.noSuchMethod(
@@ -6157,10 +7274,22 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       ) as bool);
 
   @override
-  Map<int, _i27.DifficultyStats> get difficultyStats => (super.noSuchMethod(
+  Map<int, _i30.DifficultyStats> get difficultyStats => (super.noSuchMethod(
         Invocation.getter(#difficultyStats),
-        returnValue: <int, _i27.DifficultyStats>{},
-      ) as Map<int, _i27.DifficultyStats>);
+        returnValue: <int, _i30.DifficultyStats>{},
+      ) as Map<int, _i30.DifficultyStats>);
+
+  @override
+  int get coins => (super.noSuchMethod(
+        Invocation.getter(#coins),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  int get dailyRewardStreak => (super.noSuchMethod(
+        Invocation.getter(#dailyRewardStreak),
+        returnValue: 0,
+      ) as int);
 
   @override
   bool get didOnboard => (super.noSuchMethod(
@@ -6169,7 +7298,7 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       ) as bool);
 
   @override
-  set difficulty(_i27.Difficulty? value) => super.noSuchMethod(
+  set difficulty(_i30.Difficulty? value) => super.noSuchMethod(
         Invocation.setter(
           #difficulty,
           value,
@@ -6187,7 +7316,7 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       );
 
   @override
-  set targetType(_i65.TargetType? value) => super.noSuchMethod(
+  set targetType(_i80.TargetType? value) => super.noSuchMethod(
         Invocation.setter(
           #targetType,
           value,
@@ -6241,10 +7370,64 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       );
 
   @override
-  set difficultyStats(Map<int, _i27.DifficultyStats>? value) =>
+  set difficultyStats(Map<int, _i30.DifficultyStats>? value) =>
       super.noSuchMethod(
         Invocation.setter(
           #difficultyStats,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set coins(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #coins,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set dailyRewardDay(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #dailyRewardDay,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set dailyRewardTimestamp(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #dailyRewardTimestamp,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set rewardIntervalMinutes(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #rewardIntervalMinutes,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set dailyRewardStreak(int? value) => super.noSuchMethod(
+        Invocation.setter(
+          #dailyRewardStreak,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  set isDailyRewardRemindersOn(bool? value) => super.noSuchMethod(
+        Invocation.setter(
+          #isDailyRewardRemindersOn,
           value,
         ),
         returnValueForMissingStub: null,
@@ -6270,7 +7453,7 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       ) as _i5.Future<void>);
 
   @override
-  List<_i9.Color> colorsFor(_i64.TargetPalette? palette) => (super.noSuchMethod(
+  List<_i9.Color> colorsFor(_i79.TargetPalette? palette) => (super.noSuchMethod(
         Invocation.method(
           #colorsFor,
           [palette],
@@ -6279,7 +7462,7 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
       ) as List<_i9.Color>);
 
   @override
-  void selectTargetPalette(_i64.TargetPalette? palette) => super.noSuchMethod(
+  void selectTargetPalette(_i79.TargetPalette? palette) => super.noSuchMethod(
         Invocation.method(
           #selectTargetPalette,
           [palette],
@@ -6320,13 +7503,38 @@ class MockPreferenceManager extends _i1.Mock implements _i63.PreferenceManager {
         ),
         returnValueForMissingStub: null,
       );
+
+  @override
+  Set<int> unlockedIndexes(String? key) => (super.noSuchMethod(
+        Invocation.method(
+          #unlockedIndexes,
+          [key],
+        ),
+        returnValue: <int>{},
+      ) as Set<int>);
+
+  @override
+  void setUnlockedIndexes(
+    String? key,
+    Set<int>? value,
+  ) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #setUnlockedIndexes,
+          [
+            key,
+            value,
+          ],
+        ),
+        returnValueForMissingStub: null,
+      );
 }
 
 /// A class which mocks [PropertiesManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockLibPropertiesManager extends _i1.Mock
-    implements _i66.PropertiesManager {
+    implements _i81.PropertiesManager {
   MockLibPropertiesManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6334,7 +7542,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get clientSenderEmail => (super.noSuchMethod(
         Invocation.getter(#clientSenderEmail),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#clientSenderEmail),
         ),
@@ -6343,7 +7551,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get revenueCatGoogleApiKey => (super.noSuchMethod(
         Invocation.getter(#revenueCatGoogleApiKey),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#revenueCatGoogleApiKey),
         ),
@@ -6352,7 +7560,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get revenueCatAppleApiKey => (super.noSuchMethod(
         Invocation.getter(#revenueCatAppleApiKey),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#revenueCatAppleApiKey),
         ),
@@ -6361,7 +7569,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get supportEmail => (super.noSuchMethod(
         Invocation.getter(#supportEmail),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#supportEmail),
         ),
@@ -6370,7 +7578,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get mailjetApiKey => (super.noSuchMethod(
         Invocation.getter(#mailjetApiKey),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#mailjetApiKey),
         ),
@@ -6379,7 +7587,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get mailjetSecretKey => (super.noSuchMethod(
         Invocation.getter(#mailjetSecretKey),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#mailjetSecretKey),
         ),
@@ -6388,7 +7596,7 @@ class MockLibPropertiesManager extends _i1.Mock
   @override
   String get feedbackTemplate => (super.noSuchMethod(
         Invocation.getter(#feedbackTemplate),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#feedbackTemplate),
         ),
@@ -6410,7 +7618,7 @@ class MockLibPropertiesManager extends _i1.Mock
           #stringForKey,
           [key],
         ),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.method(
             #stringForKey,
@@ -6433,7 +7641,7 @@ class MockLibPropertiesManager extends _i1.Mock
 /// A class which mocks [PropertiesManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
+class MockPropertiesManager extends _i1.Mock implements _i82.PropertiesManager {
   MockPropertiesManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6441,7 +7649,7 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
   @override
   String get adRewardedUnitIdIos => (super.noSuchMethod(
         Invocation.getter(#adRewardedUnitIdIos),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#adRewardedUnitIdIos),
         ),
@@ -6450,7 +7658,7 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
   @override
   String get adRewardedUnitIdAndroid => (super.noSuchMethod(
         Invocation.getter(#adRewardedUnitIdAndroid),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#adRewardedUnitIdAndroid),
         ),
@@ -6459,7 +7667,7 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
   @override
   String get adBannerUnitIdIos => (super.noSuchMethod(
         Invocation.getter(#adBannerUnitIdIos),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#adBannerUnitIdIos),
         ),
@@ -6468,7 +7676,7 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
   @override
   String get adBannerUnitIdAndroid => (super.noSuchMethod(
         Invocation.getter(#adBannerUnitIdAndroid),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#adBannerUnitIdAndroid),
         ),
@@ -6477,7 +7685,7 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
   @override
   String get revenueCatKeyApple => (super.noSuchMethod(
         Invocation.getter(#revenueCatKeyApple),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#revenueCatKeyApple),
         ),
@@ -6486,7 +7694,7 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
   @override
   String get revenueCatKeyAndroid => (super.noSuchMethod(
         Invocation.getter(#revenueCatKeyAndroid),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#revenueCatKeyAndroid),
         ),
@@ -6506,28 +7714,28 @@ class MockPropertiesManager extends _i1.Mock implements _i67.PropertiesManager {
 /// A class which mocks [PurchaseResult].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPurchaseResult extends _i1.Mock implements _i21.PurchaseResult {
+class MockPurchaseResult extends _i1.Mock implements _i22.PurchaseResult {
   MockPurchaseResult() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i25.CustomerInfo get customerInfo => (super.noSuchMethod(
+  _i26.CustomerInfo get customerInfo => (super.noSuchMethod(
         Invocation.getter(#customerInfo),
-        returnValue: _FakeCustomerInfo_50(
+        returnValue: _FakeCustomerInfo_54(
           this,
           Invocation.getter(#customerInfo),
         ),
-      ) as _i25.CustomerInfo);
+      ) as _i26.CustomerInfo);
 
   @override
-  _i26.StoreTransaction get storeTransaction => (super.noSuchMethod(
+  _i27.StoreTransaction get storeTransaction => (super.noSuchMethod(
         Invocation.getter(#storeTransaction),
-        returnValue: _FakeStoreTransaction_51(
+        returnValue: _FakeStoreTransaction_55(
           this,
           Invocation.getter(#storeTransaction),
         ),
-      ) as _i26.StoreTransaction);
+      ) as _i27.StoreTransaction);
 
   @override
   List<Object> get props => (super.noSuchMethod(
@@ -6539,7 +7747,7 @@ class MockPurchaseResult extends _i1.Mock implements _i21.PurchaseResult {
 /// A class which mocks [PurchasesManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPurchasesManager extends _i1.Mock implements _i68.PurchasesManager {
+class MockPurchasesManager extends _i1.Mock implements _i83.PurchasesManager {
   MockPurchasesManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -6577,34 +7785,43 @@ class MockPurchasesManager extends _i1.Mock implements _i68.PurchasesManager {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<_i57.Package?> removeAdsPackage() => (super.noSuchMethod(
+  _i5.Future<bool> checkDeveloperAccess() => (super.noSuchMethod(
+        Invocation.method(
+          #checkDeveloperAccess,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<_i72.Package?> removeAdsPackage() => (super.noSuchMethod(
         Invocation.method(
           #removeAdsPackage,
           [],
         ),
-        returnValue: _i5.Future<_i57.Package?>.value(),
-      ) as _i5.Future<_i57.Package?>);
+        returnValue: _i5.Future<_i72.Package?>.value(),
+      ) as _i5.Future<_i72.Package?>);
 
   @override
-  _i5.Future<_i68.RemoveAdsResult> purchaseRemoveAds() => (super.noSuchMethod(
+  _i5.Future<_i83.RemoveAdsResult> purchaseRemoveAds() => (super.noSuchMethod(
         Invocation.method(
           #purchaseRemoveAds,
           [],
         ),
-        returnValue: _i5.Future<_i68.RemoveAdsResult>.value(
-            _i68.RemoveAdsResult.purchased),
-      ) as _i5.Future<_i68.RemoveAdsResult>);
+        returnValue: _i5.Future<_i83.RemoveAdsResult>.value(
+            _i83.RemoveAdsResult.purchased),
+      ) as _i5.Future<_i83.RemoveAdsResult>);
 
   @override
-  _i5.Future<_i68.RestorePurchasesResult> restorePurchases() =>
+  _i5.Future<_i83.RestorePurchasesResult> restorePurchases() =>
       (super.noSuchMethod(
         Invocation.method(
           #restorePurchases,
           [],
         ),
-        returnValue: _i5.Future<_i68.RestorePurchasesResult>.value(
-            _i68.RestorePurchasesResult.success),
-      ) as _i5.Future<_i68.RestorePurchasesResult>);
+        returnValue: _i5.Future<_i83.RestorePurchasesResult>.value(
+            _i83.RestorePurchasesResult.success),
+      ) as _i5.Future<_i83.RestorePurchasesResult>);
 
   @override
   _i5.Future<String> userId() => (super.noSuchMethod(
@@ -6612,7 +7829,7 @@ class MockPurchasesManager extends _i1.Mock implements _i68.PurchasesManager {
           #userId,
           [],
         ),
-        returnValue: _i5.Future<String>.value(_i31.dummyValue<String>(
+        returnValue: _i5.Future<String>.value(_i37.dummyValue<String>(
           this,
           Invocation.method(
             #userId,
@@ -6625,115 +7842,170 @@ class MockPurchasesManager extends _i1.Mock implements _i68.PurchasesManager {
 /// A class which mocks [PurchasesWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPurchasesWrapper extends _i1.Mock implements _i69.PurchasesWrapper {
+class MockPurchasesWrapper extends _i1.Mock implements _i84.PurchasesWrapper {
   MockPurchasesWrapper() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i5.Future<void> configure(_i21.PurchasesConfiguration? config) =>
-      (super.noSuchMethod(
+  _i5.Future<bool> get isAnonymous => (super.noSuchMethod(
+        Invocation.getter(#isAnonymous),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  void addCustomerInfoUpdateListener(
+          dynamic Function(_i26.CustomerInfo)? listener) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #addCustomerInfoUpdateListener,
+          [listener],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  _i5.Future<void> configure(String? apiKey) => (super.noSuchMethod(
         Invocation.method(
           #configure,
-          [config],
+          [apiKey],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setLogLevel(_i70.LogLevel? logLevel) => (super.noSuchMethod(
+  void setLogLevel(_i28.LogLevel? level) => super.noSuchMethod(
         Invocation.method(
           #setLogLevel,
-          [logLevel],
+          [level],
         ),
-        returnValue: _i5.Future<void>.value(),
-        returnValueForMissingStub: _i5.Future<void>.value(),
-      ) as _i5.Future<void>);
+        returnValueForMissingStub: null,
+      );
 
   @override
-  _i5.Future<_i21.Offerings> getOfferings() => (super.noSuchMethod(
+  _i5.Future<_i22.Offerings> getOfferings() => (super.noSuchMethod(
         Invocation.method(
           #getOfferings,
           [],
         ),
-        returnValue: _i5.Future<_i21.Offerings>.value(_FakeOfferings_52(
+        returnValue: _i5.Future<_i22.Offerings>.value(_FakeOfferings_56(
           this,
           Invocation.method(
             #getOfferings,
             [],
           ),
         )),
-      ) as _i5.Future<_i21.Offerings>);
+      ) as _i5.Future<_i22.Offerings>);
 
   @override
-  _i5.Future<_i25.CustomerInfo> getCustomerInfo() => (super.noSuchMethod(
+  _i5.Future<_i26.CustomerInfo> getCustomerInfo() => (super.noSuchMethod(
         Invocation.method(
           #getCustomerInfo,
           [],
         ),
-        returnValue: _i5.Future<_i25.CustomerInfo>.value(_FakeCustomerInfo_50(
+        returnValue: _i5.Future<_i26.CustomerInfo>.value(_FakeCustomerInfo_54(
           this,
           Invocation.method(
             #getCustomerInfo,
             [],
           ),
         )),
-      ) as _i5.Future<_i25.CustomerInfo>);
+      ) as _i5.Future<_i26.CustomerInfo>);
 
   @override
-  _i5.Future<_i21.PurchaseResult> purchase(_i21.PurchaseParams? params) =>
-      (super.noSuchMethod(
+  _i5.Future<void> invalidateCustomerInfoCache() => (super.noSuchMethod(
         Invocation.method(
-          #purchase,
-          [params],
+          #invalidateCustomerInfoCache,
+          [],
         ),
-        returnValue:
-            _i5.Future<_i21.PurchaseResult>.value(_FakePurchaseResult_53(
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<_i28.LogInResult> logIn(String? appUserId) => (super.noSuchMethod(
+        Invocation.method(
+          #logIn,
+          [appUserId],
+        ),
+        returnValue: _i5.Future<_i28.LogInResult>.value(_FakeLogInResult_57(
           this,
           Invocation.method(
-            #purchase,
-            [params],
+            #logIn,
+            [appUserId],
           ),
         )),
-      ) as _i5.Future<_i21.PurchaseResult>);
+      ) as _i5.Future<_i28.LogInResult>);
 
   @override
-  _i5.Future<_i25.CustomerInfo> restorePurchases() => (super.noSuchMethod(
+  _i5.Future<_i22.PurchaseResult> purchasePackage(_i72.Package? package) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #purchasePackage,
+          [package],
+        ),
+        returnValue:
+            _i5.Future<_i22.PurchaseResult>.value(_FakePurchaseResult_58(
+          this,
+          Invocation.method(
+            #purchasePackage,
+            [package],
+          ),
+        )),
+      ) as _i5.Future<_i22.PurchaseResult>);
+
+  @override
+  _i5.Future<_i26.CustomerInfo> logOut() => (super.noSuchMethod(
+        Invocation.method(
+          #logOut,
+          [],
+        ),
+        returnValue: _i5.Future<_i26.CustomerInfo>.value(_FakeCustomerInfo_54(
+          this,
+          Invocation.method(
+            #logOut,
+            [],
+          ),
+        )),
+      ) as _i5.Future<_i26.CustomerInfo>);
+
+  @override
+  _i5.Future<_i26.CustomerInfo> restorePurchases() => (super.noSuchMethod(
         Invocation.method(
           #restorePurchases,
           [],
         ),
-        returnValue: _i5.Future<_i25.CustomerInfo>.value(_FakeCustomerInfo_50(
+        returnValue: _i5.Future<_i26.CustomerInfo>.value(_FakeCustomerInfo_54(
           this,
           Invocation.method(
             #restorePurchases,
             [],
           ),
         )),
-      ) as _i5.Future<_i25.CustomerInfo>);
+      ) as _i5.Future<_i26.CustomerInfo>);
 }
 
 /// A class which mocks [RewardedAd].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
+class MockRewardedAd extends _i1.Mock implements _i8.RewardedAd {
   MockRewardedAd() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i6.RewardedAdLoadCallback get rewardedAdLoadCallback => (super.noSuchMethod(
+  _i8.RewardedAdLoadCallback get rewardedAdLoadCallback => (super.noSuchMethod(
         Invocation.getter(#rewardedAdLoadCallback),
-        returnValue: _FakeRewardedAdLoadCallback_54(
+        returnValue: _FakeRewardedAdLoadCallback_59(
           this,
           Invocation.getter(#rewardedAdLoadCallback),
         ),
-      ) as _i6.RewardedAdLoadCallback);
+      ) as _i8.RewardedAdLoadCallback);
 
   @override
   set fullScreenContentCallback(
-          _i6.FullScreenContentCallback<_i6.RewardedAd>? value) =>
+          _i8.FullScreenContentCallback<_i8.RewardedAd>? value) =>
       super.noSuchMethod(
         Invocation.setter(
           #fullScreenContentCallback,
@@ -6743,7 +8015,7 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
       );
 
   @override
-  set onUserEarnedRewardCallback(_i6.OnUserEarnedRewardCallback? value) =>
+  set onUserEarnedRewardCallback(_i8.OnUserEarnedRewardCallback? value) =>
       super.noSuchMethod(
         Invocation.setter(
           #onUserEarnedRewardCallback,
@@ -6753,7 +8025,7 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
       );
 
   @override
-  set onPaidEvent(_i6.OnPaidEventCallback? value) => super.noSuchMethod(
+  set onPaidEvent(_i8.OnPaidEventCallback? value) => super.noSuchMethod(
         Invocation.setter(
           #onPaidEvent,
           value,
@@ -6764,14 +8036,14 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
   @override
   String get adUnitId => (super.noSuchMethod(
         Invocation.getter(#adUnitId),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#adUnitId),
         ),
       ) as String);
 
   @override
-  set responseInfo(_i6.ResponseInfo? value) => super.noSuchMethod(
+  set responseInfo(_i8.ResponseInfo? value) => super.noSuchMethod(
         Invocation.setter(
           #responseInfo,
           value,
@@ -6781,7 +8053,7 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
 
   @override
   _i5.Future<void> show(
-          {required _i6.OnUserEarnedRewardCallback? onUserEarnedReward}) =>
+          {required _i8.OnUserEarnedRewardCallback? onUserEarnedReward}) =>
       (super.noSuchMethod(
         Invocation.method(
           #show,
@@ -6794,7 +8066,7 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
 
   @override
   _i5.Future<void> setServerSideOptions(
-          _i6.ServerSideVerificationOptions? options) =>
+          _i8.ServerSideVerificationOptions? options) =>
       (super.noSuchMethod(
         Invocation.method(
           #setServerSideOptions,
@@ -6829,7 +8101,7 @@ class MockRewardedAd extends _i1.Mock implements _i6.RewardedAd {
 /// A class which mocks [RewardedAdWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockRewardedAdWrapper extends _i1.Mock implements _i71.RewardedAdWrapper {
+class MockRewardedAdWrapper extends _i1.Mock implements _i85.RewardedAdWrapper {
   MockRewardedAdWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -6837,8 +8109,8 @@ class MockRewardedAdWrapper extends _i1.Mock implements _i71.RewardedAdWrapper {
   @override
   _i5.Future<void> load({
     required String? adUnitId,
-    required _i6.AdRequest? request,
-    required _i6.RewardedAdLoadCallback? rewardedAdLoadCallback,
+    required _i8.AdRequest? request,
+    required _i8.RewardedAdLoadCallback? rewardedAdLoadCallback,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -6858,7 +8130,7 @@ class MockRewardedAdWrapper extends _i1.Mock implements _i71.RewardedAdWrapper {
 /// A class which mocks [SharedPreferences].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockSharedPreferences extends _i1.Mock implements _i72.SharedPreferences {
+class MockSharedPreferences extends _i1.Mock implements _i86.SharedPreferences {
   MockSharedPreferences() {
     _i1.throwOnMissingStub(this);
   }
@@ -7036,10 +8308,50 @@ class MockSharedPreferences extends _i1.Mock implements _i72.SharedPreferences {
       ) as _i5.Future<void>);
 }
 
+/// A class which mocks [ShareWrapper].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockShareWrapper extends _i1.Mock implements _i87.ShareWrapper {
+  MockShareWrapper() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<_i29.ShareResult> share(
+    String? text, {
+    List<_i29.XFile>? files,
+    List<String>? fileNameOverrides,
+    _i9.Rect? sharePositionOrigin,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #share,
+          [text],
+          {
+            #files: files,
+            #fileNameOverrides: fileNameOverrides,
+            #sharePositionOrigin: sharePositionOrigin,
+          },
+        ),
+        returnValue: _i5.Future<_i29.ShareResult>.value(_FakeShareResult_60(
+          this,
+          Invocation.method(
+            #share,
+            [text],
+            {
+              #files: files,
+              #fileNameOverrides: fileNameOverrides,
+              #sharePositionOrigin: sharePositionOrigin,
+            },
+          ),
+        )),
+      ) as _i5.Future<_i29.ShareResult>);
+}
+
 /// A class which mocks [StatsManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockStatsManager extends _i1.Mock implements _i73.StatsManager {
+class MockStatsManager extends _i1.Mock implements _i88.StatsManager {
   MockStatsManager() {
     _i1.throwOnMissingStub(this);
   }
@@ -7051,13 +8363,13 @@ class MockStatsManager extends _i1.Mock implements _i73.StatsManager {
       ) as int);
 
   @override
-  _i27.DifficultyStats get currentDifficultyStats => (super.noSuchMethod(
+  _i30.DifficultyStats get currentDifficultyStats => (super.noSuchMethod(
         Invocation.getter(#currentDifficultyStats),
-        returnValue: _FakeDifficultyStats_55(
+        returnValue: _FakeDifficultyStats_61(
           this,
           Invocation.getter(#currentDifficultyStats),
         ),
-      ) as _i27.DifficultyStats);
+      ) as _i30.DifficultyStats);
 
   @override
   int get currentHighScore => (super.noSuchMethod(
@@ -7112,7 +8424,7 @@ class MockStatsManager extends _i1.Mock implements _i73.StatsManager {
 /// A class which mocks [StoreProduct].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
+class MockStoreProduct extends _i1.Mock implements _i22.StoreProduct {
   MockStoreProduct() {
     _i1.throwOnMissingStub(this);
   }
@@ -7120,7 +8432,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
   @override
   String get identifier => (super.noSuchMethod(
         Invocation.getter(#identifier),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
@@ -7129,7 +8441,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
   @override
   String get description => (super.noSuchMethod(
         Invocation.getter(#description),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#description),
         ),
@@ -7138,7 +8450,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
   @override
   String get title => (super.noSuchMethod(
         Invocation.getter(#title),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#title),
         ),
@@ -7153,7 +8465,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
   @override
   String get priceString => (super.noSuchMethod(
         Invocation.getter(#priceString),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#priceString),
         ),
@@ -7162,7 +8474,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
   @override
   String get currencyCode => (super.noSuchMethod(
         Invocation.getter(#currencyCode),
-        returnValue: _i31.dummyValue<String>(
+        returnValue: _i37.dummyValue<String>(
           this,
           Invocation.getter(#currencyCode),
         ),
@@ -7178,7 +8490,7 @@ class MockStoreProduct extends _i1.Mock implements _i21.StoreProduct {
 /// A class which mocks [TapDownEvent].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTapDownEvent extends _i1.Mock implements _i74.TapDownEvent {
+class MockTapDownEvent extends _i1.Mock implements _i89.TapDownEvent {
   MockTapDownEvent() {
     _i1.throwOnMissingStub(this);
   }
@@ -7198,7 +8510,7 @@ class MockTapDownEvent extends _i1.Mock implements _i74.TapDownEvent {
   @override
   _i12.Vector2 get devicePosition => (super.noSuchMethod(
         Invocation.getter(#devicePosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#devicePosition),
         ),
@@ -7207,7 +8519,7 @@ class MockTapDownEvent extends _i1.Mock implements _i74.TapDownEvent {
   @override
   _i12.Vector2 get canvasPosition => (super.noSuchMethod(
         Invocation.getter(#canvasPosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#canvasPosition),
         ),
@@ -7216,7 +8528,7 @@ class MockTapDownEvent extends _i1.Mock implements _i74.TapDownEvent {
   @override
   _i12.Vector2 get localPosition => (super.noSuchMethod(
         Invocation.getter(#localPosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#localPosition),
         ),
@@ -7309,7 +8621,7 @@ class MockTapDownEvent extends _i1.Mock implements _i74.TapDownEvent {
 /// A class which mocks [Target].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTarget extends _i1.Mock implements _i40.Target {
+class MockTarget extends _i1.Mock implements _i53.Target {
   MockTarget() {
     _i1.throwOnMissingStub(this);
   }
@@ -7317,7 +8629,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i17.TargetColor get color => (super.noSuchMethod(
         Invocation.getter(#color),
-        returnValue: _FakeTargetColor_29(
+        returnValue: _FakeTargetColor_32(
           this,
           Invocation.getter(#color),
         ),
@@ -7336,9 +8648,15 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       ) as bool);
 
   @override
+  bool get isBroken => (super.noSuchMethod(
+        Invocation.getter(#isBroken),
+        returnValue: false,
+      ) as bool);
+
+  @override
   _i18.Transform2D get transform => (super.noSuchMethod(
         Invocation.getter(#transform),
-        returnValue: _FakeTransform2D_56(
+        returnValue: _FakeTransform2D_62(
           this,
           Invocation.getter(#transform),
         ),
@@ -7351,18 +8669,18 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       ) as double);
 
   @override
-  _i28.Decorator get decorator => (super.noSuchMethod(
+  _i31.Decorator get decorator => (super.noSuchMethod(
         Invocation.getter(#decorator),
-        returnValue: _FakeDecorator_57(
+        returnValue: _FakeDecorator_63(
           this,
           Invocation.getter(#decorator),
         ),
-      ) as _i28.Decorator);
+      ) as _i31.Decorator);
 
   @override
   _i12.Matrix4 get transformMatrix => (super.noSuchMethod(
         Invocation.getter(#transformMatrix),
-        returnValue: _FakeMatrix4_58(
+        returnValue: _FakeMatrix4_64(
           this,
           Invocation.getter(#transformMatrix),
         ),
@@ -7371,7 +8689,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i18.NotifyingVector2 get position => (super.noSuchMethod(
         Invocation.getter(#position),
-        returnValue: _FakeNotifyingVector2_59(
+        returnValue: _FakeNotifyingVector2_65(
           this,
           Invocation.getter(#position),
         ),
@@ -7398,7 +8716,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i18.NotifyingVector2 get scale => (super.noSuchMethod(
         Invocation.getter(#scale),
-        returnValue: _FakeNotifyingVector2_59(
+        returnValue: _FakeNotifyingVector2_65(
           this,
           Invocation.getter(#scale),
         ),
@@ -7407,7 +8725,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Anchor get anchor => (super.noSuchMethod(
         Invocation.getter(#anchor),
-        returnValue: _FakeAnchor_60(
+        returnValue: _FakeAnchor_66(
           this,
           Invocation.getter(#anchor),
         ),
@@ -7416,7 +8734,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i18.NotifyingVector2 get size => (super.noSuchMethod(
         Invocation.getter(#size),
-        returnValue: _FakeNotifyingVector2_59(
+        returnValue: _FakeNotifyingVector2_65(
           this,
           Invocation.getter(#size),
         ),
@@ -7437,7 +8755,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get scaledSize => (super.noSuchMethod(
         Invocation.getter(#scaledSize),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#scaledSize),
         ),
@@ -7446,7 +8764,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get absoluteScaledSize => (super.noSuchMethod(
         Invocation.getter(#absoluteScaledSize),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteScaledSize),
         ),
@@ -7461,7 +8779,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get absoluteScale => (super.noSuchMethod(
         Invocation.getter(#absoluteScale),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteScale),
         ),
@@ -7470,7 +8788,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get topLeftPosition => (super.noSuchMethod(
         Invocation.getter(#topLeftPosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#topLeftPosition),
         ),
@@ -7479,7 +8797,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get center => (super.noSuchMethod(
         Invocation.getter(#center),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#center),
         ),
@@ -7488,7 +8806,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get absolutePosition => (super.noSuchMethod(
         Invocation.getter(#absolutePosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absolutePosition),
         ),
@@ -7497,7 +8815,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get absoluteTopLeftPosition => (super.noSuchMethod(
         Invocation.getter(#absoluteTopLeftPosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteTopLeftPosition),
         ),
@@ -7506,7 +8824,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.Vector2 get absoluteCenter => (super.noSuchMethod(
         Invocation.getter(#absoluteCenter),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteCenter),
         ),
@@ -7534,7 +8852,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       );
 
   @override
-  set decorator(_i28.Decorator? value) => super.noSuchMethod(
+  set decorator(_i31.Decorator? value) => super.noSuchMethod(
         Invocation.setter(
           #decorator,
           value,
@@ -7698,7 +9016,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.ComponentSet get children => (super.noSuchMethod(
         Invocation.getter(#children),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.getter(#children),
         ),
@@ -7725,7 +9043,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i9.Color get debugColor => (super.noSuchMethod(
         Invocation.getter(#debugColor),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.getter(#debugColor),
         ),
@@ -7734,7 +9052,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i9.Paint get debugPaint => (super.noSuchMethod(
         Invocation.getter(#debugPaint),
-        returnValue: _i31.dummyValue<_i9.Paint>(
+        returnValue: _i37.dummyValue<_i9.Paint>(
           this,
           Invocation.getter(#debugPaint),
         ),
@@ -7743,7 +9061,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i12.TextPaint get debugTextPaint => (super.noSuchMethod(
         Invocation.getter(#debugTextPaint),
-        returnValue: _FakeTextPaint_18(
+        returnValue: _FakeTextPaint_21(
           this,
           Invocation.getter(#debugTextPaint),
         ),
@@ -7795,25 +9113,25 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       );
 
   @override
-  _i29.TapdGame get game => (super.noSuchMethod(
+  _i32.TapdGame get game => (super.noSuchMethod(
         Invocation.getter(#game),
-        returnValue: _FakeTapdGame_61(
+        returnValue: _FakeTapdGame_67(
           this,
           Invocation.getter(#game),
         ),
-      ) as _i29.TapdGame);
+      ) as _i32.TapdGame);
 
   @override
-  _i29.TapdGame get gameRef => (super.noSuchMethod(
+  _i32.TapdGame get gameRef => (super.noSuchMethod(
         Invocation.getter(#gameRef),
-        returnValue: _FakeTapdGame_61(
+        returnValue: _FakeTapdGame_67(
           this,
           Invocation.getter(#gameRef),
         ),
-      ) as _i29.TapdGame);
+      ) as _i32.TapdGame);
 
   @override
-  set game(_i29.TapdGame? value) => super.noSuchMethod(
+  set game(_i32.TapdGame? value) => super.noSuchMethod(
         Invocation.setter(
           #game,
           value,
@@ -7824,7 +9142,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
   @override
   _i10.TapdWorld get world => (super.noSuchMethod(
         Invocation.getter(#world),
-        returnValue: _FakeTapdWorld_13(
+        returnValue: _FakeTapdWorld_16(
           this,
           Invocation.getter(#world),
         ),
@@ -7840,7 +9158,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       );
 
   @override
-  void onTapDown(_i74.TapDownEvent? event) => super.noSuchMethod(
+  void onTapDown(_i89.TapDownEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onTapDown,
           [event],
@@ -7958,7 +9276,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           [point],
           {#output: output},
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #parentToLocal,
@@ -7979,7 +9297,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           [point],
           {#output: output},
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #localToParent,
@@ -7995,7 +9313,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #positionOf,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #positionOf,
@@ -8010,7 +9328,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #positionOfAnchor,
           [anchor],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #positionOfAnchor,
@@ -8025,7 +9343,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #absolutePositionOf,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #absolutePositionOf,
@@ -8041,7 +9359,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #absolutePositionOfAnchor,
           [anchor],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #absolutePositionOfAnchor,
@@ -8056,7 +9374,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #toLocal,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #toLocal,
@@ -8071,7 +9389,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #absoluteToLocal,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #absoluteToLocal,
@@ -8149,7 +9467,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #toRect,
           [],
         ),
-        returnValue: _FakeRect_12(
+        returnValue: _FakeRect_15(
           this,
           Invocation.method(
             #toRect,
@@ -8164,7 +9482,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #toAbsoluteRect,
           [],
         ),
-        returnValue: _FakeRect_12(
+        returnValue: _FakeRect_15(
           this,
           Invocation.method(
             #toAbsoluteRect,
@@ -8188,7 +9506,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
           #createComponentSet,
           [],
         ),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.method(
             #createComponentSet,
@@ -8412,36 +9730,36 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i51.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventRemove(
+  _i51.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventMove(
+  _i51.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -8480,7 +9798,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       );
 
   @override
-  void onLongTapDown(_i74.TapDownEvent? event) => super.noSuchMethod(
+  void onLongTapDown(_i89.TapDownEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onLongTapDown,
           [event],
@@ -8489,7 +9807,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       );
 
   @override
-  void onTapUp(_i74.TapUpEvent? event) => super.noSuchMethod(
+  void onTapUp(_i89.TapUpEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onTapUp,
           [event],
@@ -8498,7 +9816,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
       );
 
   @override
-  void onTapCancel(_i74.TapCancelEvent? event) => super.noSuchMethod(
+  void onTapCancel(_i89.TapCancelEvent? event) => super.noSuchMethod(
         Invocation.method(
           #onTapCancel,
           [event],
@@ -8510,7 +9828,7 @@ class MockTarget extends _i1.Mock implements _i40.Target {
 /// A class which mocks [TargetBoard].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
+class MockTargetBoard extends _i1.Mock implements _i54.TargetBoard {
   MockTargetBoard() {
     _i1.throwOnMissingStub(this);
   }
@@ -8518,7 +9836,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.ComponentKey get otherBoardKey => (super.noSuchMethod(
         Invocation.getter(#otherBoardKey),
-        returnValue: _FakeComponentKey_62(
+        returnValue: _FakeComponentKey_68(
           this,
           Invocation.getter(#otherBoardKey),
         ),
@@ -8539,7 +9857,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i18.Transform2D get transform => (super.noSuchMethod(
         Invocation.getter(#transform),
-        returnValue: _FakeTransform2D_56(
+        returnValue: _FakeTransform2D_62(
           this,
           Invocation.getter(#transform),
         ),
@@ -8552,18 +9870,18 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
       ) as double);
 
   @override
-  _i28.Decorator get decorator => (super.noSuchMethod(
+  _i31.Decorator get decorator => (super.noSuchMethod(
         Invocation.getter(#decorator),
-        returnValue: _FakeDecorator_57(
+        returnValue: _FakeDecorator_63(
           this,
           Invocation.getter(#decorator),
         ),
-      ) as _i28.Decorator);
+      ) as _i31.Decorator);
 
   @override
   _i12.Matrix4 get transformMatrix => (super.noSuchMethod(
         Invocation.getter(#transformMatrix),
-        returnValue: _FakeMatrix4_58(
+        returnValue: _FakeMatrix4_64(
           this,
           Invocation.getter(#transformMatrix),
         ),
@@ -8572,7 +9890,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i18.NotifyingVector2 get position => (super.noSuchMethod(
         Invocation.getter(#position),
-        returnValue: _FakeNotifyingVector2_59(
+        returnValue: _FakeNotifyingVector2_65(
           this,
           Invocation.getter(#position),
         ),
@@ -8599,7 +9917,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i18.NotifyingVector2 get scale => (super.noSuchMethod(
         Invocation.getter(#scale),
-        returnValue: _FakeNotifyingVector2_59(
+        returnValue: _FakeNotifyingVector2_65(
           this,
           Invocation.getter(#scale),
         ),
@@ -8608,7 +9926,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Anchor get anchor => (super.noSuchMethod(
         Invocation.getter(#anchor),
-        returnValue: _FakeAnchor_60(
+        returnValue: _FakeAnchor_66(
           this,
           Invocation.getter(#anchor),
         ),
@@ -8617,7 +9935,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i18.NotifyingVector2 get size => (super.noSuchMethod(
         Invocation.getter(#size),
-        returnValue: _FakeNotifyingVector2_59(
+        returnValue: _FakeNotifyingVector2_65(
           this,
           Invocation.getter(#size),
         ),
@@ -8638,7 +9956,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get scaledSize => (super.noSuchMethod(
         Invocation.getter(#scaledSize),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#scaledSize),
         ),
@@ -8647,7 +9965,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get absoluteScaledSize => (super.noSuchMethod(
         Invocation.getter(#absoluteScaledSize),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteScaledSize),
         ),
@@ -8662,7 +9980,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get absoluteScale => (super.noSuchMethod(
         Invocation.getter(#absoluteScale),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteScale),
         ),
@@ -8671,7 +9989,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get topLeftPosition => (super.noSuchMethod(
         Invocation.getter(#topLeftPosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#topLeftPosition),
         ),
@@ -8680,7 +9998,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get center => (super.noSuchMethod(
         Invocation.getter(#center),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#center),
         ),
@@ -8689,7 +10007,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get absolutePosition => (super.noSuchMethod(
         Invocation.getter(#absolutePosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absolutePosition),
         ),
@@ -8698,7 +10016,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get absoluteTopLeftPosition => (super.noSuchMethod(
         Invocation.getter(#absoluteTopLeftPosition),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteTopLeftPosition),
         ),
@@ -8707,7 +10025,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.Vector2 get absoluteCenter => (super.noSuchMethod(
         Invocation.getter(#absoluteCenter),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#absoluteCenter),
         ),
@@ -8735,7 +10053,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
       );
 
   @override
-  set decorator(_i28.Decorator? value) => super.noSuchMethod(
+  set decorator(_i31.Decorator? value) => super.noSuchMethod(
         Invocation.setter(
           #decorator,
           value,
@@ -8899,7 +10217,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.ComponentSet get children => (super.noSuchMethod(
         Invocation.getter(#children),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.getter(#children),
         ),
@@ -8926,7 +10244,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i9.Color get debugColor => (super.noSuchMethod(
         Invocation.getter(#debugColor),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.getter(#debugColor),
         ),
@@ -8935,7 +10253,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i9.Paint get debugPaint => (super.noSuchMethod(
         Invocation.getter(#debugPaint),
-        returnValue: _i31.dummyValue<_i9.Paint>(
+        returnValue: _i37.dummyValue<_i9.Paint>(
           this,
           Invocation.getter(#debugPaint),
         ),
@@ -8944,7 +10262,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i12.TextPaint get debugTextPaint => (super.noSuchMethod(
         Invocation.getter(#debugTextPaint),
-        returnValue: _FakeTextPaint_18(
+        returnValue: _FakeTextPaint_21(
           this,
           Invocation.getter(#debugTextPaint),
         ),
@@ -8998,7 +10316,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i18.FlameGame<_i11.World> get game => (super.noSuchMethod(
         Invocation.getter(#game),
-        returnValue: _FakeFlameGame_30<_i11.World>(
+        returnValue: _FakeFlameGame_33<_i11.World>(
           this,
           Invocation.getter(#game),
         ),
@@ -9007,7 +10325,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i18.FlameGame<_i11.World> get gameRef => (super.noSuchMethod(
         Invocation.getter(#gameRef),
-        returnValue: _FakeFlameGame_30<_i11.World>(
+        returnValue: _FakeFlameGame_33<_i11.World>(
           this,
           Invocation.getter(#gameRef),
         ),
@@ -9025,7 +10343,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
   @override
   _i10.TapdWorld get world => (super.noSuchMethod(
         Invocation.getter(#world),
-        returnValue: _FakeTapdWorld_13(
+        returnValue: _FakeTapdWorld_16(
           this,
           Invocation.getter(#world),
         ),
@@ -9121,7 +10439,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           [point],
           {#output: output},
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #parentToLocal,
@@ -9142,7 +10460,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           [point],
           {#output: output},
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #localToParent,
@@ -9158,7 +10476,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #positionOf,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #positionOf,
@@ -9173,7 +10491,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #positionOfAnchor,
           [anchor],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #positionOfAnchor,
@@ -9188,7 +10506,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #absolutePositionOf,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #absolutePositionOf,
@@ -9204,7 +10522,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #absolutePositionOfAnchor,
           [anchor],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #absolutePositionOfAnchor,
@@ -9219,7 +10537,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #toLocal,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #toLocal,
@@ -9234,7 +10552,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #absoluteToLocal,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #absoluteToLocal,
@@ -9321,7 +10639,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #toRect,
           [],
         ),
-        returnValue: _FakeRect_12(
+        returnValue: _FakeRect_15(
           this,
           Invocation.method(
             #toRect,
@@ -9336,7 +10654,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #toAbsoluteRect,
           [],
         ),
-        returnValue: _FakeRect_12(
+        returnValue: _FakeRect_15(
           this,
           Invocation.method(
             #toAbsoluteRect,
@@ -9360,7 +10678,7 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
           #createComponentSet,
           [],
         ),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.method(
             #createComponentSet,
@@ -9584,36 +10902,36 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i51.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventRemove(
+  _i51.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventMove(
+  _i51.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -9655,10 +10973,16 @@ class MockTargetBoard extends _i1.Mock implements _i41.TargetBoard {
 /// A class which mocks [TargetSkin].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTargetSkin extends _i1.Mock implements _i24.TargetSkin {
+class MockTargetSkin extends _i1.Mock implements _i25.TargetSkin {
   MockTargetSkin() {
     _i1.throwOnMissingStub(this);
   }
+
+  @override
+  double get previewRadiusBonus => (super.noSuchMethod(
+        Invocation.getter(#previewRadiusBonus),
+        returnValue: 0.0,
+      ) as double);
 
   @override
   _i9.Color colorOf(int? index) => (super.noSuchMethod(
@@ -9666,7 +10990,7 @@ class MockTargetSkin extends _i1.Mock implements _i24.TargetSkin {
           #colorOf,
           [index],
         ),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.method(
             #colorOf,
@@ -9696,13 +11020,252 @@ class MockTargetSkin extends _i1.Mock implements _i24.TargetSkin {
         ),
         returnValueForMissingStub: null,
       );
+
+  @override
+  _i12.PositionComponent? hitEffect({
+    required int? index,
+    required double? radius,
+  }) =>
+      (super.noSuchMethod(Invocation.method(
+        #hitEffect,
+        [],
+        {
+          #index: index,
+          #radius: radius,
+        },
+      )) as _i12.PositionComponent?);
+
+  @override
+  _i12.PositionComponent? breakEffect({
+    required int? index,
+    required double? radius,
+  }) =>
+      (super.noSuchMethod(Invocation.method(
+        #breakEffect,
+        [],
+        {
+          #index: index,
+          #radius: radius,
+        },
+      )) as _i12.PositionComponent?);
+}
+
+/// A class which mocks [TimeManager].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockTimeManager extends _i1.Mock implements _i34.TimeManager {
+  MockTimeManager() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i33.TZDateTime get currentDateTime => (super.noSuchMethod(
+        Invocation.getter(#currentDateTime),
+        returnValue: _FakeTZDateTime_69(
+          this,
+          Invocation.getter(#currentDateTime),
+        ),
+      ) as _i33.TZDateTime);
+
+  @override
+  _i34.TimeZoneLocation get currentLocation => (super.noSuchMethod(
+        Invocation.getter(#currentLocation),
+        returnValue: _FakeTimeZoneLocation_70(
+          this,
+          Invocation.getter(#currentLocation),
+        ),
+      ) as _i34.TimeZoneLocation);
+
+  @override
+  _i35.TimeOfDay get currentTime => (super.noSuchMethod(
+        Invocation.getter(#currentTime),
+        returnValue: _FakeTimeOfDay_71(
+          this,
+          Invocation.getter(#currentTime),
+        ),
+      ) as _i35.TimeOfDay);
+
+  @override
+  int get currentTimestamp => (super.noSuchMethod(
+        Invocation.getter(#currentTimestamp),
+        returnValue: 0,
+      ) as int);
+
+  @override
+  String get currentTimeZone => (super.noSuchMethod(
+        Invocation.getter(#currentTimeZone),
+        returnValue: _i37.dummyValue<String>(
+          this,
+          Invocation.getter(#currentTimeZone),
+        ),
+      ) as String);
+
+  @override
+  _i5.Future<void> init() => (super.noSuchMethod(
+        Invocation.method(
+          #init,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  List<_i34.TimeZoneLocation> filteredLocations(
+    String? query, {
+    _i34.TimeZoneLocation? exclude,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #filteredLocations,
+          [query],
+          {#exclude: exclude},
+        ),
+        returnValue: <_i34.TimeZoneLocation>[],
+      ) as List<_i34.TimeZoneLocation>);
+
+  @override
+  _i33.TZDateTime dateTime(
+    int? timestamp, [
+    String? timeZone,
+  ]) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #dateTime,
+          [
+            timestamp,
+            timeZone,
+          ],
+        ),
+        returnValue: _FakeTZDateTime_69(
+          this,
+          Invocation.method(
+            #dateTime,
+            [
+              timestamp,
+              timeZone,
+            ],
+          ),
+        ),
+      ) as _i33.TZDateTime);
+
+  @override
+  _i33.TZDateTime dateTimeFromSeconds(
+    int? timestampSeconds, [
+    String? timeZone,
+  ]) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #dateTimeFromSeconds,
+          [
+            timestampSeconds,
+            timeZone,
+          ],
+        ),
+        returnValue: _FakeTZDateTime_69(
+          this,
+          Invocation.method(
+            #dateTimeFromSeconds,
+            [
+              timestampSeconds,
+              timeZone,
+            ],
+          ),
+        ),
+      ) as _i33.TZDateTime);
+
+  @override
+  _i33.TZDateTime dateTimeFromValues(
+    int? year, [
+    int? month = 1,
+    int? day = 1,
+    int? hour = 0,
+    int? minute = 0,
+    int? second = 0,
+    int? millisecond = 0,
+    int? microsecond = 0,
+    String? timeZone,
+  ]) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #dateTimeFromValues,
+          [
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+            millisecond,
+            microsecond,
+            timeZone,
+          ],
+        ),
+        returnValue: _FakeTZDateTime_69(
+          this,
+          Invocation.method(
+            #dateTimeFromValues,
+            [
+              year,
+              month,
+              day,
+              hour,
+              minute,
+              second,
+              millisecond,
+              microsecond,
+              timeZone,
+            ],
+          ),
+        ),
+      ) as _i33.TZDateTime);
+
+  @override
+  _i33.TZDateTime dateTimeToTz(DateTime? dateTime) => (super.noSuchMethod(
+        Invocation.method(
+          #dateTimeToTz,
+          [dateTime],
+        ),
+        returnValue: _FakeTZDateTime_69(
+          this,
+          Invocation.method(
+            #dateTimeToTz,
+            [dateTime],
+          ),
+        ),
+      ) as _i33.TZDateTime);
+
+  @override
+  _i33.TZDateTime now([String? timeZone]) => (super.noSuchMethod(
+        Invocation.method(
+          #now,
+          [timeZone],
+        ),
+        returnValue: _FakeTZDateTime_69(
+          this,
+          Invocation.method(
+            #now,
+            [timeZone],
+          ),
+        ),
+      ) as _i33.TZDateTime);
+
+  @override
+  _i5.Future<void> onSignOut() => (super.noSuchMethod(
+        Invocation.method(
+          #onSignOut,
+          [],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
 }
 
 /// A class which mocks [UrlLauncherWrapper].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockUrlLauncherWrapper extends _i1.Mock
-    implements _i75.UrlLauncherWrapper {
+    implements _i90.UrlLauncherWrapper {
   MockUrlLauncherWrapper() {
     _i1.throwOnMissingStub(this);
   }
@@ -9719,11 +11282,11 @@ class MockUrlLauncherWrapper extends _i1.Mock
   @override
   _i5.Future<bool> launch(
     String? url, {
-    _i76.LaunchMode? mode = _i76.LaunchMode.platformDefault,
-    _i76.WebViewConfiguration? webViewConfiguration =
-        const _i76.WebViewConfiguration(),
-    _i76.BrowserConfiguration? browserConfiguration =
-        const _i76.BrowserConfiguration(),
+    _i91.LaunchMode? mode = _i91.LaunchMode.platformDefault,
+    _i91.WebViewConfiguration? webViewConfiguration =
+        const _i91.WebViewConfiguration(),
+    _i91.BrowserConfiguration? browserConfiguration =
+        const _i91.BrowserConfiguration(),
     String? webOnlyWindowName,
   }) =>
       (super.noSuchMethod(
@@ -9752,7 +11315,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i18.Transform2D get transform => (super.noSuchMethod(
         Invocation.getter(#transform),
-        returnValue: _FakeTransform2D_56(
+        returnValue: _FakeTransform2D_62(
           this,
           Invocation.getter(#transform),
         ),
@@ -9761,7 +11324,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i12.Vector2 get position => (super.noSuchMethod(
         Invocation.getter(#position),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#position),
         ),
@@ -9770,7 +11333,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i12.Anchor get anchor => (super.noSuchMethod(
         Invocation.getter(#anchor),
-        returnValue: _FakeAnchor_60(
+        returnValue: _FakeAnchor_66(
           this,
           Invocation.getter(#anchor),
         ),
@@ -9779,7 +11342,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i12.Vector2 get size => (super.noSuchMethod(
         Invocation.getter(#size),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#size),
         ),
@@ -9788,7 +11351,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i12.Vector2 get virtualSize => (super.noSuchMethod(
         Invocation.getter(#virtualSize),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.getter(#virtualSize),
         ),
@@ -9797,7 +11360,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i11.CameraComponent get camera => (super.noSuchMethod(
         Invocation.getter(#camera),
-        returnValue: _FakeCameraComponent_14(
+        returnValue: _FakeCameraComponent_17(
           this,
           Invocation.getter(#camera),
         ),
@@ -9887,7 +11450,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i12.ComponentSet get children => (super.noSuchMethod(
         Invocation.getter(#children),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.getter(#children),
         ),
@@ -9914,7 +11477,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i9.Color get debugColor => (super.noSuchMethod(
         Invocation.getter(#debugColor),
-        returnValue: _FakeColor_17(
+        returnValue: _FakeColor_20(
           this,
           Invocation.getter(#debugColor),
         ),
@@ -9923,7 +11486,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i9.Paint get debugPaint => (super.noSuchMethod(
         Invocation.getter(#debugPaint),
-        returnValue: _i31.dummyValue<_i9.Paint>(
+        returnValue: _i37.dummyValue<_i9.Paint>(
           this,
           Invocation.getter(#debugPaint),
         ),
@@ -9932,7 +11495,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
   @override
   _i12.TextPaint get debugTextPaint => (super.noSuchMethod(
         Invocation.getter(#debugTextPaint),
-        returnValue: _FakeTextPaint_18(
+        returnValue: _FakeTextPaint_21(
           this,
           Invocation.getter(#debugTextPaint),
         ),
@@ -10021,7 +11584,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
           [point],
           {#output: output},
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #globalToLocal,
@@ -10042,7 +11605,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
           [point],
           {#output: output},
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #localToGlobal,
@@ -10058,7 +11621,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
           #parentToLocal,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #parentToLocal,
@@ -10073,7 +11636,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
           #localToParent,
           [point],
         ),
-        returnValue: _FakeVector2_15(
+        returnValue: _FakeVector2_18(
           this,
           Invocation.method(
             #localToParent,
@@ -10097,7 +11660,7 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
           #createComponentSet,
           [],
         ),
-        returnValue: _FakeComponentSet_16(
+        returnValue: _FakeComponentSet_19(
           this,
           Invocation.method(
             #createComponentSet,
@@ -10366,36 +11929,36 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
       ) as Iterable<_i12.Component>);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
+  _i51.LifecycleEventStatus handleLifecycleEventAdd(_i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventAdd,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventRemove(
+  _i51.LifecycleEventStatus handleLifecycleEventRemove(
           _i12.Component? parent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventRemove,
           [parent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
-  _i38.LifecycleEventStatus handleLifecycleEventMove(
+  _i51.LifecycleEventStatus handleLifecycleEventMove(
           _i12.Component? newParent) =>
       (super.noSuchMethod(
         Invocation.method(
           #handleLifecycleEventMove,
           [newParent],
         ),
-        returnValue: _i38.LifecycleEventStatus.skip,
-      ) as _i38.LifecycleEventStatus);
+        returnValue: _i51.LifecycleEventStatus.skip,
+      ) as _i51.LifecycleEventStatus);
 
   @override
   void handleResize(_i12.Vector2? size) => super.noSuchMethod(
@@ -10441,4 +12004,241 @@ class MockViewport extends _i1.Mock implements _i11.Viewport {
         ),
         returnValueForMissingStub: null,
       );
+}
+
+/// A class which mocks [PermissionHandlerWrapper].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockPermissionHandlerWrapper extends _i1.Mock
+    implements _i92.PermissionHandlerWrapper {
+  MockPermissionHandlerWrapper() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<bool> get isLocationGranted => (super.noSuchMethod(
+        Invocation.getter(#isLocationGranted),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> get isLocationAlwaysGranted => (super.noSuchMethod(
+        Invocation.getter(#isLocationAlwaysGranted),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> get isNotificationDenied => (super.noSuchMethod(
+        Invocation.getter(#isNotificationDenied),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> get isNotificationGranted => (super.noSuchMethod(
+        Invocation.getter(#isNotificationGranted),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestLocation() => (super.noSuchMethod(
+        Invocation.method(
+          #requestLocation,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestLocationAlways() => (super.noSuchMethod(
+        Invocation.method(
+          #requestLocationAlways,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestAccessMediaLocation() => (super.noSuchMethod(
+        Invocation.method(
+          #requestAccessMediaLocation,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestStorage() => (super.noSuchMethod(
+        Invocation.method(
+          #requestStorage,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestPhotos() => (super.noSuchMethod(
+        Invocation.method(
+          #requestPhotos,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestNotification() => (super.noSuchMethod(
+        Invocation.method(
+          #requestNotification,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> openSettings() => (super.noSuchMethod(
+        Invocation.method(
+          #openSettings,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+}
+
+/// A class which mocks [PermissionsManager].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockPermissionsManager extends _i1.Mock
+    implements _i93.PermissionsManager {
+  MockPermissionsManager() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<bool> requestPhotos() => (super.noSuchMethod(
+        Invocation.method(
+          #requestPhotos,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestNotification() => (super.noSuchMethod(
+        Invocation.method(
+          #requestNotification,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestLocation() => (super.noSuchMethod(
+        Invocation.method(
+          #requestLocation,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestLocationAlways() => (super.noSuchMethod(
+        Invocation.method(
+          #requestLocationAlways,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+
+  @override
+  _i5.Future<bool> requestStorage() => (super.noSuchMethod(
+        Invocation.method(
+          #requestStorage,
+          [],
+        ),
+        returnValue: _i5.Future<bool>.value(false),
+      ) as _i5.Future<bool>);
+}
+
+/// A class which mocks [CrashlyticsWrapper].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockLibCrashlyticsWrapper extends _i1.Mock
+    implements _i94.CrashlyticsWrapper {
+  MockLibCrashlyticsWrapper() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<void> setCrashlyticsCollectionEnabled(bool? enabled) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setCrashlyticsCollectionEnabled,
+          [enabled],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> log(String? message) => (super.noSuchMethod(
+        Invocation.method(
+          #log,
+          [message],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> setUserId(String? identifier) => (super.noSuchMethod(
+        Invocation.method(
+          #setUserId,
+          [identifier],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> setCustomKey(
+    String? key,
+    Object? value,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setCustomKey,
+          [
+            key,
+            value,
+          ],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> recordError(
+    dynamic message,
+    StackTrace? stack, {
+    dynamic reason,
+    Iterable<Object>? information = const [],
+    bool? printDetails,
+    bool? fatal = false,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #recordError,
+          [
+            message,
+            stack,
+          ],
+          {
+            #reason: reason,
+            #information: information,
+            #printDetails: printDetails,
+            #fatal: fatal,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
 }

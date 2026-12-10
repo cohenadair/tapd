@@ -12,6 +12,9 @@ class PlatformDispatcherWrapper {
 
   PlatformDispatcherWrapper._();
 
+  AccessibilityFeatures get accessibilityFeatures =>
+      PlatformDispatcher.instance.accessibilityFeatures;
+
   Size get displaySize => PlatformDispatcher.instance.views.first.display.size;
 
   double get displayDevicePixelRatio =>

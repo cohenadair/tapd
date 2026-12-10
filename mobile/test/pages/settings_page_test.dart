@@ -4,14 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
-import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
+import 'package:mobile/pages/developer_page.dart';
 import 'package:mobile/pages/settings_page.dart';
-import 'package:mobile/pages/target_appearance_page.dart';
-import 'package:mobile/target_palette.dart';
-import 'package:mobile/target_type.dart';
-import 'package:mobile/widgets/target_circle.dart';
-import 'package:mobile/widgets/target_row.dart';
 import 'package:mockito/mockito.dart';
 
 import '../test_utils/stubbed_managers.dart';
@@ -39,21 +34,109 @@ void main() {
     await pumpContext(tester, (_) => wrapper ?? SettingsPage());
   }
 
-  testWidgets("Target appearance shows every target", (tester) async {
+  // Taps the version row [count] times, [interval] apart.
+  Future<void> tapVersion(
+    WidgetTester tester,
+    int count, {
+    Duration interval = const Duration(milliseconds: 100),
+  }) async {
+    var now = DateTime(2026);
+    when(managers.timeManager.currentTimestamp).thenAnswer((_) {
+      now = now.add(interval);
+      return now.millisecondsSinceEpoch;
+    });
+    for (var i = 0; i < count; i++) {
+      await tester.tap(find.text("Version"));
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets("Ten quick version taps open the developer menu", (tester) async {
+    when(managers.purchasesManager.checkDeveloperAccess())
+        .thenAnswer((_) => Future.value(true));
     await pumpSettings(tester);
-    expect(
-      find.descendant(
-        of: find.byType(TargetRow),
-        matching: find.byType(TargetCircle),
-      ),
-      findsNWidgets(TargetPalette.colorCount),
-    );
+    await tapVersion(tester, 10);
+    expect(find.byType(DeveloperPage), findsOneWidget);
   });
 
-  testWidgets("Target appearance opens its page", (tester) async {
+  testWidgets("Developer menu stays closed without access", (tester) async {
+    when(managers.purchasesManager.checkDeveloperAccess())
+        .thenAnswer((_) => Future.value(false));
     await pumpSettings(tester);
-    await tapAndSettle(tester, find.text("Targets"));
-    expect(find.byType(TargetAppearancePage), findsOneWidget);
+    await tapVersion(tester, 10);
+    expect(find.byType(DeveloperPage), findsNothing);
+  });
+
+  testWidgets("Nine version taps don't check for access", (tester) async {
+    await pumpSettings(tester);
+    await tapVersion(tester, 9);
+    verifyNever(managers.purchasesManager.checkDeveloperAccess());
+  });
+
+  testWidgets("Slow version taps don't check for access", (tester) async {
+    await pumpSettings(tester);
+    await tapVersion(tester, 10, interval: const Duration(seconds: 2));
+    verifyNever(managers.purchasesManager.checkDeveloperAccess());
+  });
+
+  testWidgets("Taps during an access check don't start another",
+      (tester) async {
+    var access = Completer<bool>();
+    when(managers.purchasesManager.checkDeveloperAccess())
+        .thenAnswer((_) => access.future);
+    await pumpSettings(tester);
+    await tapVersion(tester, 20);
+    verify(managers.purchasesManager.checkDeveloperAccess()).called(1);
+    access.complete(false);
+  });
+
+  testWidgets("Daily reward reminders switch turns them on", (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
+        .thenAnswer((_) => Future.value(true));
+    await pumpSettings(tester);
+    await tapAndSettle(
+      tester,
+      find.descendant(
+        of: find.ancestor(
+          of: find.text("Daily Reward Reminders"),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(Switch),
+      ),
+    );
+    verify(managers.notificationManager.setDailyRewardRemindersOn(true, any))
+        .called(1);
+  });
+
+  testWidgets("Show FPS can be turned on", (tester) async {
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Show FPS"));
+    verify(managers.preferenceManager.isFpsOn = true).called(1);
+  });
+
+  testWidgets("Denied reminder permission offers the app's settings",
+      (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
+        .thenAnswer((_) => Future.value(false));
+    when(managers.permissionHandlerWrapper.openSettings())
+        .thenAnswer((_) => Future.value(true));
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Daily Reward Reminders"));
+
+    expect(find.textContaining("Notifications are turned off"), findsOneWidget);
+    await tapAndSettle(tester, find.text("Open Settings"));
+    verify(managers.permissionHandlerWrapper.openSettings()).called(1);
+  });
+
+  testWidgets("Granted reminder permission shows no dialog", (tester) async {
+    when(managers.preferenceManager.isDailyRewardRemindersOn).thenReturn(null);
+    when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
+        .thenAnswer((_) => Future.value(true));
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Daily Reward Reminders"));
+    expect(find.text("Open Settings"), findsNothing);
   });
 
   testWidgets("Font license link opens license", (tester) async {
@@ -66,6 +149,23 @@ void main() {
       (result.captured.first as String).contains("font-license.txt"),
       isTrue,
     );
+  });
+
+  testWidgets("Music credit link opens ZapSplat", (tester) async {
+    await pumpSettings(tester);
+    await ensureVisibleAndSettle(tester, find.text("Music by ZapSplat"));
+    await tapAndSettle(tester, find.text("Music by ZapSplat"));
+
+    verify(managers.urlLauncherWrapper.launch("https://www.zapsplat.com"))
+        .called(1);
+  });
+
+  testWidgets("Sound effect credit link opens Pixabay", (tester) async {
+    await pumpSettings(tester);
+    await ensureVisibleAndSettle(tester, find.text("Sound effects by Pixabay"));
+    await tapAndSettle(tester, find.text("Sound effects by Pixabay"));
+
+    verify(managers.urlLauncherWrapper.launch("https://pixabay.com")).called(1);
   });
 
   testWidgets("Privacy link opens privacy policy", (tester) async {
@@ -89,108 +189,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets("Difficulty selection", (tester) async {
-    await pumpContext(tester, (_) => SettingsPage());
-
-    // Verify all options are available.
-    await tapAndSettle(tester, find.text("Normal"));
-    expect(find.text("Very Easy"), findsOneWidget);
-    expect(find.text("Easy"), findsOneWidget);
-    expect(find.text("Normal"), findsNWidgets(2));
-    expect(find.text("Hard"), findsOneWidget);
-    expect(find.text("Expert"), findsOneWidget);
-
-    // Select each difficulty, verifying they are saved.
-
-    // Very Easy.
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.veryEasy);
-    await tapAndSettle(tester, find.text("Very Easy"));
-    var result = verify(managers.preferenceManager.difficulty = captureAny);
-    result.called(1);
-    expect(result.captured.first as Difficulty, Difficulty.veryEasy);
-    verifyNever(managers.preferenceManager.colorIndex = any);
-
-    // Easy.
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.easy);
-    await tapAndSettle(tester, find.text("Normal"));
-    await tapAndSettle(tester, find.text("Easy"));
-    result = verify(managers.preferenceManager.difficulty = captureAny);
-    result.called(1);
-    expect(result.captured.first as Difficulty, Difficulty.easy);
-    verify(managers.preferenceManager.colorIndex = any).called(1);
-
-    // Normal.
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    await tapAndSettle(tester, find.text("Normal").first);
-    await tapAndSettle(tester, find.text("Normal").last);
-    result = verify(managers.preferenceManager.difficulty = captureAny);
-    result.called(1);
-    expect(result.captured.first as Difficulty, Difficulty.normal);
-    verify(managers.preferenceManager.colorIndex = any).called(1);
-
-    // Hard.
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.hard);
-    await tapAndSettle(tester, find.text("Normal").first);
-    await tapAndSettle(tester, find.text("Hard").last);
-    result = verify(managers.preferenceManager.difficulty = captureAny);
-    result.called(1);
-    expect(result.captured.first as Difficulty, Difficulty.hard);
-    verify(managers.preferenceManager.colorIndex = any).called(1);
-
-    // Expert.
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.expert);
-    await tapAndSettle(tester, find.text("Normal").first);
-    await tapAndSettle(tester, find.text("Expert").last);
-    result = verify(managers.preferenceManager.difficulty = captureAny);
-    result.called(1);
-    expect(result.captured.first as Difficulty, Difficulty.expert);
-    verify(managers.preferenceManager.colorIndex = any).called(1);
-  });
-
-  testWidgets("Color selection info dialog is shown", (tester) async {
-    await pumpContext(tester, (_) => SettingsPage());
-    await tapAndSettle(tester, find.byIcon(Icons.info_outline));
-    expect(find.text("Colour"), findsNWidgets(2)); // Settings + dialog
-
-    // Clear dialog.
-    await tapAndSettle(tester, find.text("Ok"));
-    expect(find.text("Colour"), findsOneWidget); // Settings
-  });
-
-  testWidgets("Shape selection is named for shape targets", (tester) async {
-    when(managers.preferenceManager.targetType).thenReturn(TargetType.shapes);
-    await pumpSettings(tester);
-    expect(find.text("Colour"), findsNothing);
-    await tapAndSettle(tester, find.byIcon(Icons.info_outline));
-    expect(find.text("Shape"), findsNWidgets(2)); // Settings + dialog
-    expect(find.textContaining("Selecting a shape ensures"), findsOneWidget);
-  });
-
-  testWidgets("Choose setting is renamed when the target type changes",
-      (tester) async {
-    var controller = StreamController<String>.broadcast();
-    when(managers.preferenceManager.stream)
-        .thenAnswer((_) => controller.stream);
-    await pumpSettings(tester);
-    expect(find.text("Colour"), findsOneWidget);
-
-    when(managers.preferenceManager.targetType).thenReturn(TargetType.shapes);
-    controller.add(PreferenceManager.keyTargetType);
-    await tester.pumpAndSettle();
-    expect(find.text("Shape"), findsOneWidget);
-    expect(find.text("Colour"), findsNothing);
-    await controller.close();
-  });
-
   testWidgets("Stats reset dialog is shown", (tester) async {
     await pumpContext(tester, (_) => SettingsPage());
     await tapAndSettle(tester, find.text("Reset Stats"));
-    expect(find.text("Continue"), findsOneWidget);
+    expect(find.text("Reset"), findsOneWidget);
 
     // Clear dialog.
     when(managers.statsManager.reset()).thenAnswer((_) {});
-    await tapAndSettle(tester, find.text("Continue"));
-    expect(find.text("Continue"), findsNothing);
+    await tapAndSettle(tester, find.text("Reset"));
+    expect(find.text("Reset"), findsNothing);
     verify(managers.statsManager.reset()).called(1);
   });
 
@@ -201,7 +208,7 @@ void main() {
     await tapAndSettle(tester, find.text("Restore Purchases"));
 
     expect(
-      find.text("Your purchase was restored. Ads have been removed."),
+      find.text("Your upgrade was restored."),
       findsOneWidget,
     );
   });
@@ -272,5 +279,11 @@ void main() {
     completer.complete(RestorePurchasesResult.success);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets("Tapping a switch row toggles it", (tester) async {
+    await pumpSettings(tester);
+    await tapAndSettle(tester, find.text("Music"));
+    verify(managers.preferenceManager.isMusicOn = true).called(1);
   });
 }

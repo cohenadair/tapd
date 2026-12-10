@@ -24,6 +24,7 @@ class TapdGameWidget extends StatelessWidget {
             overlayIdInstructions: buildInstructions,
             overlayIdContinueOffer: buildContinueOffer,
             overlayIdContinueCountdown: buildContinueCountdown,
+            overlayIdGamePopups: buildGamePopups,
           },
         );
       },

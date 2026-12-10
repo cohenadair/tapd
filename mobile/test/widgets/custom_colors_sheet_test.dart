@@ -162,4 +162,10 @@ void main() {
     await tapAndSettle(tester, find.text("Done"));
     expect(find.byType(CustomColorsSheet), findsNothing);
   });
+
+  testWidgets("Swatches are labelled by number", (tester) async {
+    await pumpContext(
+        tester, (_) => const Material(child: CustomColorsSheet()));
+    expect(find.bySemanticsLabel("Swatch 1"), findsOneWidget);
+  });
 }

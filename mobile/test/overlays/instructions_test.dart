@@ -20,8 +20,6 @@ void main() {
 
   setUp(() {
     managers = StubbedManagers();
-    when(managers.audioManager.onButtonPressed(any))
-        .thenAnswer((invocation) => invocation.positionalArguments.first);
 
     var bannerAd = MockBannerAd();
     when(bannerAd.load()).thenAnswer((_) => Future.value());

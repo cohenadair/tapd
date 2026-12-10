@@ -400,4 +400,105 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey("lives"), isFalse);
   });
+
+  test("coins defaults to 0", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.coins, 0);
+  });
+
+  test("coins is saved", () async {
+    await stubValues({});
+    PreferenceManager.get.coins = 40;
+    expect(PreferenceManager.get.coins, 40);
+  });
+
+  test("unlockedIndexes defaults to empty", () async {
+    await stubValues({});
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedPalettes),
+      isEmpty,
+    );
+  });
+
+  test("unlockedIndexes skips invalid values", () async {
+    await stubValues({
+      "unlocked_palettes": ["3", "bad", "4"],
+    });
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedPalettes),
+      {3, 4},
+    );
+  });
+
+  test("unlockedIndexes are saved under their own key", () async {
+    await stubValues({});
+    PreferenceManager.get
+        .setUnlockedIndexes(PreferenceManager.keyUnlockedTargetTypes, {2});
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedTargetTypes),
+      {2},
+    );
+    expect(
+      PreferenceManager.get
+          .unlockedIndexes(PreferenceManager.keyUnlockedPalettes),
+      isEmpty,
+    );
+  });
+
+  test("dailyRewardDay is saved", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.dailyRewardDay, isNull);
+    PreferenceManager.get.dailyRewardDay = 100;
+    expect(PreferenceManager.get.dailyRewardDay, 100);
+  });
+
+  test("dailyRewardDay is removed when set to null", () async {
+    await stubValues({"daily_reward_day": 100});
+    PreferenceManager.get.dailyRewardDay = null;
+    expect(PreferenceManager.get.dailyRewardDay, isNull);
+  });
+
+  test("dailyRewardTimestamp is saved and removed", () async {
+    await stubValues({});
+    PreferenceManager.get.dailyRewardTimestamp = 100;
+    expect(PreferenceManager.get.dailyRewardTimestamp, 100);
+    PreferenceManager.get.dailyRewardTimestamp = null;
+    expect(PreferenceManager.get.dailyRewardTimestamp, isNull);
+  });
+
+  test("rewardIntervalMinutes is saved and removed", () async {
+    await stubValues({});
+    PreferenceManager.get.rewardIntervalMinutes = 10;
+    expect(PreferenceManager.get.rewardIntervalMinutes, 10);
+    PreferenceManager.get.rewardIntervalMinutes = null;
+    expect(PreferenceManager.get.rewardIntervalMinutes, isNull);
+  });
+
+  test("dailyRewardStreak defaults to 0 and is saved", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.dailyRewardStreak, 0);
+    PreferenceManager.get.dailyRewardStreak = 4;
+    expect(PreferenceManager.get.dailyRewardStreak, 4);
+  });
+
+  test("fixedColorIndex is the chosen color if the difficulty allows it",
+      () async {
+    await stubValues({});
+    PreferenceManager.get.colorIndex = 2;
+    PreferenceManager.get.difficulty = Difficulty.veryEasy;
+    expect(PreferenceManager.get.fixedColorIndex, 2);
+  });
+
+  test("fixedColorIndex is null if the difficulty doesn't allow a color",
+      () async {
+    await stubValues({});
+    PreferenceManager.get.colorIndex = 2;
+    PreferenceManager.get.difficulty = Difficulty.easy;
+    expect(PreferenceManager.get.fixedColorIndex, isNull);
+    // Kept for when the player goes back to a difficulty that allows it.
+    expect(PreferenceManager.get.colorIndex, 2);
+  });
 }

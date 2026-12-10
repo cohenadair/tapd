@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/properties_manager.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
-import 'package:mobile/wrappers/purchases_wrapper.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../log.dart';
@@ -68,6 +69,11 @@ class PurchasesManager {
   /// the RevenueCat dashboard. This _cannot_ change.
   static const entitlementRemoveAds = "remove_ads";
 
+  /// The entitlement that unlocks the developer menu. It's only granted by
+  /// hand, from the RevenueCat dashboard; no product grants it. Equal to the
+  /// ID in the dashboard.
+  static const entitlementDeveloper = "developer";
+
   /// The ID of the "Remove Ads" offering. Equal to the ID in the RevenueCat
   /// dashboard. This _cannot_ change. Note that this offering is intentionally
   /// not the "current" offering; that is reserved for the lives packages, which
@@ -88,6 +94,8 @@ class PurchasesManager {
 
   var _hasRemovedAds = false;
 
+  var _isDeveloper = false;
+
   Package? _removeAdsPackage;
 
   /// Emits whenever [hasRemovedAds] changes.
@@ -98,13 +106,13 @@ class PurchasesManager {
   bool get hasRemovedAds => _hasRemovedAds;
 
   Future<void> init() async {
-    await PurchasesWrapper.get.setLogLevel(
+    PurchasesWrapper.get.setLogLevel(
         PlatformWrapper.get.isDebug ? LogLevel.verbose : LogLevel.error);
-    await PurchasesWrapper.get.configure(PurchasesConfiguration(
+    await PurchasesWrapper.get.configure(
       PlatformWrapper.get.isAndroid
           ? PropertiesManager.get.revenueCatKeyAndroid
           : PropertiesManager.get.revenueCatKeyApple,
-    ));
+    );
 
     // Wait for entitlements so users who removed ads don't see ads (or the
     // purchase card) flash on launch. The wait is capped so a slow or offline
@@ -125,6 +133,19 @@ class PurchasesManager {
       // Expected when offline; the cached value is kept.
       _log.d("Error fetching customer info: ${e.message}");
     }
+  }
+
+  /// Returns true if the user has been granted [entitlementDeveloper]. Skips
+  /// the SDK's cache, so a grant made while the app is running is seen. Never
+  /// throws; on error, the previously fetched value is returned.
+  Future<bool> checkDeveloperAccess() async {
+    try {
+      await PurchasesWrapper.get.invalidateCustomerInfoCache();
+    } on PlatformException catch (e) {
+      _log.d("Error invalidating customer info: ${e.message}");
+    }
+    await refreshEntitlements();
+    return _isDeveloper;
   }
 
   /// Returns the "Remove Ads" package, or null if it can't be found, such as
@@ -158,16 +179,17 @@ class PurchasesManager {
     }
 
     try {
-      final result =
-          await PurchasesWrapper.get.purchase(PurchaseParams.package(package));
+      final result = await PurchasesWrapper.get.purchasePackage(package);
       _updateEntitlements(result.customerInfo);
     } on PlatformException catch (e) {
       return _purchaseErrorResult(e);
     }
 
-    return hasRemovedAds
-        ? RemoveAdsResult.purchased
-        : RemoveAdsResult.notPurchased;
+    if (!hasRemovedAds) {
+      return RemoveAdsResult.notPurchased;
+    }
+    AnalyticsWrapper.get.logEvent(name: "remove_ads_purchased");
+    return RemoveAdsResult.purchased;
   }
 
   /// Restores previous purchases.
@@ -216,6 +238,8 @@ class PurchasesManager {
   }
 
   void _updateEntitlements(CustomerInfo info) {
+    _isDeveloper = info.entitlements.active.containsKey(entitlementDeveloper);
+
     var hasRemovedAds =
         info.entitlements.active.containsKey(entitlementRemoveAds);
     if (hasRemovedAds == _hasRemovedAds) {

@@ -18,6 +18,7 @@ void main() {
       tester,
       (_) => const SelectableCircle(
         ColorCircle(Colors.red),
+        label: "Red",
         size: 30,
         isSelected: true,
       ),
@@ -31,6 +32,7 @@ void main() {
       tester,
       (_) => const SelectableCircle(
         ColorCircle(Colors.red),
+        label: "Red",
         size: 30,
         isSelected: false,
       ),
@@ -47,6 +49,7 @@ void main() {
           height: 50,
           child: SelectableCircle(
             ColorCircle(Colors.red),
+            label: "Red",
             isSelected: false,
           ),
         ),
@@ -61,6 +64,7 @@ void main() {
       tester,
       (_) => SelectableCircle(
         const ColorCircle(Colors.red),
+        label: "Red",
         size: 30,
         isSelected: false,
         onTap: () => isTapped = true,
@@ -68,5 +72,48 @@ void main() {
     );
     await tapAndSettle(tester, find.byType(SelectableCircle));
     expect(isTapped, isTrue);
+  });
+
+  testWidgets("Small circle has a full size tap area", (tester) async {
+    var isTapped = false;
+    await pumpContext(
+      tester,
+      (_) => Center(
+        child: SelectableCircle(
+          const ColorCircle(Colors.red),
+          label: "Red",
+          size: 30,
+          isSelected: false,
+          onTap: () => isTapped = true,
+        ),
+      ),
+    );
+    var center = tester.getCenter(find.byType(SelectableCircle));
+    await tester.tapAt(center + const Offset(22, 0));
+    expect(isTapped, isTrue);
+  });
+
+  testWidgets("Screen readers get the label and state", (tester) async {
+    var handle = tester.ensureSemantics();
+    await pumpContext(
+      tester,
+      (_) => SelectableCircle(
+        const ColorCircle(Colors.red),
+        label: "Red",
+        isSelected: true,
+        onTap: () {},
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(SelectableCircle)),
+      isSemantics(
+        label: "Red",
+        isButton: true,
+        isSelected: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
   });
 }

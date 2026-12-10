@@ -89,32 +89,38 @@ class _CustomColorsSheetState extends State<CustomColorsSheet> {
   }
 
   Widget _buildSlot(int index) {
-    return Semantics(
-      button: true,
+    return SelectableCircle(
+      TargetCircle(index),
       label: Strings.of(context).targetColorTitle(index + 1),
-      child: SelectableCircle(
-        TargetCircle(index),
-        isSelected: index == _index,
-        onTap: AudioManager.get.onButtonPressed(() {
-          setState(() => _index = index);
-        }),
-      ),
+      isSelected: index == _index,
+      onTap: AudioManager.get.onButtonPressed(() {
+        setState(() => _index = index);
+      }),
     );
   }
 
   Widget _buildSwatches() {
     var selected = PreferenceManager.get.targetColors[_index];
     return CircleGrid(
-      TargetPalette.swatches
-          .map((swatch) => _buildSwatch(swatch, isSelected: swatch == selected))
+      TargetPalette.swatches.indexed
+          .map((swatch) => _buildSwatch(
+                swatch.$2,
+                number: swatch.$1 + 1,
+                isSelected: swatch.$2 == selected,
+              ))
           .toList(),
       columns: _columns,
     );
   }
 
-  Widget _buildSwatch(Color swatch, {required bool isSelected}) {
+  Widget _buildSwatch(
+    Color swatch, {
+    required int number,
+    required bool isSelected,
+  }) {
     return SelectableCircle(
       ColorCircle(swatch),
+      label: Strings.of(context).targetSwatchTitle(number),
       isSelected: isSelected,
       onTap: AudioManager.get.onButtonPressed(
           () => PreferenceManager.get.setCustomColor(_index, swatch)),

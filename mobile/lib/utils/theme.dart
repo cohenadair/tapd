@@ -1,3 +1,4 @@
+import 'package:adair_flutter_lib/res/style.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +8,14 @@ const _colorScheme = ColorScheme.dark(
   surface: colorGame,
   onSurface: colorLightText,
   error: colorErrorText,
-  onError: colorLightText,
+  onError: colorGame,
 );
+
+/// [style] in the bundled Quicksand Bold. The theme's font family only
+/// registers Quicksand Regular, so a heavier weight would otherwise be
+/// synthesized from it and look only slightly bolder.
+TextStyle boldTitleStyle(TextStyle? style) =>
+    GoogleFonts.quicksand(textStyle: style, fontWeight: fontWeightBoldTitle);
 
 ThemeData appTheme(BuildContext context) {
   return ThemeData(

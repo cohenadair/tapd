@@ -14,6 +14,12 @@ class TargetColor {
   /// targets look slightly rounded.
   static const _gradientStops = [0.0, 0.25, 0.5, 0.75, 1.0];
 
+  static const _veryEasyIndexes = [0, 2, 3, 4];
+
+  /// For each target not in [_veryEasyIndexes], the one in it that it takes
+  /// the place of when chosen.
+  static const _veryEasyReplacements = {1: 2, 5: 4, 6: 4, 7: 3};
+
   /// Returns the gradient a target of [color] is painted with.
   static RadialGradient gradientFor(Color color) {
     return RadialGradient(
@@ -46,13 +52,16 @@ class TargetColor {
   static List<TargetColor> all() => List.generate(
       TargetPalette.colorCount, (index) => TargetColor.from(index: index));
 
+  /// Four targets that are easy to tell apart. If the player chose a
+  /// different one, it takes the place of the one it looks most like, so
+  /// there are always matching targets to tap.
   static List<TargetColor> veryEasy() {
-    return [
-      TargetColor.from(index: 0),
-      TargetColor.from(index: 2),
-      TargetColor.from(index: 3),
-      TargetColor.from(index: 4),
-    ];
+    var chosen = _preferenceIndex();
+    var replaced = _veryEasyReplacements[chosen];
+    return _veryEasyIndexes
+        .map((index) =>
+            TargetColor.from(index: index == replaced ? chosen! : index))
+        .toList();
   }
 
   final int index;
@@ -72,7 +81,7 @@ class TargetColor {
             index, 0, TargetPalette.colorCount - 1, "index");
 
   static int? _preferenceIndex() {
-    var index = PreferenceManager.get.colorIndex;
+    var index = PreferenceManager.get.fixedColorIndex;
     return index == null || index < 0 || index >= TargetPalette.colorCount
         ? null
         : index;

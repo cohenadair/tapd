@@ -1,15 +1,26 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/res/style.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
-import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/pages/new_high_score_page.dart';
 import 'package:mobile/pages/settings_page.dart';
+import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/tapd_game.dart';
-import 'package:mobile/utils/text_utils.dart';
+import 'package:mobile/utils/alert_utils.dart';
+import 'package:mobile/utils/colors.dart';
+import 'package:mobile/widgets/coin_balance.dart';
+import 'package:mobile/widgets/daily_reward_card.dart';
+import 'package:mobile/widgets/menu_options.dart';
+import 'package:mobile/widgets/menu_section.dart';
+import 'package:mobile/widgets/menu_stats.dart';
+import 'package:mobile/widgets/menu_title.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
+import 'package:mobile/widgets/run_reward_card.dart';
+import 'package:mobile/widgets/share_score_anchor.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
 
 import '../managers/audio_manager.dart';
+import '../managers/daily_reward_manager.dart';
 import '../managers/stats_manager.dart';
 import '../pages/feedback_page.dart';
 import '../utils/page_utils.dart';
@@ -31,9 +42,16 @@ class Menu extends StatefulWidget {
 
 class _MenuState extends State<Menu> {
   static const _scoreSize = 100.0;
+  static const _playHeight = 72.0;
+  static const _playIconSize = 40.0;
   static const _gamesPlayedReviewThreshold = 15;
 
   BuildContext? _navigatorContext;
+
+  /// Whether today's daily reward is offered after a run, as well as the
+  /// run's coins. Decided once, so claiming it here shows it as claimed
+  /// rather than removing the card.
+  late final bool _offersDailyReward;
 
   _MenuData get _data => widget._data;
 
@@ -42,6 +60,7 @@ class _MenuState extends State<Menu> {
   @override
   void initState() {
     super.initState();
+    _offersDailyReward = DailyRewardManager.get.isAvailable;
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _showPostGameIfNeeded());
   }
@@ -50,23 +69,27 @@ class _MenuState extends State<Menu> {
   Widget build(BuildContext context) {
     return LocalizedMaterialApp(
       (context) => ScrollScaffold(
+        // Less space on top, so the top bar sits close to the top of the
+        // screen.
+        padding: insetsDefault.copyWith(top: paddingSmall),
         childBuilder: (context) {
           _navigatorContext ??= context;
           return [
-            const Spacer(),
             _buildAdBanner(),
+            _buildTopBar(context),
             const Spacer(),
             _buildTitle(context),
             _buildScore(),
-            const Spacer(),
+            _buildBestGap(context),
+            _buildShareButton(context),
+            _buildScoreSpacer(),
             _buildPlayButton(context),
-            _buildFeedbackButton(context),
-            _buildSettingsButton(context),
-            const Spacer(),
-            _buildStats(),
-            const Spacer(),
+            _buildOptions(context),
+            _buildReward(),
+            const MenuStats(),
             _buildRemoveAdsCard(),
             const Spacer(),
+            _buildFeedbackButton(context),
           ];
         },
       ),
@@ -75,8 +98,22 @@ class _MenuState extends State<Menu> {
 
   Widget _buildAdBanner() {
     return const Padding(
-      padding: insetsBottomDefault,
+      padding: insetsBottomSmall,
       child: AdBanner(),
+    );
+  }
+
+  /// The coin balance and settings, out of the way of the main actions.
+  Widget _buildTopBar(BuildContext context) {
+    return MenuSection(
+      padding: insetsBottomDefault,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          CoinBalance(onTap: () => _openTargets(context)),
+          _buildSettingsButton(context),
+        ],
+      ),
     );
   }
 
@@ -86,7 +123,7 @@ class _MenuState extends State<Menu> {
 
   Widget _buildScore() {
     if (_data.hideScore) {
-      return Container();
+      return const SizedBox();
     }
 
     return Text(
@@ -95,15 +132,103 @@ class _MenuState extends State<Menu> {
     );
   }
 
+  /// How the run compares to the player's best, to encourage another try.
+  Widget _buildBestGap(BuildContext context) {
+    if (_data.hideScore) {
+      return const SizedBox();
+    }
+
+    var score = _game.world.score;
+    if (score <= 0) {
+      return const SizedBox();
+    }
+
+    var oldBest = _game.world.bestAtStart;
+    return Text(
+      _bestGapMessage(context, score, oldBest),
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: score > oldBest ? colorCoin : null,
+            fontWeight: fontWeightBold,
+          ),
+    );
+  }
+
+  /// Compared with the best from before the run, since the high score already
+  /// includes it.
+  String _bestGapMessage(BuildContext context, int score, int oldBest) {
+    if (score > oldBest) {
+      return Strings.of(context).menuNewBest;
+    }
+    if (score == oldBest) {
+      return Strings.of(context).menuTiedBest;
+    }
+    return Strings.of(context).menuBestGap(oldBest - score);
+  }
+
+  Widget _buildShareButton(BuildContext context) {
+    if (_data.hideScore || _game.world.score <= 0) {
+      return const SizedBox();
+    }
+
+    return Padding(
+      padding: insetsVerticalSmall,
+      child: ShareScoreAnchor(
+        score: _game.world.score,
+        difficulty: _game.world.runDifficulty,
+        builder: (onPressed) => TextButton.icon(
+          onPressed: onPressed,
+          icon: const Icon(Icons.ios_share),
+          label: Text(Strings.of(context).menuShare),
+        ),
+      ),
+    );
+  }
+
+  /// On the main menu, the title floats in the space above the play button.
+  /// After a run, the score stays with the play button: with the share
+  /// button's padding, they're as far apart as the cards below are from each
+  /// other.
+  Widget _buildScoreSpacer() {
+    if (!_data.hideScore) {
+      return const SizedBox(height: paddingSmall);
+    }
+    return const Spacer();
+  }
+
+  /// Rebuilt with the menu's context, so the targets page opens over it.
+  Widget _buildOptions(BuildContext context) {
+    return MenuOptions(onTargetsPressed: () => _openTargets(context));
+  }
+
+  /// Hides itself once ads are removed.
+  Widget _buildRemoveAdsCard() {
+    return const MenuSection(
+      padding: insetsVerticalSmall,
+      child: RemoveAdsCard(),
+    );
+  }
+
+  /// A big button, so starting a game is the obvious next step.
   Widget _buildPlayButton(BuildContext context) {
-    return FilledButton(
-      onPressed: AudioManager.get.onButtonPressed(_game.world.play),
-      child: Text(_data.playText(context)),
+    return MenuSection(
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(_playHeight),
+          textStyle: Theme.of(context)
+              .textTheme
+              .headlineMedium
+              ?.copyWith(fontWeight: fontWeightBold),
+        ),
+        onPressed: AudioManager.get.onButtonPressed(_game.world.play),
+        icon: const Icon(Icons.play_arrow_rounded, size: _playIconSize),
+        label: Text(_data.playText(context)),
+      ),
     );
   }
 
   Widget _buildFeedbackButton(BuildContext context) {
-    return FilledButton(
+    return TextButton(
       onPressed: AudioManager.get
           .onButtonPressed(() => present(context, const FeedbackPage())),
       child: Text(Strings.of(context).menuFeedback),
@@ -111,73 +236,65 @@ class _MenuState extends State<Menu> {
   }
 
   Widget _buildSettingsButton(BuildContext context) {
-    return FilledButton(
+    return IconButton(
+      tooltip: Strings.of(context).settingsTitle,
+      icon: const Icon(Icons.settings),
       onPressed: AudioManager.get
           .onButtonPressed(() => present(context, SettingsPage())),
-      child: Text(Strings.of(context).settingsTitle),
     );
   }
 
-  Widget _buildRemoveAdsCard() {
-    return const RemoveAdsCard();
-  }
+  /// The main menu offers the daily reward. After a run, its coins are shown,
+  /// along with the daily reward if it hasn't been claimed today.
+  Widget _buildReward() {
+    if (_data.hideScore) {
+      return _buildRewardCard(const DailyRewardCard());
+    }
 
-  Widget _buildStats() {
-    return StreamBuilder(
-      stream: PreferenceManager.get.stream,
-      builder: (context, _) {
-        return Padding(
-          padding: insetsVerticalDefault,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  TitleMediumText(Strings.of(context).menuDifficulty),
-                  TitleMediumText(Strings.of(context).menuHighScore),
-                  TitleMediumText(
-                    Strings.of(context).menuGamesInDifficulty(
-                      PreferenceManager.get.difficulty.displayName(context),
-                    ),
-                  ),
-                  TitleMediumText(Strings.of(context).menuAllGames),
-                ],
-              ),
-              Column(children: [
-                PaddedColonText(),
-                PaddedColonText(),
-                PaddedColonText(),
-                PaddedColonText(),
-              ]),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TitleMediumBoldText(
-                    PreferenceManager.get.difficulty.displayName(context),
-                  ),
-                  TitleMediumBoldText(
-                    StatsManager.get.currentHighScore > 0
-                        ? StatsManager.get.currentHighScore.toString()
-                        : Strings.of(context).none,
-                  ),
-                  TitleMediumBoldText(
-                    StatsManager.get.currentGamesPlayed.toString(),
-                  ),
-                  TitleMediumBoldText(
-                    StatsManager.get.gamesPlayed.toString(),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+    return Column(
+      children: [
+        _buildRunReward(),
+        _buildGameOverDailyReward(),
+      ],
     );
   }
+
+  /// Left out entirely when the run earned nothing, so its padding doesn't
+  /// leave a gap.
+  Widget _buildRunReward() {
+    if (_game.world.runCoins <= 0) {
+      return const SizedBox();
+    }
+    return _buildRewardCard(RunRewardCard(_game.world));
+  }
+
+  Widget _buildGameOverDailyReward() {
+    if (!_offersDailyReward) {
+      return const SizedBox();
+    }
+    return _buildRewardCard(const DailyRewardCard());
+  }
+
+  Widget _buildRewardCard(Widget card) {
+    return Padding(
+      padding: insetsVerticalSmall,
+      child: card,
+    );
+  }
+
+  void _openTargets(BuildContext context) =>
+      present(context, const TargetAppearancePage());
 
   Future<void> _showPostGameIfNeeded() async {
+    // Ad failure notice.
+    if (_game.world.didContinueAdFail && _navigatorContext != null) {
+      _game.world.didContinueAdFail = false;
+      showErrorSnackBar(
+        _navigatorContext!,
+        Strings.of(_navigatorContext!).coinsAdUnavailable,
+      );
+    }
+
     // High score page.
     if (_game.world.shouldShowNewHighScore && _navigatorContext != null) {
       present(_navigatorContext!, NewHighScorePage(_game));
@@ -211,17 +328,9 @@ class _MainMenuData implements _MenuData {
 
   @override
   Widget title(BuildContext context) {
-    return Column(
-      children: [
-        DisplayLargeText(Strings.of(context).gameTitle),
-        const SizedBox(height: paddingSmall),
-        Text(
-          Strings.of(context).gameSubtitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: paddingSmall),
-      ],
+    return Padding(
+      padding: insetsBottomDefault,
+      child: MenuTitle(Strings.of(context).gameTitle),
     );
   }
 }
@@ -236,6 +345,9 @@ class _GameOverMenuData implements _MenuData {
 
   @override
   Widget title(BuildContext context) {
-    return DisplayLargeText(Strings.of(context).menuGameOverTitle);
+    return MenuTitle(
+      Strings.of(context).menuGameOverTitle,
+      missesLast: true,
+    );
   }
 }

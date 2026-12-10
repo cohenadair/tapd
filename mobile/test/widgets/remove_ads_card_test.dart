@@ -35,13 +35,68 @@ void main() {
     when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
     await pumpCard(tester);
     expect(find.byType(FilledButton), findsNothing);
-    expect(find.text("Go ad-free"), findsNothing);
+    expect(find.text("One-time purchase"), findsNothing);
   });
 
-  testWidgets("Title and subtitle are shown", (tester) async {
+  testWidgets("Each perk is shown without a title", (tester) async {
     await pumpCard(tester);
-    expect(find.text("Go ad-free"), findsOneWidget);
-    expect(find.text("One-time purchase"), findsOneWidget);
+    expect(find.text("Upgrade"), findsNothing);
+    for (var perk in ["No ads", "2x game coins", "5x daily reward"]) {
+      expect(find.text(perk, findRichText: true), findsOneWidget);
+    }
+  });
+
+  testWidgets("Button is in the same row as the perks", (tester) async {
+    // Aligned to the top, so the card is only as tall as its row.
+    await pumpContext(
+      tester,
+      (_) => const Scaffold(
+        body: Align(alignment: Alignment.topCenter, child: RemoveAdsCard()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    var button = tester.getRect(find.byType(FilledButton));
+    var firstPerk = tester.getRect(
+      find.text("No ads", findRichText: true),
+    );
+    var lastPerk = tester.getRect(
+      find.text("5x daily reward", findRichText: true),
+    );
+    expect(button.left, greaterThan(lastPerk.right));
+    expect(button.top, lessThan(lastPerk.bottom));
+    expect(button.bottom, greaterThan(firstPerk.top));
+  });
+
+  testWidgets("Button moves below the perks with large text", (tester) async {
+    await pumpContext(
+      tester,
+      (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(3)),
+        child: const Scaffold(
+          body: SingleChildScrollView(
+            child: Center(child: SizedBox(width: 370, child: RemoveAdsCard())),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.byType(FilledButton)).dy,
+      greaterThan(tester
+          .getBottomLeft(find.text("5x daily reward", findRichText: true))
+          .dy),
+    );
+  });
+
+  testWidgets("One-time purchase is shown below the button", (tester) async {
+    await pumpCard(tester);
+    var note = tester.getRect(find.text("One-time purchase"));
+    var button = tester.getRect(find.byType(FilledButton));
+    expect(note.top, greaterThanOrEqualTo(button.bottom));
+    expect(note.center.dx, moreOrLessEquals(button.center.dx));
   });
 
   testWidgets("Button is shown with price", (tester) async {
@@ -89,27 +144,11 @@ void main() {
     verify(managers.purchasesManager.removeAdsPackage()).called(1);
   });
 
-  testWidgets("Purchase is logged", (tester) async {
-    await pumpCard(tester);
-    await tapAndSettle(tester, find.byType(FilledButton));
-    verify(managers.analyticsWrapper.logEvent(name: "remove_ads_purchased"))
-        .called(1);
-  });
-
-  testWidgets("Purchase is not logged if not completed", (tester) async {
-    when(managers.purchasesManager.purchaseRemoveAds())
-        .thenAnswer((_) => Future.value(RemoveAdsResult.notPurchased));
-    await pumpCard(tester);
-    await tapAndSettle(tester, find.byType(FilledButton));
-    verifyNever(managers.analyticsWrapper.logEvent(name: anyNamed("name")));
-  });
-
-  testWidgets("Purchase is not logged if already owned", (tester) async {
+  testWidgets("No error is shown if already owned", (tester) async {
     when(managers.purchasesManager.purchaseRemoveAds())
         .thenAnswer((_) => Future.value(RemoveAdsResult.alreadyOwned));
     await pumpCard(tester);
     await tapAndSettle(tester, find.byType(FilledButton));
-    verifyNever(managers.analyticsWrapper.logEvent(name: anyNamed("name")));
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -219,7 +258,7 @@ void main() {
 
     final loadingRight = tester.getTopRight(find.byType(Loading)).dx;
     final buttonLeft = tester.getTopLeft(find.byType(FilledButton)).dx;
-    expect(buttonLeft - loadingRight, paddingDefault);
+    expect(buttonLeft - loadingRight, paddingSmall);
 
     completer.complete(RemoveAdsResult.purchased);
     await tester.pumpAndSettle();

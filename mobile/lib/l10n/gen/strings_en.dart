@@ -34,9 +34,6 @@ class StringsEn extends Strings {
   String get gameTitle => 'Tapd';
 
   @override
-  String get gameSubtitle => 'A Coordination Game';
-
-  @override
   String get menuMainPlay => 'Play';
 
   @override
@@ -46,10 +43,28 @@ class StringsEn extends Strings {
   String get menuGameOverPlayAgain => 'Play Again';
 
   @override
-  String get menuRemoveAdsTitle => 'Go ad-free';
+  String get menuRemoveAdsTitle => 'Upgrade';
 
   @override
-  String get menuRemoveAdsSubtitle => 'One-time purchase';
+  String get menuRemoveAdsNoAds => 'No ads';
+
+  @override
+  String menuRemoveAdsGameCoins(String bonus) {
+    return '$bonus game coins';
+  }
+
+  @override
+  String menuRemoveAdsDailyReward(String bonus) {
+    return '$bonus daily reward';
+  }
+
+  @override
+  String menuRemoveAdsMultiplier(int count) {
+    return '${count}x';
+  }
+
+  @override
+  String get menuRemoveAdsOneTime => 'One-time purchase';
 
   @override
   String get menuRemoveAdsBuy => 'Buy';
@@ -64,7 +79,7 @@ class StringsEn extends Strings {
 
   @override
   String get purchasePending =>
-      'Your purchase is waiting for approval. Ads will be removed the next time you open Tapd after it\'s approved.';
+      'Your purchase is waiting for approval. Your upgrade will apply the next time you open Tapd after it\'s approved.';
 
   @override
   String get menuFeedback => 'Send Feedback';
@@ -84,24 +99,176 @@ class StringsEn extends Strings {
   String get menuAllGames => 'All Games';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get menuTargets => 'Targets';
 
   @override
-  String get settingsDifficulty => 'Difficulty';
+  String get menuShare => 'Share Score';
+
+  @override
+  String menuShareText(int score, String difficulty) {
+    return 'I scored $score on $difficulty in Tapd! Can you beat me? https://tapd.ca';
+  }
+
+  @override
+  String menuBestGap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count away from your best',
+      one: 'Just 1 away from your best!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuNewBest => 'New best!';
+
+  @override
+  String get menuTiedBest => 'You tied your best!';
+
+  @override
+  String coinsEarned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count coins',
+      one: '+1 coin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coinsDoubleWithAd => 'Double It';
+
+  @override
+  String get coinsDoubleMessage => 'Watch a short ad to double them.';
+
+  @override
+  String get coinsDoubled => 'Doubled!';
+
+  @override
+  String get coinsAdFreeBonus => 'Includes 2x upgrade bonus';
+
+  @override
+  String get coinsAdUnavailable =>
+      'No ad is available right now. Please try again later.';
+
+  @override
+  String coinsBalanceLabel(int count) {
+    return '$count coins';
+  }
+
+  @override
+  String dailyRewardTitle(int day) {
+    return 'Daily Reward · Day $day';
+  }
+
+  @override
+  String get dailyRewardClaim => 'Claim';
+
+  @override
+  String get dailyRewardClaimWithAd => 'Claim x5';
+
+  @override
+  String dailyRewardClaimed(int count) {
+    return 'Come back tomorrow for +$count';
+  }
+
+  @override
+  String get dailyRewardRemindersTitle => 'Daily Reward Reminders';
+
+  @override
+  String get dailyRewardRemindersDialogTitle => 'Reminders';
+
+  @override
+  String get dailyRewardRemindersMessage =>
+      'Get a reminder when your next daily reward is ready, so you never lose your streak.';
+
+  @override
+  String get dailyRewardRemindersDeniedMessage =>
+      'Notifications are turned off for Tapd, so reminders can\'t be sent. Turn them on in your device\'s settings to get reminders.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get dailyRewardRemindersAccept => 'Remind Me';
+
+  @override
+  String get dailyRewardRemindersDecline => 'Not Now';
+
+  @override
+  String get notificationDailyRewardTitle => 'Your daily reward is ready!';
+
+  @override
+  String notificationDailyRewardBody(int count) {
+    return 'Claim +$count coins and keep your streak going.';
+  }
+
+  @override
+  String get notificationChannelDailyReward => 'Daily rewards';
+
+  @override
+  String unlockTitle(String name) {
+    return 'Unlock $name?';
+  }
+
+  @override
+  String unlockPaletteMessage(int price) {
+    return 'Spend $price coins to unlock this palette.';
+  }
+
+  @override
+  String unlockTargetTypeMessage(int price) {
+    return 'Spend $price coins to unlock these targets.';
+  }
+
+  @override
+  String get unlockNotEnoughTitle => 'Not Enough Coins';
+
+  @override
+  String unlockNotEnoughMessage(int count) {
+    return 'You need $count more coins. Earn coins by playing, and from your daily reward. Harder difficulties earn more!';
+  }
+
+  @override
+  String get popupNice => 'Nice!';
+
+  @override
+  String get popupGreat => 'Great!';
+
+  @override
+  String get popupAwesome => 'Awesome!';
+
+  @override
+  String get popupAmazing => 'Amazing!';
+
+  @override
+  String get popupUnstoppable => 'Unstoppable!';
+
+  @override
+  String get popupLegendary => 'Legendary!';
+
+  @override
+  String get popupNewBest => 'New Best!';
+
+  @override
+  String get settingsTitle => 'Settings';
 
   @override
   String get settingsChooseColorTitle => 'Color';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a color ensures the same target color is always used in the game. If none is selected, a random color is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get settingsChooseShapeTitle => 'Shape';
 
   @override
-  String get settingsChooseShapeMessage =>
-      'Selecting a shape ensures the same target shape is always used in the game. If none is selected, a random shape is used. This option is only available in the Very Easy difficulty.';
+  String get settingsChooseJewelTitle => 'Jewel';
+
+  @override
+  String get settingsChooseFruitTitle => 'Fruit';
+
+  @override
+  String get settingsChooseAnimalTitle => 'Animal';
 
   @override
   String get settingsMusic => 'Music';
@@ -116,7 +283,10 @@ class StringsEn extends Strings {
   String get settingsFontLicense => 'Font License';
 
   @override
-  String get settingsAudioLicense => 'Music & Sound by ZapSplat';
+  String get settingsAudioLicense => 'Music by ZapSplat';
+
+  @override
+  String get settingsSoundEffectLicense => 'Sound effects by Pixabay';
 
   @override
   String get settingsPrivacy => 'Privacy Policy';
@@ -128,8 +298,7 @@ class StringsEn extends Strings {
   String get settingsRestorePurchases => 'Restore Purchases';
 
   @override
-  String get settingsRestorePurchasesSuccess =>
-      'Your purchase was restored. Ads have been removed.';
+  String get settingsRestorePurchasesSuccess => 'Your upgrade was restored.';
 
   @override
   String get settingsRestorePurchasesNone =>
@@ -145,6 +314,32 @@ class StringsEn extends Strings {
   @override
   String get settingsResetMessage =>
       'Games played and high scores for all difficulties will be reset to 0. This cannot be undone.';
+
+  @override
+  String get developerTitle => 'Developer';
+
+  @override
+  String get developerRewardInterval => 'Reward Interval';
+
+  @override
+  String get developerRewardIntervalDaily => 'Daily';
+
+  @override
+  String developerRewardIntervalMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String developerAddCoins(int amount) {
+    return 'Add $amount Coins';
+  }
+
+  @override
+  String get developerResetTitle => 'Reset Coins and Unlocks';
+
+  @override
+  String get developerResetMessage =>
+      'Coins will be set to 0, and everything bought with them will be locked again.';
 
   @override
   String get continueOfferTitle => 'Continue?';
@@ -214,10 +409,18 @@ class StringsEn extends Strings {
       'Error sending feedback. Please try again later, or email %s directly.';
 
   @override
-  String get newHighScorePageTitle => 'High Score';
+  String get newHighScorePageTitle => 'New High Score';
 
   @override
-  String get newHighScorePageDifficulty => 'Difficulty';
+  String newHighScorePageOldBest(int score) {
+    return 'Old best: $score';
+  }
+
+  @override
+  String get newHighScorePageShare => 'Share';
+
+  @override
+  String get shareImageChallenge => 'Can you beat me?';
 
   @override
   String get instructionsResume => 'Resume Game';
@@ -254,6 +457,19 @@ class StringsEn extends Strings {
   String get targetAppearanceType => 'Type';
 
   @override
+  String get targetAppearanceSingleHeader => 'Very Easy Difficulty';
+
+  @override
+  String get targetAppearanceSingleRandom => 'Random';
+
+  @override
+  String get targetAppearanceSingleFixed => 'Choose a target';
+
+  @override
+  String get targetAppearanceSingleHelper =>
+      'Choose whether to play with one target every time, or a random one. Tap the target again to go back to random.';
+
+  @override
   String targetColorTitle(int number) {
     return 'Color $number';
   }
@@ -265,6 +481,29 @@ class StringsEn extends Strings {
   String get targetColorsDone => 'Done';
 
   @override
+  String get targetAppearanceResetTitle => 'Reset Targets?';
+
+  @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colors, and your custom colors are erased.';
+
+  @override
+  String targetChoiceLabel(String choice, int number) {
+    return '$choice $number';
+  }
+
+  @override
+  String targetSwatchTitle(int number) {
+    return 'Swatch $number';
+  }
+
+  @override
+  String get scoreboardPause => 'Pause';
+
+  @override
+  String get scoreboardResume => 'Resume';
+
+  @override
   String get targetPaletteStandard => 'Default';
 
   @override
@@ -274,10 +513,28 @@ class StringsEn extends Strings {
   String get targetPaletteCustom => 'Custom';
 
   @override
+  String get targetPaletteNeon => 'Neon';
+
+  @override
+  String get targetPaletteOcean => 'Ocean';
+
+  @override
+  String get targetPalettePastel => 'Pastel';
+
+  @override
   String get targetTypeColors => 'Colors';
 
   @override
   String get targetTypeShapes => 'Shapes';
+
+  @override
+  String get targetTypeJewels => 'Jewels';
+
+  @override
+  String get targetTypeFruit => 'Fruit';
+
+  @override
+  String get targetTypeAnimals => 'Animals';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -288,16 +545,16 @@ class StringsEnAu extends StringsEn {
   String get settingsChooseColorTitle => 'Colour';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a colour ensures the same target colour is always used in the game. If none is selected, a random colour is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get targetColorsTitle => 'Custom Colours';
 
   @override
   String targetColorTitle(int number) {
     return 'Colour $number';
   }
+
+  @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colours, and your custom colours are erased.';
 
   @override
   String get targetPaletteColorBlindFriendly => 'Colour-Blind Friendly';
@@ -314,16 +571,16 @@ class StringsEnCa extends StringsEn {
   String get settingsChooseColorTitle => 'Colour';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a colour ensures the same target colour is always used in the game. If none is selected, a random colour is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get targetColorsTitle => 'Custom Colours';
 
   @override
   String targetColorTitle(int number) {
     return 'Colour $number';
   }
+
+  @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colours, and your custom colours are erased.';
 
   @override
   String get targetPaletteColorBlindFriendly => 'Colour-Blind Friendly';
@@ -340,16 +597,16 @@ class StringsEnGb extends StringsEn {
   String get settingsChooseColorTitle => 'Colour';
 
   @override
-  String get settingsChooseColorMessage =>
-      'Selecting a colour ensures the same target colour is always used in the game. If none is selected, a random colour is used. This option is only available in the Very Easy difficulty.';
-
-  @override
   String get targetColorsTitle => 'Custom Colours';
 
   @override
   String targetColorTitle(int number) {
     return 'Colour $number';
   }
+
+  @override
+  String get targetAppearanceResetMessage =>
+      'Targets go back to the default colours, and your custom colours are erased.';
 
   @override
   String get targetPaletteColorBlindFriendly => 'Colour-Blind Friendly';

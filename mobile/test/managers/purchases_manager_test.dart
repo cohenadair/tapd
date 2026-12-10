@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mockito/mockito.dart';
@@ -15,8 +16,7 @@ void main() {
   setUp(() {
     managers = StubbedManagers();
 
-    when(managers.purchasesWrapper.setLogLevel(any))
-        .thenAnswer((_) => Future.value());
+    when(managers.purchasesWrapper.setLogLevel(any)).thenAnswer((_) {});
     when(managers.purchasesWrapper.configure(any))
         .thenAnswer((_) => Future.value());
 
@@ -63,7 +63,7 @@ void main() {
   void stubPurchase(CustomerInfo info) {
     final result = MockPurchaseResult();
     when(result.customerInfo).thenReturn(info);
-    when(managers.purchasesWrapper.purchase(any))
+    when(managers.purchasesWrapper.purchasePackage(any))
         .thenAnswer((_) => Future.value(result));
   }
 
@@ -71,8 +71,19 @@ void main() {
     final exception = MockPlatformException();
     when(exception.code).thenReturn(code.index.toString());
     when(exception.message).thenReturn("Test error");
-    when(managers.purchasesWrapper.purchase(any)).thenThrow(exception);
+    when(managers.purchasesWrapper.purchasePackage(any)).thenThrow(exception);
     return exception;
+  }
+
+  void stubDeveloperAccess() {
+    final info = MockCustomerInfo();
+    when(info.entitlements).thenReturn(EntitlementInfos(const {}, {
+      PurchasesManager.entitlementDeveloper: MockEntitlementInfo(),
+    }));
+    when(managers.purchasesWrapper.getCustomerInfo())
+        .thenAnswer((_) => Future.value(info));
+    when(managers.purchasesWrapper.invalidateCustomerInfoCache())
+        .thenAnswer((_) => Future.value());
   }
 
   test("init verbose log", () async {
@@ -99,7 +110,7 @@ void main() {
 
     var result = verify(managers.purchasesWrapper.configure(captureAny));
     result.called(1);
-    expect(result.captured.first.apiKey, "android");
+    expect(result.captured.first, "android");
   });
 
   test("init for iOS", () async {
@@ -108,7 +119,7 @@ void main() {
 
     var result = verify(managers.purchasesWrapper.configure(captureAny));
     result.called(1);
-    expect(result.captured.first.apiKey, "apple");
+    expect(result.captured.first, "apple");
   });
 
   test("removeAdsPackage returns package from remove ads offering", () async {
@@ -248,7 +259,7 @@ void main() {
       await PurchasesManager.get.purchaseRemoveAds(),
       RemoveAdsResult.unavailable,
     );
-    verifyNever(managers.purchasesWrapper.purchase(any));
+    verifyNever(managers.purchasesWrapper.purchasePackage(any));
   });
 
   test("purchaseRemoveAds is purchased and removes ads", () async {
@@ -260,6 +271,8 @@ void main() {
       RemoveAdsResult.purchased,
     );
     expect(PurchasesManager.get.hasRemovedAds, isTrue);
+    verify(managers.analyticsWrapper.logEvent(name: "remove_ads_purchased"))
+        .called(1);
   });
 
   test("purchaseRemoveAds is not purchased if entitlement is missing",
@@ -272,6 +285,7 @@ void main() {
       RemoveAdsResult.notPurchased,
     );
     expect(PurchasesManager.get.hasRemovedAds, isFalse);
+    verifyNever(managers.analyticsWrapper.logEvent(name: anyNamed("name")));
   });
 
   test("purchaseRemoveAds is not purchased if cancelled", () async {
@@ -403,5 +417,25 @@ void main() {
         .thenAnswer((_) => Future.value(info));
 
     expect(await PurchasesManager.get.userId(), "user-id");
+  });
+
+  test("checkDeveloperAccess is true if granted", () async {
+    stubDeveloperAccess();
+    expect(await PurchasesManager.get.checkDeveloperAccess(), true);
+    verify(managers.purchasesWrapper.invalidateCustomerInfoCache()).called(1);
+    expect(PurchasesManager.get.hasRemovedAds, false);
+  });
+
+  test("checkDeveloperAccess is false if not granted", () async {
+    when(managers.purchasesWrapper.invalidateCustomerInfoCache())
+        .thenAnswer((_) => Future.value());
+    expect(await PurchasesManager.get.checkDeveloperAccess(), false);
+  });
+
+  test("checkDeveloperAccess still fetches if invalidating fails", () async {
+    stubDeveloperAccess();
+    when(managers.purchasesWrapper.invalidateCustomerInfoCache())
+        .thenThrow(PlatformException(code: "0"));
+    expect(await PurchasesManager.get.checkDeveloperAccess(), true);
   });
 }

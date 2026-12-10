@@ -10,7 +10,7 @@ import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/utils/colors.dart';
 import 'package:mobile/wrappers/device_info_wrapper.dart';
-import 'package:mobile/wrappers/package_info_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:quiver/strings.dart';
 

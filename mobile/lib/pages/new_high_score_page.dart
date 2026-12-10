@@ -5,14 +5,20 @@ import 'package:adair_flutter_lib/res/style.dart';
 import 'package:confetti/confetti.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
-import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/stats_manager.dart';
+import 'package:mobile/utils/colors.dart';
+import 'package:mobile/utils/motion.dart';
+import 'package:mobile/utils/theme.dart';
+import 'package:mobile/widgets/one_line_text.dart';
+import 'package:mobile/widgets/share_score_anchor.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
 
+import '../managers/audio_manager.dart';
 import '../tapd_game.dart';
-import '../widgets/audio_close_button.dart';
 import '../widgets/scroll_scaffold.dart';
 
+/// Celebrates a new high score with a trophy, the score in a gold card, and
+/// confetti.
 class NewHighScorePage extends StatefulWidget {
   final TapdGame game;
 
@@ -23,10 +29,13 @@ class NewHighScorePage extends StatefulWidget {
 }
 
 class _NewHighScorePageState extends State<NewHighScorePage> {
-  static const _sizeScore = 150.0;
-  static const _sizeIcon = 125.0;
+  static const _scoreHeight = 180.0;
+  static const _sizeTrophy = 64.0;
+  static const _trophyBackgroundAlpha = 0.25;
+  static const _cardBorderWidth = 3.0;
+  static const _buttonHeight = 56.0;
   static const _confettiDirection = pi / 2;
-  static const _confettiParticleCount = 5;
+  static const _confettiParticleCount = 15;
   static const _confettiDuration = Duration(seconds: 10);
 
   late final ConfettiController _confettiController;
@@ -36,7 +45,9 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     super.initState();
     _confettiController =
         ConfettiWrapper.get.newConfettiController(duration: _confettiDuration);
-    _confettiController.play();
+    if (!isMotionReduced) {
+      _confettiController.play();
+    }
   }
 
   @override
@@ -50,27 +61,21 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     return Stack(
       children: [
         ScrollScaffold(
-          appBar: AppBar(
-            leading: const AudioCloseButton(),
-            backgroundColor: Colors.transparent,
-          ),
-          extendBodyBehindAppBar: true,
           childBuilder: (context) => [
-            _buildIcon(),
-            _buildAppName(context),
-            _buildTitle(context),
-            _buildScore(),
+            _buildTrophy(),
+            _buildTitle(),
+            _buildScoreCard(),
+            _buildOldBest(),
             const Spacer(),
-            _buildDifficulty(context),
-            const Spacer(),
+            _buildButtons(),
           ],
         ),
-        _buildConfetti(context),
+        _buildConfetti(),
       ],
     );
   }
 
-  Widget _buildConfetti(BuildContext context) {
+  Widget _buildConfetti() {
     return Align(
       alignment: Alignment.topCenter,
       child: ConfettiWidget(
@@ -83,62 +88,137 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
     );
   }
 
-  Widget _buildIcon() {
-    return Padding(
-      padding: insetsVerticalXL,
-      child: Icon(
-        Icons.workspace_premium,
-        color: Colors.yellow.shade600,
-        size: _sizeIcon,
+  Widget _buildTrophy() {
+    return Container(
+      padding: insetsLarge,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colorCoin.withValues(alpha: _trophyBackgroundAlpha),
+      ),
+      child: const Icon(
+        Icons.emoji_events,
+        color: colorCoin,
+        size: _sizeTrophy,
       ),
     );
   }
 
-  Widget _buildAppName(BuildContext context) {
-    return Text(
-      Strings.of(context).gameTitle,
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.titleLarge,
+  Widget _buildTitle() {
+    return Padding(
+      padding: insetsVerticalDefault,
+      child: Text(
+        Strings.of(context).newHighScorePageTitle,
+        textAlign: TextAlign.center,
+        style: boldTitleStyle(Theme.of(context).textTheme.headlineLarge),
+      ),
     );
   }
 
-  Widget _buildTitle(BuildContext context) {
-    return Text(
-      Strings.of(context).newHighScorePageTitle,
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.displayLarge,
+  /// The score, in gold, with the difficulty it was set on.
+  Widget _buildScoreCard() {
+    return Container(
+      width: double.infinity,
+      padding: insetsDefault,
+      decoration: BoxDecoration(
+        color: colorCard,
+        border: Border.all(color: colorCoin, width: _cardBorderWidth),
+        borderRadius: m3CardBorderRadius,
+      ),
+      child: Column(
+        children: [
+          _buildScore(),
+          _buildDifficulty(),
+        ],
+      ),
     );
   }
 
   Widget _buildScore() {
-    return Text(
-      StatsManager.get.currentHighScore.toString(),
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: _sizeScore),
+    // Sized by its height, and scaled down further if a long score is too
+    // wide for the screen.
+    return SizedBox(
+      height: _scoreHeight,
+      child: FittedBox(
+        child: Text(
+          StatsManager.get.currentHighScore.toString(),
+          maxLines: 1,
+          style: Theme.of(context)
+              .textTheme
+              .displayLarge
+              ?.copyWith(color: colorCoin),
+        ),
+      ),
     );
   }
 
-  Widget _buildDifficulty(BuildContext context) {
+  Widget _buildDifficulty() {
+    return Chip(
+      avatar: const Icon(Icons.speed),
+      label: Text(widget.game.world.runDifficulty.displayName(context)),
+      backgroundColor: colorGame,
+      side: BorderSide.none,
+    );
+  }
+
+  /// Hidden on a player's first score, when there's no old best to beat.
+  Widget _buildOldBest() {
+    var oldBest = widget.game.world.bestAtStart;
+    if (oldBest <= 0) {
+      return const SizedBox();
+    }
+
+    return Padding(
+      padding: insetsVerticalDefault,
+      child: Text(
+        Strings.of(context).newHighScorePageOldBest(oldBest),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    );
+  }
+
+  Widget _buildButtons() {
+    var style = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(_buttonHeight),
+      textStyle: Theme.of(context)
+          .textTheme
+          .titleLarge
+          ?.copyWith(fontWeight: fontWeightBold),
+    );
+
     return Padding(
       padding: insetsVerticalDefault,
       child: Row(
-        mainAxisSize: MainAxisSize.max,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            Strings.of(context).newHighScorePageDifficulty,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const Text(" : "),
-          Text(
-            PreferenceManager.get.difficulty.displayName(context),
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: fontWeightBold),
-          ),
+          Expanded(child: _buildShareButton(style)),
+          const SizedBox(width: paddingDefault),
+          Expanded(child: _buildContinueButton(style)),
         ],
       ),
+    );
+  }
+
+  Widget _buildShareButton(ButtonStyle style) {
+    return ShareScoreAnchor(
+      score: StatsManager.get.currentHighScore,
+      difficulty: widget.game.world.runDifficulty,
+      builder: (onPressed) => FilledButton.tonalIcon(
+        style: style.copyWith(
+          backgroundColor: const WidgetStatePropertyAll(colorCard),
+          foregroundColor: const WidgetStatePropertyAll(colorLightText),
+        ),
+        onPressed: onPressed,
+        icon: const Icon(Icons.ios_share),
+        label: OneLineText(Strings.of(context).newHighScorePageShare),
+      ),
+    );
+  }
+
+  Widget _buildContinueButton(ButtonStyle style) {
+    return FilledButton(
+      style: style,
+      onPressed: AudioManager.get.onButtonPressed(Navigator.of(context).pop),
+      child: OneLineText(Strings.of(context).continueLabel),
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:mobile/components/target.dart';
 import 'package:mobile/components/target_board.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/effects/target_board_rewind_effect.dart';
+import 'package:mobile/game_popup.dart';
 import 'package:mobile/overlays/instructions.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/tapd_game_widget.dart';
@@ -40,7 +41,7 @@ void main() {
     when(managers.platformWrapper.isAndroid).thenReturn(true);
 
     when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    when(managers.preferenceManager.colorIndex).thenReturn(null);
+    when(managers.preferenceManager.fixedColorIndex).thenReturn(null);
     when(managers.preferenceManager.isFpsOn).thenReturn(false);
     when(managers.preferenceManager.didOnboard).thenReturn(true);
 
@@ -231,8 +232,8 @@ void main() {
     expect(world.score > startScore, true);
     expect(world.color == startColor, true);
     expect(notified, true);
-    verify(managers.audioManager.playCorrectHit()).called(1);
-    verifyNever(managers.audioManager.playIncorrectHit());
+    verify(managers.audioManager.playCorrectHit(any)).called(1);
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
   testWidgets("Correct hit with color change", (tester) async {
@@ -244,9 +245,10 @@ void main() {
       world.handleTargetHit(isCorrect: true);
     }
     expect(world.color != startColor, true);
-    verify(managers.audioManager.playSwitchTarget()).called(1);
-    verify(managers.audioManager.playCorrectHit()).called(9);
-    verifyNever(managers.audioManager.playIncorrectHit());
+    // The tap that changes the target only plays the popup's sound.
+    verify(managers.audioManager.playPopup(GamePopup.nice)).called(1);
+    verify(managers.audioManager.playCorrectHit(any)).called(9);
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
   testWidgets("Color change places a miss tolerance line", (tester) async {
@@ -287,7 +289,7 @@ void main() {
 
   testWidgets("Correct hit with Very Easy color set", (tester) async {
     when(managers.preferenceManager.difficulty).thenReturn(Difficulty.veryEasy);
-    when(managers.preferenceManager.colorIndex).thenReturn(1);
+    when(managers.preferenceManager.fixedColorIndex).thenReturn(1);
 
     await tester.pumpWidget(TapdGameWidget(game));
     await tester.pump();
@@ -297,9 +299,8 @@ void main() {
       world.handleTargetHit(isCorrect: true);
     }
     expect(world.color == startColor, true);
-    verify(managers.audioManager.playCorrectHit()).called(10);
-    verifyNever(managers.audioManager.playIncorrectHit());
-    verifyNever(managers.audioManager.playSwitchTarget());
+    verify(managers.audioManager.playCorrectHit(any)).called(10);
+    verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
   testWidgets("Incorrect hit ends game", (tester) async {
@@ -326,7 +327,7 @@ void main() {
     verify(managers.statsManager.updateCurrentHighScore(any)).called(1);
     verify(managers.statsManager.incCurrentGamesPlayed()).called(1);
     verify(managers.orientationManager.reset()).called(1);
-    verifyNever(managers.audioManager.playCorrectHit());
+    verifyNever(managers.audioManager.playCorrectHit(any));
 
     await tester.pump();
     expect(find.text("Game Over"), findsOneWidget);
@@ -344,9 +345,18 @@ void main() {
 
     world.handleTargetHit(isCorrect: false);
     verify(managers.audioManager.playMenuBackground()).called(1);
-    verifyNever(managers.audioManager.playCorrectHit());
+    verifyNever(managers.audioManager.playCorrectHit(any));
     verify(managers.statsManager.updateCurrentHighScore(any)).called(1);
     verify(managers.statsManager.incCurrentGamesPlayed()).called(1);
+  });
+
+  testWidgets("The run keeps its difficulty when another is chosen",
+      (tester) async {
+    await pumpWorld(tester);
+    world.play();
+
+    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.hard);
+    expect(world.runDifficulty, Difficulty.normal);
   });
 
   testWidgets("Target missed ends game", (tester) async {
@@ -373,8 +383,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(board.priority, 1);
 
-    verify(managers.audioManager.playIncorrectHit()).called(1);
-    verifyNever(managers.audioManager.playCorrectHit());
+    verify(managers.audioManager.playIncorrectHit(any)).called(1);
+    verifyNever(managers.audioManager.playCorrectHit(any));
   });
 
   testWidgets("Play starts the game", (tester) async {
@@ -396,7 +406,7 @@ void main() {
     expect(world.score, 0);
     expect(world.scrollingPaused, true);
     expect(notified, true);
-    expect(game.overlays.activeOverlays.length, 1); // Scoreboard.
+    expect(game.overlays.activeOverlays.length, 2); // Scoreboard and popups.
 
     verify(managers.audioManager.playGameBackground()).called(1);
     verify(managers.orientationManager.lockCurrent()).called(1);
@@ -496,7 +506,7 @@ void main() {
     world.play();
     await tester.pump();
 
-    expect(game.overlays.activeOverlays.length, 1); // Scoreboard.
+    expect(game.overlays.activeOverlays.length, 2); // Scoreboard and popups.
   });
 
   testWidgets("Instructions are shown", (tester) async {
@@ -704,5 +714,133 @@ void main() {
 
     world.update(1);
     expect(world.continueSecondsLeft.value, 5);
+  });
+
+  Future<void> endRunWithScore(WidgetTester tester, int score) async {
+    await pumpWorld(tester);
+    world.play();
+    for (var i = 0; i < score; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    world.handleTargetHit(isCorrect: false);
+    world.declineContinue();
+  }
+
+  testWidgets("Ending a run earns coins", (tester) async {
+    when(managers.coinsManager.withBonus(10)).thenReturn(20);
+    await endRunWithScore(tester, 10);
+
+    expect(world.runCoins, 20);
+    verify(managers.coinsManager.earn(20)).called(1);
+  });
+
+  testWidgets("Run coins can be doubled once", (tester) async {
+    await endRunWithScore(tester, 10);
+    verify(managers.coinsManager.earn(10)).called(1);
+    expect(world.canDoubleRunCoins, true);
+    expect(world.didDoubleRunCoins, false);
+    expect(world.didGetAdFreeBonus, false);
+
+    world.doubleRunCoins();
+    expect(world.didDoubleRunCoins, true);
+    expect(world.runCoins, 20);
+    expect(world.canDoubleRunCoins, false);
+    verify(managers.coinsManager.earn(10)).called(1);
+
+    world.doubleRunCoins();
+    expect(world.runCoins, 20);
+    verifyNever(managers.coinsManager.earn(any));
+  });
+
+  testWidgets("Run coins can't be doubled if ads were removed", (tester) async {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    await endRunWithScore(tester, 10);
+    expect(world.canDoubleRunCoins, false);
+  });
+
+  testWidgets("Ad-free bonus is remembered from when the run ended",
+      (tester) async {
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(true);
+    await endRunWithScore(tester, 10);
+    expect(world.didGetAdFreeBonus, true);
+
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(false);
+    expect(world.didGetAdFreeBonus, true);
+  });
+
+  testWidgets("Run coins can't be doubled if none were earned", (tester) async {
+    await endRunWithScore(tester, 0);
+    expect(world.canDoubleRunCoins, false);
+  });
+
+  testWidgets("Target changes emit streak popups", (tester) async {
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    await changeColor(tester);
+    await changeColor(tester);
+
+    expect(popups, [GamePopup.nice, GamePopup.great]);
+    verify(managers.audioManager.playPopup(GamePopup.nice)).called(1);
+    verify(managers.audioManager.playPopup(GamePopup.great)).called(1);
+  });
+
+  testWidgets("Passing the high score emits a popup once", (tester) async {
+    when(managers.statsManager.currentHighScore).thenReturn(3);
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    for (var i = 0; i < 6; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    await tester.pump();
+
+    expect(popups, [GamePopup.newBest]);
+    verify(managers.audioManager.playPopup(GamePopup.newBest)).called(1);
+  });
+
+  testWidgets("New best popup replaces a streak popup", (tester) async {
+    when(managers.statsManager.currentHighScore).thenReturn(9);
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    await changeColor(tester);
+
+    expect(popups, [GamePopup.newBest]);
+    verify(managers.audioManager.playPopup(GamePopup.newBest)).called(1);
+    verifyNever(managers.audioManager.playPopup(GamePopup.nice));
+  });
+
+  testWidgets("No new best popup without a high score", (tester) async {
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    for (var i = 0; i < 5; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    await tester.pump();
+
+    expect(popups, isEmpty);
+    verifyNever(managers.audioManager.playPopup(any));
+  });
+
+  testWidgets("Beating the best only plays the popup's sound", (tester) async {
+    when(managers.statsManager.currentHighScore).thenReturn(1);
+    await pumpWorld(tester);
+
+    world.handleTargetHit(isCorrect: true);
+    clearInteractions(managers.audioManager);
+    world.handleTargetHit(isCorrect: true);
+
+    verify(managers.audioManager.playPopup(GamePopup.newBest)).called(1);
+    verifyNever(managers.audioManager.playCorrectHit(any));
   });
 }

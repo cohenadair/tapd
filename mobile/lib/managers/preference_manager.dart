@@ -28,12 +28,23 @@ class PreferenceManager {
   static const keyUserEmail = "user_email";
   static const keyMusicOn = "is_music_on";
   static const keySoundOn = "is_sound_on";
-  static const keyFpsOn = "is_fps_on";
+
+  /// Not the key of the "Show FPS" setting players used to have, so anyone
+  /// who turned it on isn't left unable to turn it off.
+  static const keyFpsOn = "preferenceKeyDeveloperFpsOn";
   static const keyDifficultyStats = "difficulty_stats";
   static const keyDidOnboard = "did_onboard_user";
   static const keyTargetPalette = "target_palette";
   static const keyCustomColors = "custom_colors";
   static const keyTargetType = "target_type";
+  static const keyCoins = "coins";
+  static const keyUnlockedPalettes = "unlocked_palettes";
+  static const keyUnlockedTargetTypes = "unlocked_target_types";
+  static const keyDailyRewardDay = "daily_reward_day";
+  static const keyDailyRewardStreak = "daily_reward_streak";
+  static const keyDailyRewardTimestamp = "daily_reward_timestamp";
+  static const keyRewardIntervalMinutes = "developer_reward_interval_minutes";
+  static const keyDailyRewardRemindersOn = "daily_reward_reminders_on";
 
   /// The key previously used to store the number of lives a player had. It is
   /// only referenced to clear stale values left over from before lives were
@@ -62,7 +73,13 @@ class PreferenceManager {
 
   set difficulty(Difficulty value) => _setInt(keyDifficulty, value.index);
 
+  /// The chosen target, which is kept whatever the difficulty, but only
+  /// used in a difficulty that allows one. See [fixedColorIndex].
   int? get colorIndex => _prefs.getInt(keyColorIndex);
+
+  /// The chosen target, if the player's difficulty allows one; otherwise
+  /// null, meaning targets are random.
+  int? get fixedColorIndex => difficulty.canChooseColor ? colorIndex : null;
 
   set colorIndex(int? value) {
     if (value == null) {
@@ -194,6 +211,69 @@ class PreferenceManager {
       keyDifficultyStats,
       value.map((key, stats) => MapEntry(key.toString(), stats.toJson())));
 
+  /// The player's coin balance.
+  int get coins => _prefs.getInt(keyCoins) ?? 0;
+
+  set coins(int value) => _setInt(keyCoins, value);
+
+  /// The indexes of the values the player has unlocked with coins, stored
+  /// under [key], such as [keyUnlockedPalettes]. Free values are never
+  /// stored.
+  Set<int> unlockedIndexes(String key) =>
+      (_prefs.getStringList(key) ?? []).map(int.tryParse).nonNulls.toSet();
+
+  void setUnlockedIndexes(String key, Set<int> value) =>
+      _setStringList(key, value.map((e) => e.toString()).toList());
+
+  /// The day, counted from the Unix epoch, the daily reward was last claimed,
+  /// or null if it never has been.
+  int? get dailyRewardDay => _prefs.getInt(keyDailyRewardDay);
+
+  set dailyRewardDay(int? value) {
+    if (value == null) {
+      _remove(keyDailyRewardDay);
+    } else {
+      _setInt(keyDailyRewardDay, value);
+    }
+  }
+
+  /// When the daily reward was last claimed, in milliseconds since the Unix
+  /// epoch, or null if it hasn't been since this was first stored.
+  int? get dailyRewardTimestamp => _prefs.getInt(keyDailyRewardTimestamp);
+
+  set dailyRewardTimestamp(int? value) {
+    if (value == null) {
+      _remove(keyDailyRewardTimestamp);
+    } else {
+      _setInt(keyDailyRewardTimestamp, value);
+    }
+  }
+
+  /// A developer's replacement for the day between daily rewards, in minutes;
+  /// null to keep them daily.
+  int? get rewardIntervalMinutes => _prefs.getInt(keyRewardIntervalMinutes);
+
+  set rewardIntervalMinutes(int? value) {
+    if (value == null) {
+      _remove(keyRewardIntervalMinutes);
+    } else {
+      _setInt(keyRewardIntervalMinutes, value);
+    }
+  }
+
+  /// The day of the streak the last claimed daily reward was for.
+  int get dailyRewardStreak => _prefs.getInt(keyDailyRewardStreak) ?? 0;
+
+  set dailyRewardStreak(int value) => _setInt(keyDailyRewardStreak, value);
+
+  /// Whether the player is reminded when their next daily reward is ready;
+  /// null if they haven't been asked.
+  bool? get isDailyRewardRemindersOn =>
+      _prefs.getBool(keyDailyRewardRemindersOn);
+
+  set isDailyRewardRemindersOn(bool? value) =>
+      _setBool(keyDailyRewardRemindersOn, value ?? false);
+
   bool get didOnboard => _prefs.getBool(keyDidOnboard) ?? false;
 
   set didOnboard(bool value) => _setBool(keyDidOnboard, value);
@@ -210,6 +290,11 @@ class PreferenceManager {
 
   void _setBool(String key, bool value) {
     _prefs.setBool(key, value);
+    _notify(key);
+  }
+
+  void _setStringList(String key, List<String> value) {
+    _prefs.setStringList(key, value);
     _notify(key);
   }
 

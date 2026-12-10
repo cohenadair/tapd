@@ -1,12 +1,20 @@
+import 'package:material_ui/material_ui.dart';
 import 'dart:async';
 
 import 'package:confetti/confetti.dart';
+import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/overlays/menu.dart';
+import 'package:mobile/pages/feedback_page.dart';
 import 'package:mobile/pages/settings_page.dart';
+import 'package:mobile/pages/target_appearance_page.dart';
+import 'package:mobile/widgets/ad_banner.dart';
+import 'package:mobile/widgets/daily_reward_card.dart';
+import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
 import 'package:mockito/mockito.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../mocks/mocks.mocks.dart';
 import '../test_utils/stubbed_managers.dart';
@@ -57,6 +65,14 @@ void main() {
     world = MockTapdWorld();
     when(world.play()).thenAnswer((_) {});
     when(world.shouldShowNewHighScore).thenReturn(false);
+    when(world.didContinueAdFail).thenReturn(false);
+    when(world.bestAtStart).thenReturn(0);
+    when(world.runDifficulty).thenReturn(Difficulty.normal);
+    when(world.score).thenReturn(0);
+    when(world.runCoins).thenReturn(0);
+    when(world.canDoubleRunCoins).thenReturn(false);
+    when(world.didDoubleRunCoins).thenReturn(false);
+    when(world.didGetAdFreeBonus).thenReturn(false);
 
     game = MockTapdGame();
     when(game.world).thenReturn(world);
@@ -71,7 +87,6 @@ void main() {
     when(world.score).thenReturn(77);
     await pumpContext(tester, (context) => Menu.gameOver(game));
     expect(find.text("77"), findsOneWidget);
-    verify(world.score).called(1);
   });
 
   testWidgets("Play button starts the game", (tester) async {
@@ -85,21 +100,92 @@ void main() {
     expect(find.text("Play"), findsOneWidget);
   });
 
+  testWidgets("Option button labels don't wrap with large text",
+      (tester) async {
+    await pumpContext(
+      tester,
+      (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(3)),
+        child: Menu.main(game),
+      ),
+    );
+
+    for (var label in ["Targets", "Normal"]) {
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(FittedBox)),
+        findsOneWidget,
+      );
+    }
+    // The layout errors from the large text.
+    tester.takeException();
+  });
+
   testWidgets("Remove Ads card is shown below the stats", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.pumpAndSettle();
 
-    expect(find.text("Go ad-free"), findsOneWidget);
+    expect(find.text("One-time purchase"), findsOneWidget);
     expect(
       tester.getTopLeft(find.byType(RemoveAdsCard)).dy,
       greaterThan(tester.getBottomLeft(find.text("Games (Normal)")).dy),
+    );
+    expect(
+      tester.getBottomLeft(find.byType(RemoveAdsCard)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text("Send Feedback")).dy),
+    );
+  });
+
+  testWidgets("Remove Ads card fits on a narrow screen", (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    // A layout overflow would fail the test with an exception.
+    expect(tester.takeException(), isNull);
+    expect(find.text("One-time purchase"), findsOneWidget);
+  });
+
+  testWidgets("Ad banner is at the top", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getBottomLeft(find.byType(AdBanner)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byTooltip("Settings")).dy),
     );
   });
 
   testWidgets("Settings button opens settings page", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
-    await tapAndSettle(tester, find.text("Settings"));
+    await tapAndSettle(tester, find.byTooltip("Settings"));
     expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  testWidgets("Difficulty button changes the difficulty", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.text("Normal"));
+    await tapAndSettle(tester, find.text("Easy").last);
+
+    verify(managers.preferenceManager.difficulty = Difficulty.easy).called(1);
+  });
+
+  testWidgets("Difficulty button's arrow opens the menu", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.byIcon(Icons.arrow_drop_down));
+    expect(find.text("Very Easy"), findsOneWidget);
+  });
+
+  testWidgets("Feedback button opens the feedback page", (tester) async {
+    when(managers.preferenceManager.userName).thenReturn(null);
+    when(managers.preferenceManager.userEmail).thenReturn(null);
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.ensureVisible(find.text("Send Feedback"));
+    await tapAndSettle(tester, find.text("Send Feedback"));
+    expect(find.byType(FeedbackPage), findsOneWidget);
   });
 
   testWidgets("Difficulty text is shown", (tester) async {
@@ -113,6 +199,16 @@ void main() {
     when(managers.statsManager.currentHighScore).thenReturn(0);
     await pumpContext(tester, (context) => Menu.main(game));
     expect(find.text("None"), findsOneWidget);
+  });
+
+  testWidgets("High score text shrinks instead of wrapping", (tester) async {
+    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.hard);
+    when(managers.statsManager.currentHighScore).thenReturn(0);
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(
+      find.ancestor(of: find.text("None"), matching: find.byType(FittedBox)),
+      findsOneWidget,
+    );
   });
 
   testWidgets("High score text shows value", (tester) async {
@@ -171,6 +267,16 @@ void main() {
     expect(find.text("30"), findsOneWidget);
     expect(find.text("40"), findsNothing);
     expect(find.text("45"), findsOneWidget);
+  });
+
+  testWidgets("Tells the player if the ad to continue failed", (tester) async {
+    when(world.didContinueAdFail).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    await tester.pumpAndSettle();
+
+    expect(find.text("No ad is available right now. Please try again later."),
+        findsOneWidget);
+    verify(world.didContinueAdFail = false).called(1);
   });
 
   testWidgets("High score page is not shown", (tester) async {
@@ -268,5 +374,223 @@ void main() {
     await tester.pump();
 
     verifyNever(managers.inAppReviewWrapper.requestReview());
+  });
+
+  testWidgets("Main menu offers the daily reward", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(find.byType(DailyRewardCard), findsOneWidget);
+    expect(find.byType(RunRewardCard), findsNothing);
+  });
+
+  testWidgets("Game over shows the run's coins", (tester) async {
+    when(world.runCoins).thenReturn(5);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.byType(RunRewardCard), findsOneWidget);
+    expect(find.byType(DailyRewardCard), findsNothing);
+  });
+
+  testWidgets("Game over offers an unclaimed daily reward", (tester) async {
+    when(world.runCoins).thenReturn(5);
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.byType(RunRewardCard), findsOneWidget);
+    expect(find.byType(DailyRewardCard), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(DailyRewardCard)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(RunRewardCard)).dy),
+    );
+  });
+
+  testWidgets("Daily reward stays after it's claimed on game over",
+      (tester) async {
+    var controller = StreamController<String>.broadcast();
+    when(managers.dailyRewardManager.stream)
+        .thenAnswer((_) => controller.stream);
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+
+    when(managers.dailyRewardManager.isAvailable).thenReturn(false);
+    controller.add("");
+    await tester.pump();
+
+    expect(find.byType(DailyRewardCard), findsOneWidget);
+    expect(find.textContaining("Come back tomorrow"), findsOneWidget);
+  });
+
+  testWidgets("Game over shows the gap to the high score", (tester) async {
+    when(world.score).thenReturn(40);
+    when(world.bestAtStart).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("10 away from your best"), findsOneWidget);
+  });
+
+  testWidgets("Game over celebrates being 1 away", (tester) async {
+    when(world.score).thenReturn(49);
+    when(world.bestAtStart).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("Just 1 away from your best!"), findsOneWidget);
+  });
+
+  testWidgets("Game over calls out a tied best", (tester) async {
+    when(world.score).thenReturn(50);
+    when(world.bestAtStart).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("You tied your best!"), findsOneWidget);
+    expect(find.text("New best!"), findsNothing);
+  });
+
+  testWidgets("Game over celebrates a new best", (tester) async {
+    when(world.score).thenReturn(51);
+    when(world.bestAtStart).thenReturn(50);
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("New best!"), findsOneWidget);
+  });
+
+  testWidgets("Gap and share are hidden for a score of 0", (tester) async {
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.text("New best!"), findsNothing);
+    expect(find.text("Share Score"), findsNothing);
+  });
+
+  testWidgets("Share shares the score", (tester) async {
+    when(world.score).thenReturn(42);
+    var isShared = false;
+    when(managers.shareWrapper.share(
+      any,
+      files: anyNamed("files"),
+      fileNameOverrides: anyNamed("fileNameOverrides"),
+      sharePositionOrigin: anyNamed("sharePositionOrigin"),
+    )).thenAnswer((_) async {
+      isShared = true;
+      return const ShareResult("", ShareResultStatus.success);
+    });
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+
+    await tapAndShare(tester, find.text("Share Score"),
+        isShared: () => isShared);
+
+    verify(managers.shareWrapper.share(
+      "I scored 42 on Normal in Tapd! Can you beat me? https://tapd.ca",
+      files: anyNamed("files"),
+      fileNameOverrides: anyNamed("fileNameOverrides"),
+      sharePositionOrigin: anyNamed("sharePositionOrigin"),
+    )).called(1);
+    verify(managers.analyticsWrapper.logEvent(name: "score_shared")).called(1);
+  });
+
+  testWidgets("Targets button opens the targets page", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.text("Targets"));
+    expect(find.byType(TargetAppearancePage), findsOneWidget);
+  });
+
+  testWidgets("Targets button is badged when targets can be unlocked",
+      (tester) async {
+    when(managers.coinsManager.canUnlockAny(any)).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, true);
+  });
+
+  testWidgets("Targets button isn't badged when nothing can be unlocked",
+      (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, false);
+  });
+
+  testWidgets("Coin balance opens the targets page", (tester) async {
+    when(managers.coinsManager.balance).thenReturn(987);
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tapAndSettle(tester, find.text("987"));
+    expect(find.byType(TargetAppearancePage), findsOneWidget);
+  });
+
+  testWidgets("Gaps above and below the option buttons are equal",
+      (tester) async {
+    await pumpContext(tester, (_) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    var play = tester.getRect(find
+        .ancestor(of: find.text("Play"), matching: find.byType(Material))
+        .first);
+    var button = tester.getRect(find
+        .descendant(
+            of: find.ancestor(
+                of: find.byIcon(Icons.speed),
+                matching: find.bySubtype<OutlinedButton>()),
+            matching: find.byType(Material))
+        .first);
+    var card = tester.getRect(find
+        .descendant(
+            of: find.byType(DailyRewardCard), matching: find.byType(Card))
+        .first);
+    expect(button.top - play.bottom, card.top - button.bottom);
+  });
+
+  testWidgets("Game over without coins leaves out the run's coins",
+      (tester) async {
+    await pumpContext(tester, (context) => Menu.gameOver(game));
+    expect(find.byType(RunRewardCard), findsNothing);
+  });
+
+  testWidgets("Gaps around the option buttons are equal on game over",
+      (tester) async {
+    when(managers.dailyRewardManager.isAvailable).thenReturn(true);
+    await pumpContext(tester, (_) => Menu.gameOver(game));
+    await tester.pumpAndSettle();
+
+    var play = tester.getRect(find
+        .ancestor(of: find.text("Play Again"), matching: find.byType(Material))
+        .first);
+    var button = tester.getRect(find
+        .descendant(
+            of: find.ancestor(
+                of: find.byIcon(Icons.speed),
+                matching: find.bySubtype<OutlinedButton>()),
+            matching: find.byType(Material))
+        .first);
+    var card = tester.getRect(find
+        .descendant(
+            of: find.byType(DailyRewardCard), matching: find.byType(Card))
+        .first);
+    expect(button.top - play.bottom, card.top - button.bottom);
+  });
+
+  testWidgets("Targets button has a tooltip", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    expect(find.byTooltip("Targets"), findsOneWidget);
+  });
+
+  testWidgets("Difficulty arrow is next to its label", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byIcon(Icons.arrow_drop_down)).left -
+          tester.getRect(find.text("Normal")).right,
+      paddingTiny,
+    );
+  });
+
+  testWidgets("Option buttons are outlined and equally wide", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    Finder button(IconData icon) => find.ancestor(
+        of: find.byIcon(icon), matching: find.bySubtype<OutlinedButton>());
+    expect(
+      tester.getSize(button(Icons.speed)).width,
+      tester.getSize(button(Icons.adjust)).width,
+    );
+  });
+
+  testWidgets("Option buttons are outlined in the theme color", (tester) async {
+    await pumpContext(tester, (context) => Menu.main(game));
+    var primary =
+        Theme.of(tester.element(find.text("Normal"))).colorScheme.primary;
+    var buttons =
+        tester.widgetList<OutlinedButton>(find.bySubtype<OutlinedButton>());
+    expect(buttons.length, 2);
+    for (var button in buttons) {
+      expect(button.style?.side?.resolve({})?.color, primary);
+    }
   });
 }

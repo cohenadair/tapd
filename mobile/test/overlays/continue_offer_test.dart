@@ -184,10 +184,11 @@ void main() {
     verify(world.declineContinue()).called(1);
   });
 
-  testWidgets("Ad is disposed if loaded after the offer was closed",
+  testWidgets("Ad loaded after the offer was closed isn't shown",
       (tester) async {
     await pumpOffer(tester,
         wrapper: DisposableTester(child: ContinueOffer(game)));
+    await tapWatchAd(tester);
     final callback = loadCallback();
 
     tester
@@ -196,11 +197,10 @@ void main() {
     await tester.pumpAndSettle();
 
     callback.onAdLoaded(ad);
-    verify(ad.dispose()).called(1);
     verifyNever(ad.show(onUserEarnedReward: anyNamed("onUserEarnedReward")));
   });
 
-  testWidgets("Unused preloaded ad is disposed with the offer", (tester) async {
+  testWidgets("Unused preloaded ad is kept for the next offer", (tester) async {
     await pumpOffer(tester,
         wrapper: DisposableTester(child: ContinueOffer(game)));
     loadCallback().onAdLoaded(ad);
@@ -211,7 +211,7 @@ void main() {
         .removeChild();
     await tester.pumpAndSettle();
 
-    verify(ad.dispose()).called(1);
+    verifyNever(ad.dispose());
   });
 
   testWidgets("Shown ad isn't disposed twice with the offer", (tester) async {
@@ -263,6 +263,7 @@ void main() {
 
     verify(ad.dispose()).called(1);
     verify(world.declineContinue()).called(1);
+    verify(world.didContinueAdFail = true).called(1);
   });
 
   testWidgets("Declining ends the run", (tester) async {
@@ -278,6 +279,18 @@ void main() {
     await tester.tap(find.text("No Thanks"));
     await tester.pump();
 
+    verify(world.declineContinue()).called(1);
+  });
+
+  testWidgets("Offer scrolls when it doesn't fit", (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(320, 300);
+    addTearDown(tester.view.reset);
+    await pumpOffer(tester);
+
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text("No Thanks"));
+    await tapAndSettle(tester, find.text("No Thanks"));
     verify(world.declineContinue()).called(1);
   });
 }

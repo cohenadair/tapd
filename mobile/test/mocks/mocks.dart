@@ -1,9 +1,14 @@
 import 'dart:ui';
 
 import 'package:adair_flutter_lib/managers/email_manager.dart';
+import 'package:adair_flutter_lib/managers/permissions_manager.dart';
+import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart' as lib;
+import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart';
 import 'package:adair_flutter_lib/managers/properties_manager.dart' as lib;
+import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/local_notifications_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/url_launcher_wrapper.dart';
 import 'package:confetti/confetti.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -12,10 +17,15 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:mobile/components/target.dart';
 import 'package:mobile/components/target_board.dart';
 import 'package:mobile/managers/audio_manager.dart';
+import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/managers/daily_reward_manager.dart';
+import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/orientation_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/properties_manager.dart';
@@ -29,31 +39,40 @@ import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
 import 'package:mobile/wrappers/crashlytics_wrapper.dart';
 import 'package:mobile/wrappers/device_info_wrapper.dart';
+import 'package:mobile/wrappers/app_lifecycle_wrapper.dart';
+import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/flame_wrapper.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
-import 'package:mobile/wrappers/package_info_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
 import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:mobile/wrappers/platform_wrapper.dart';
-import 'package:mobile/wrappers/purchases_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
+import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mockito/annotations.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+@GenerateMocks([AccessibilityFeatures])
 @GenerateMocks([AnalyticsWrapper])
 @GenerateMocks([AndroidBuildVersion])
 @GenerateMocks([AndroidDeviceInfo])
 @GenerateMocks([AudioCache])
 @GenerateMocks([AudioManager])
 @GenerateMocks([AudioPlayer])
+@GenerateMocks([AppLifecycleListener])
+@GenerateMocks([AppLifecycleWrapper])
 @GenerateMocks([AudioPool])
+@GenerateMocks([AudioSessionWrapper])
 @GenerateMocks([AudioPoolWrapper])
 @GenerateMocks([BannerAd])
 @GenerateMocks([BannerAdWrapper])
 @GenerateMocks([Canvas])
+@GenerateMocks([CoinsManager])
 @GenerateMocks([CrashlyticsWrapper])
+@GenerateMocks([DailyRewardManager])
 @GenerateMocks([TapdGame])
 @GenerateMocks([TapdWorld])
 @GenerateMocks([], customMocks: [MockSpec<ComponentsNotifier>()])
@@ -67,8 +86,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([FgbgWrapper])
 @GenerateMocks([FlameWrapper])
 @GenerateMocks([FlameAudioWrapper])
+@GenerateMocks([FlutterLocalNotificationsPlugin])
 @GenerateMocks([FlutterView])
 @GenerateMocks([InAppReviewWrapper])
+@GenerateMocks([LocalNotificationsWrapper])
+@GenerateMocks([NotificationManager])
 @GenerateMocks([Offering])
 @GenerateMocks([Offerings])
 @GenerateMocks([OrientationManager])
@@ -89,12 +111,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([RewardedAd])
 @GenerateMocks([RewardedAdWrapper])
 @GenerateMocks([SharedPreferences])
+@GenerateMocks([ShareWrapper])
 @GenerateMocks([StatsManager])
 @GenerateMocks([StoreProduct])
 @GenerateMocks([TapDownEvent])
 @GenerateMocks([Target])
 @GenerateMocks([TargetBoard])
 @GenerateMocks([TargetSkin])
+@GenerateMocks([TimeManager])
 @GenerateMocks([UrlLauncherWrapper])
 @GenerateMocks([Viewport])
+@GenerateMocks([PermissionHandlerWrapper])
+@GenerateMocks([PermissionsManager])
+@GenerateMocks([], customMocks: [
+  MockSpec<lib.CrashlyticsWrapper>(as: #MockLibCrashlyticsWrapper),
+])
 main() {}

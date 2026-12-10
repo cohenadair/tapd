@@ -1,20 +1,24 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/res/style.dart';
 import 'package:adair_flutter_lib/widgets/empty_or.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
-import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/audio_manager.dart';
+import 'package:mobile/managers/coins_manager.dart';
+import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
-import 'package:mobile/utils/text_utils.dart';
+import 'package:mobile/widgets/coin_card.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-/// A card that offers the "Remove Ads" purchase, with its price shown on the
-/// purchase button. Nothing is shown if the user has already purchased it. If
-/// the product couldn't be loaded (for example, when offline), the button is
-/// still shown without a price, and loading is retried when it is pressed.
+/// A card that offers the "Remove Ads" purchase as an upgrade: an icon, its
+/// perks on their own lines, and its price on a coin-colored button, in one
+/// row. Below the button, it says the purchase is only made once. Nothing is
+/// shown if the user has already purchased it. If the product couldn't be
+/// loaded (for example, when offline), the button is still shown without a
+/// price, and loading is retried when it is pressed.
 class RemoveAdsCard extends StatefulWidget {
   const RemoveAdsCard();
 
@@ -23,8 +27,8 @@ class RemoveAdsCard extends StatefulWidget {
 }
 
 class _RemoveAdsCardState extends State<RemoveAdsCard> {
-  static const _maxWidth = 400.0;
-  static const _iconBackgroundAlpha = 0.18;
+  /// The largest text scale at which the perks and button fit in one row.
+  static const _maxRowTextScale = 1.5;
 
   Package? _package;
 
@@ -54,57 +58,128 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
     );
   }
 
-  Widget _buildCard() {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: Card(
-        color: colorCard,
-        elevation: 0,
-        margin: insetsZero,
-        child: Padding(
-          padding: insetsDefault,
-          child: Row(
-            children: [
-              _buildIcon(),
-              const SizedBox(width: paddingDefault),
-              Expanded(child: _buildText()),
-              const SizedBox(width: paddingDefault),
-              _buildLoading(),
-              _buildButton(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildCard() => CoinCard(child: _buildContent());
 
-  Widget _buildIcon() {
-    final primary = Theme.of(context).colorScheme.primary;
-    return CircleAvatar(
-      backgroundColor: primary.withValues(alpha: _iconBackgroundAlpha),
-      foregroundColor: primary,
-      child: const Icon(Icons.web_asset_off),
-    );
-  }
+  /// The perks take whatever width the icon and button leave, wrapping
+  /// onto more lines as needed. With large text, the button doesn't fit
+  /// beside them, so it moves below.
+  Widget _buildContent() {
+    var scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(1) <= _maxRowTextScale) {
+      return Row(
+        children: [
+          _buildIcon(),
+          const SizedBox(width: paddingDefault),
+          Expanded(child: _buildPerks()),
+          const SizedBox(width: paddingSmall),
+          _buildPurchase(),
+        ],
+      );
+    }
 
-  Widget _buildText() {
     return Column(
+      children: [
+        _buildIcon(),
+        const SizedBox(height: paddingSmall),
+        _buildPerks(),
+        const SizedBox(height: paddingSmall),
+        _buildPurchase(),
+      ],
+    );
+  }
+
+  Widget _buildIcon() => const CoinCardIcon(Icon(Icons.workspace_premium));
+
+  Widget _buildPerks() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TitleMediumBoldText(Strings.of(context).menuRemoveAdsTitle),
-        Text(
-          Strings.of(context).menuRemoveAdsSubtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-          overflow: TextOverflow.ellipsis,
+        _buildPerk(Strings.of(context).menuRemoveAdsNoAds),
+        _buildBonusPerk(
+          CoinsManager.adFreeMultiplier,
+          Strings.of(context).menuRemoveAdsGameCoins,
+        ),
+        _buildBonusPerk(
+          DailyRewardManager.bonusMultiplier,
+          Strings.of(context).menuRemoveAdsDailyReward,
         ),
       ],
     );
   }
 
+  /// A perk that multiplies coins, with its [multiplier] highlighted in the
+  /// coin color. [label] builds the whole line around it.
+  Widget _buildBonusPerk(int multiplier, String Function(String) label) {
+    var bonus = Strings.of(context).menuRemoveAdsMultiplier(multiplier);
+    var parts = label(bonus).split(bonus);
+    return _buildPerk(
+      parts.first,
+      highlighted: bonus,
+      suffix: parts.skip(1).join(bonus),
+    );
+  }
+
+  Widget _buildPerk(String text, {String? highlighted, String? suffix}) {
+    return Text.rich(
+      TextSpan(
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+        children: [
+          TextSpan(text: text),
+          TextSpan(
+            text: highlighted,
+            style: const TextStyle(
+              color: colorCoin,
+              fontWeight: fontWeightBold,
+            ),
+          ),
+          TextSpan(text: suffix),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPurchase() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildButtonRow(),
+        _buildOneTimeNote(),
+      ],
+    );
+  }
+
+  /// The loading indicator is beside the button, rather than the note, which
+  /// can be wider than the button.
+  Widget _buildButtonRow() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildLoading(),
+        // So a very large price label wraps rather than overflowing.
+        Flexible(child: _buildButton()),
+      ],
+    );
+  }
+
+  Widget _buildOneTimeNote() {
+    return Text(
+      Strings.of(context).menuRemoveAdsOneTime,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+    );
+  }
+
   Widget _buildButton() {
     return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: colorCoin,
+        foregroundColor: colorOnCoin,
+      ),
       onPressed:
           _isPurchasing ? null : AudioManager.get.onButtonPressed(_purchase),
       child: _buildLabel(),
@@ -124,7 +199,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
   Widget _buildLoading() {
     return EmptyOr(
       isShowing: _isPurchasing,
-      padding: insetsRightDefault,
+      padding: insetsRightSmall,
       builder: (_) => const Loading.minimized(),
     );
   }
@@ -153,10 +228,6 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
     setState(() => _isPurchasing = true);
 
     final result = await PurchasesManager.get.purchaseRemoveAds();
-
-    if (result == RemoveAdsResult.purchased) {
-      AnalyticsWrapper.get.logEvent(name: "remove_ads_purchased");
-    }
 
     if (!mounted) {
       return;
