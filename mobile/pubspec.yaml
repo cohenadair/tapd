@@ -56,9 +56,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mockito: ^5.4.4                                 # https://pub.dev/packages/mockito (Dart)
-  screenshots_capture:                            # Store screenshots; see ../../screenshots/capture/README.md
-    # ignore: invalid_dependency
-    path: ../../screenshots/capture
   test: ^1.24.9                                   # https://pub.dev/packages/test (Dart)
 
 flutter:
