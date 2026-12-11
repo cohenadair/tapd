@@ -15,7 +15,7 @@ class CoinCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: cardMaxWidth),
+      constraints: const BoxConstraints(maxWidth: columnMaxWidth),
       child: Card(
         color: colorCard,
         elevation: _elevation,

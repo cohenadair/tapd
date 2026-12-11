@@ -19,6 +19,7 @@ import '../managers/audio_manager.dart';
 import '../log.dart';
 import '../managers/stats_manager.dart';
 import '../widgets/audio_close_button.dart';
+import '../widgets/content_column.dart';
 
 class SettingsPage extends StatelessWidget {
   static const _urlFontLicense = "https://tapd.ca/font-license.txt";
@@ -39,25 +40,28 @@ class SettingsPage extends StatelessWidget {
       // pads its end above it.
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          children: [
-            _buildMusic(context),
-            _buildSoundEffects(context),
-            _buildFps(context),
-            _buildDailyRewardReminders(context),
-            _buildDataReset(context),
-            const Divider(color: Colors.white10),
-            _buildLink(
-                Strings.of(context).settingsFontLicense, _urlFontLicense),
-            _buildLink(
-                Strings.of(context).settingsAudioLicense, _urlAudioLicense),
-            _buildLink(Strings.of(context).settingsSoundEffectLicense,
-                _urlSoundEffectLicense),
-            const Divider(color: Colors.white10),
-            _buildLink(Strings.of(context).settingsPrivacy, _urlPrivacyPolicy),
-            const _RestorePurchasesTile(),
-            const _VersionTile(),
-          ],
+        child: ContentColumn(
+          child: ListView(
+            children: [
+              _buildMusic(context),
+              _buildSoundEffects(context),
+              _buildFps(context),
+              _buildDailyRewardReminders(context),
+              _buildDataReset(context),
+              const Divider(color: Colors.white10),
+              _buildLink(
+                  Strings.of(context).settingsFontLicense, _urlFontLicense),
+              _buildLink(
+                  Strings.of(context).settingsAudioLicense, _urlAudioLicense),
+              _buildLink(Strings.of(context).settingsSoundEffectLicense,
+                  _urlSoundEffectLicense),
+              const Divider(color: Colors.white10),
+              _buildLink(
+                  Strings.of(context).settingsPrivacy, _urlPrivacyPolicy),
+              const _RestorePurchasesTile(),
+              const _VersionTile(),
+            ],
+          ),
         ),
       ),
     );

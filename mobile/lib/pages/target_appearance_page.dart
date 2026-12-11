@@ -13,11 +13,11 @@ import '../target_type.dart';
 import '../unlockable.dart';
 import '../utils/alert_utils.dart';
 import '../utils/colors.dart';
-import '../utils/dimens.dart';
 import '../widgets/audio_close_button.dart';
 import '../widgets/coin_balance.dart';
 import '../widgets/circle_grid.dart';
 import '../widgets/color_circle.dart';
+import '../widgets/content_column.dart';
 import '../widgets/single_target_picker.dart';
 import '../widgets/target_appearance_builder.dart';
 import '../widgets/target_circle.dart';
@@ -83,44 +83,39 @@ class _TargetAppearancePageState extends State<TargetAppearancePage> {
   Widget _buildBody() {
     return SafeArea(
       bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverList.list(
-            children: [
-              _buildPreview(),
-              _buildHeader(Strings.of(context).targetAppearanceType),
-              ...TargetType.displayOrder.map(_buildTypeOption),
-              _buildColorOptions(),
-              const SingleTargetPicker(),
-            ],
-          ),
-          _buildResetButton(),
-        ],
+      child: ContentColumn(
+        child: CustomScrollView(
+          slivers: [
+            SliverList.list(
+              children: [
+                _buildPreview(),
+                _buildHeader(Strings.of(context).targetAppearanceType),
+                ...TargetType.displayOrder.map(_buildTypeOption),
+                _buildColorOptions(),
+                const SingleTargetPicker(),
+              ],
+            ),
+            _buildResetButton(),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildPreview() {
-    return Center(
-      child: ConstrainedBox(
-        // So the preview doesn't grow with a tablet's width, which would
-        // push the options off the screen.
-        constraints: const BoxConstraints(maxWidth: cardMaxWidth),
-        child: Card(
-          color: colorCard,
-          elevation: _previewElevation,
-          margin: insetsDefault,
-          child: Padding(
-            padding: insetsDefault,
-            child: CircleGrid(
-              _previewSlots
-                  .map((slot) => Center(
-                        child: TargetCircle(slot, size: _previewTargetSize),
-                      ))
-                  .toList(),
-              columns: _previewColumns,
-            ),
-          ),
+    return Card(
+      color: colorCard,
+      elevation: _previewElevation,
+      margin: insetsDefault,
+      child: Padding(
+        padding: insetsDefault,
+        child: CircleGrid(
+          _previewSlots
+              .map((slot) => Center(
+                    child: TargetCircle(slot, size: _previewTargetSize),
+                  ))
+              .toList(),
+          columns: _previewColumns,
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/utils/dimens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
@@ -450,7 +451,7 @@ void main() {
 
   testWidgets("Preview doesn't grow with a wide screen", (tester) async {
     await pumpPage(tester, size: const Size(1376, 2400));
-    expect(tester.getSize(find.byType(Card)).width, 400);
+    expect(tester.getSize(find.byType(Card)).width, columnMaxWidth);
     expect(tester.getCenter(find.byType(Card)).dx, 688);
   });
 }

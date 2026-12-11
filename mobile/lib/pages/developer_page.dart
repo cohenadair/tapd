@@ -7,6 +7,7 @@ import 'package:mobile/managers/notification_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/widgets/coin_balance.dart';
+import 'package:mobile/widgets/content_column.dart';
 
 /// Testing tools for developers. See `PurchasesManager.checkDeveloperAccess`
 /// for who can open it.
@@ -27,12 +28,14 @@ class DeveloperPage extends StatelessWidget {
           Padding(padding: insetsRightDefault, child: CoinBalance()),
         ],
       ),
-      body: ListView(
-        children: [
-          _buildRewardInterval(context),
-          _buildAddCoins(context),
-          _buildReset(context),
-        ],
+      body: ContentColumn(
+        child: ListView(
+          children: [
+            _buildRewardInterval(context),
+            _buildAddCoins(context),
+            _buildReset(context),
+          ],
+        ),
       ),
     );
   }

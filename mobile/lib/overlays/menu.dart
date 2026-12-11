@@ -72,12 +72,12 @@ class _MenuState extends State<Menu> {
         // Less space on top, so the top bar sits close to the top of the
         // screen.
         padding: insetsDefault.copyWith(top: paddingSmall),
+        centersContent: false,
         childBuilder: (context) {
           _navigatorContext ??= context;
           return [
             _buildAdBanner(),
             _buildTopBar(context),
-            const Spacer(),
             _buildTitle(context),
             _buildScore(),
             _buildBestGap(context),
@@ -88,7 +88,6 @@ class _MenuState extends State<Menu> {
             _buildReward(),
             const MenuStats(),
             _buildRemoveAdsCard(),
-            const Spacer(),
             _buildFeedbackButton(context),
           ];
         },
@@ -185,15 +184,11 @@ class _MenuState extends State<Menu> {
     );
   }
 
-  /// On the main menu, the title floats in the space above the play button.
-  /// After a run, the score stays with the play button: with the share
-  /// button's padding, they're as far apart as the cards below are from each
-  /// other.
+  /// On the main menu, the title has room around it. After a run, the score
+  /// stays with the play button: with the share button's padding, they're as
+  /// far apart as the cards below are from each other.
   Widget _buildScoreSpacer() {
-    if (!_data.hideScore) {
-      return const SizedBox(height: paddingSmall);
-    }
-    return const Spacer();
+    return SizedBox(height: _data.hideScore ? paddingXL : paddingSmall);
   }
 
   /// Rebuilt with the menu's context, so the targets page opens over it.

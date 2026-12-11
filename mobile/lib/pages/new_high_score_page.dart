@@ -66,7 +66,6 @@ class _NewHighScorePageState extends State<NewHighScorePage> {
             _buildTitle(),
             _buildScoreCard(),
             _buildOldBest(),
-            const Spacer(),
             _buildButtons(),
           ],
         ),

@@ -1,3 +1,3 @@
-/// The widest a card, or a section lined up with the cards, gets, so they
-/// don't stretch across tablets.
-const cardMaxWidth = 400.0;
+/// The widest the content of a page or menu gets, so it doesn't stretch across
+/// tablets. Cards and sections lined up with them are no wider.
+const columnMaxWidth = 560.0;

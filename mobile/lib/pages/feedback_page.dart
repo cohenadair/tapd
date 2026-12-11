@@ -19,6 +19,7 @@ import '../managers/audio_manager.dart';
 import '../utils/alert_utils.dart';
 import '../utils/string_utils.dart';
 import '../widgets/audio_close_button.dart';
+import '../widgets/content_column.dart';
 
 class FeedbackPage extends StatefulWidget {
   const FeedbackPage();
@@ -71,60 +72,62 @@ class _FeedbackPageState extends State<FeedbackPage> {
       ),
       body: Form(
         key: _formKey,
-        child: Padding(
-          padding: insetsDefault,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _nameController,
-                maxLength: _maxLengthName,
-                decoration: InputDecoration(
-                  label: Text(Strings.of(context).feedbackPageName),
+        child: ContentColumn(
+          child: Padding(
+            padding: insetsDefault,
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: _nameController,
+                  maxLength: _maxLengthName,
+                  decoration: InputDecoration(
+                    label: Text(Strings.of(context).feedbackPageName),
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                  autofocus: isEmpty(_nameController.text),
+                  textInputAction: TextInputAction.next,
                 ),
-                textCapitalization: TextCapitalization.words,
-                autofocus: isEmpty(_nameController.text),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: paddingDefault),
-              TextFormField(
-                controller: _emailController,
-                maxLength: _maxLengthEmail,
-                decoration: InputDecoration(
-                  label: Text(Strings.of(context).feedbackPageEmail),
+                const SizedBox(height: paddingDefault),
+                TextFormField(
+                  controller: _emailController,
+                  maxLength: _maxLengthEmail,
+                  decoration: InputDecoration(
+                    label: Text(Strings.of(context).feedbackPageEmail),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: _validateEmail,
+                  textInputAction: TextInputAction.next,
                 ),
-                keyboardType: TextInputType.emailAddress,
-                autovalidateMode: AutovalidateMode.always,
-                validator: _validateEmail,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: paddingDefault),
-              TextFormField(
-                controller: _messageController,
-                maxLength: _maxLengthMessage,
-                decoration: InputDecoration(
-                  label: Text(Strings.of(context).feedbackPageMessage),
+                const SizedBox(height: paddingDefault),
+                TextFormField(
+                  controller: _messageController,
+                  maxLength: _maxLengthMessage,
+                  decoration: InputDecoration(
+                    label: Text(Strings.of(context).feedbackPageMessage),
+                  ),
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLines: null,
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (value) => isEmpty(value)
+                      ? Strings.of(context).feedbackPageRequired
+                      : null,
+                  textInputAction: TextInputAction.send,
+                  onFieldSubmitted: (_) => _send(),
+                  autofocus: isNotEmpty(_nameController.text) &&
+                      isNotEmpty(_emailController.text),
                 ),
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                maxLines: null,
-                autovalidateMode: AutovalidateMode.always,
-                validator: (value) => isEmpty(value)
-                    ? Strings.of(context).feedbackPageRequired
-                    : null,
-                textInputAction: TextInputAction.send,
-                onFieldSubmitted: (_) => _send(),
-                autofocus: isNotEmpty(_nameController.text) &&
-                    isNotEmpty(_emailController.text),
-              ),
-              const SizedBox(height: paddingDefault),
-              _showSendError
-                  ? Text(
-                      format(Strings.of(context).feedbackPageErrorSending,
-                          [PropertiesManager.get.supportEmail]),
-                      style: const TextStyle(color: colorErrorText),
-                    )
-                  : const SizedBox(),
-            ],
+                const SizedBox(height: paddingDefault),
+                _showSendError
+                    ? Text(
+                        format(Strings.of(context).feedbackPageErrorSending,
+                            [PropertiesManager.get.supportEmail]),
+                        style: const TextStyle(color: colorErrorText),
+                      )
+                    : const SizedBox(),
+              ],
+            ),
           ),
         ),
       ),
