@@ -37,10 +37,12 @@ class AudioManager {
   static const _fileTargetIncorrect = "target-incorrect.mp3";
   static const _fileJewelShatter = "jewel-shatter.mp3";
   static const _fileFruitSquish = "fruit-squish.mp3";
-  static const _filePopupCheer = "popup-cheer.mp3";
   static const _filePopupBest = "popup-best.mp3";
   static const _filePopupNice = "popup-nice.mp3";
+  static const _filePopupGreat = "popup-great.mp3";
+  static const _filePopupAwesome = "popup-awesome.mp3";
   static const _filePopupAmazing = "popup-amazing.mp3";
+  static const _filePopupUnstoppable = "popup-unstoppable.mp3";
   static const _filePopupLegendary = "popup-legendary.mp3";
 
   /// The call of each [TargetType.animals] target, in the same order as the
@@ -72,10 +74,12 @@ class AudioManager {
     _fileTargetIncorrect: Duration(milliseconds: 1400),
     _fileJewelShatter: Duration(milliseconds: 950),
     _fileFruitSquish: Duration(milliseconds: 900),
-    _filePopupCheer: _durationPopupCheer,
     _filePopupBest: _durationPopupBest,
     _filePopupNice: _durationPopupNice,
+    _filePopupGreat: _durationPopupGreat,
+    _filePopupAwesome: _durationPopupAwesome,
     _filePopupAmazing: _durationPopupAmazing,
+    _filePopupUnstoppable: _durationPopupUnstoppable,
     _filePopupLegendary: _durationPopupLegendary,
     "animal-pig.mp3": Duration(milliseconds: 300),
     "animal-cat.mp3": Duration(milliseconds: 540),
@@ -88,10 +92,12 @@ class AudioManager {
   };
 
   static const _durationButtonTap = Duration(milliseconds: 300);
-  static const _durationPopupCheer = Duration(milliseconds: 600);
   static const _durationPopupBest = Duration(milliseconds: 1100);
   static const _durationPopupNice = Duration(milliseconds: 700);
+  static const _durationPopupGreat = Duration(milliseconds: 800);
+  static const _durationPopupAwesome = Duration(milliseconds: 1050);
   static const _durationPopupAmazing = Duration(milliseconds: 1150);
+  static const _durationPopupUnstoppable = Duration(milliseconds: 1550);
   static const _durationPopupLegendary = Duration(milliseconds: 1900);
 
   /// The number of players preloaded for sound effects that can overlap when
@@ -114,10 +120,12 @@ class AudioManager {
   late final AudioPlayer _gamePlayer;
   late final AudioPlayer _menuPlayer;
   late final AudioPool _buttonTapPool;
-  late final AudioPool _popupCheerPool;
   late final AudioPool _popupBestPool;
   late final AudioPool _popupNicePool;
+  late final AudioPool _popupGreatPool;
+  late final AudioPool _popupAwesomePool;
   late final AudioPool _popupAmazingPool;
+  late final AudioPool _popupUnstoppablePool;
   late final AudioPool _popupLegendaryPool;
 
   /// The sounds of the chosen type of target, keyed by file. Only these are
@@ -152,10 +160,12 @@ class AudioManager {
       _fileGame,
       _fileMenu,
       _fileButtonTap,
-      _filePopupCheer,
       _filePopupBest,
       _filePopupNice,
+      _filePopupGreat,
+      _filePopupAwesome,
       _filePopupAmazing,
+      _filePopupUnstoppable,
       _filePopupLegendary,
     ]);
 
@@ -207,10 +217,12 @@ class AudioManager {
       _fileButtonTap,
       players: _rapidSoundEffectPlayers,
     );
-    _popupCheerPool = await _createSoundPool(_filePopupCheer);
     _popupBestPool = await _createSoundPool(_filePopupBest);
     _popupNicePool = await _createSoundPool(_filePopupNice);
+    _popupGreatPool = await _createSoundPool(_filePopupGreat);
+    _popupAwesomePool = await _createSoundPool(_filePopupAwesome);
     _popupAmazingPool = await _createSoundPool(_filePopupAmazing);
+    _popupUnstoppablePool = await _createSoundPool(_filePopupUnstoppable);
     _popupLegendaryPool = await _createSoundPool(_filePopupLegendary);
     await _loadTargetSounds();
   }
@@ -332,13 +344,17 @@ class AudioManager {
   /// Plays a chime as [popup] appears. A new best, "Nice", "Amazing", and
   /// "Legendary" each have their own; the rest share a cheer.
   Future<void> playPopup(GamePopup popup) => switch (popup) {
-        GamePopup.newBest => _playSound(_popupBestPool, _durationPopupBest),
         GamePopup.nice => _playSound(_popupNicePool, _durationPopupNice),
+        GamePopup.great => _playSound(_popupGreatPool, _durationPopupGreat),
+        GamePopup.awesome =>
+          _playSound(_popupAwesomePool, _durationPopupAwesome),
         GamePopup.amazing =>
           _playSound(_popupAmazingPool, _durationPopupAmazing),
+        GamePopup.unstoppable =>
+          _playSound(_popupUnstoppablePool, _durationPopupUnstoppable),
         GamePopup.legendary =>
           _playSound(_popupLegendaryPool, _durationPopupLegendary),
-        _ => _playSound(_popupCheerPool, _durationPopupCheer),
+        GamePopup.newBest => _playSound(_popupBestPool, _durationPopupBest),
       };
 
   /// Plays a fanfare as the player claims a reward, such as the daily

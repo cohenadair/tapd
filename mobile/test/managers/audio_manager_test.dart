@@ -20,10 +20,12 @@ void main() {
   late MockAudioPool targetIncorrectPool;
   late MockAudioPool jewelShatterPool;
   late MockAudioPool fruitSquishPool;
-  late MockAudioPool popupCheerPool;
   late MockAudioPool popupBestPool;
   late MockAudioPool popupNicePool;
+  late MockAudioPool popupGreatPool;
+  late MockAudioPool popupAwesomePool;
   late MockAudioPool popupAmazingPool;
+  late MockAudioPool popupUnstoppablePool;
   late MockAudioPool popupLegendaryPool;
   late Map<String, MockAudioPool> animalPools;
   late MockAudioPlayer gamePlayer;
@@ -101,10 +103,12 @@ void main() {
     targetIncorrectPool = stubAudioPool();
     jewelShatterPool = stubAudioPool();
     fruitSquishPool = stubAudioPool();
-    popupCheerPool = stubAudioPool();
     popupBestPool = stubAudioPool();
     popupNicePool = stubAudioPool();
+    popupGreatPool = stubAudioPool();
+    popupAwesomePool = stubAudioPool();
     popupAmazingPool = stubAudioPool();
+    popupUnstoppablePool = stubAudioPool();
     popupLegendaryPool = stubAudioPool();
     animalPools = {};
     gamePlayer = stubAudioPlayer();
@@ -134,14 +138,18 @@ void main() {
           return Future.value(jewelShatterPool);
         case "fruit-squish.mp3":
           return Future.value(fruitSquishPool);
-        case "popup-cheer.mp3":
-          return Future.value(popupCheerPool);
         case "popup-best.mp3":
           return Future.value(popupBestPool);
         case "popup-nice.mp3":
           return Future.value(popupNicePool);
+        case "popup-great.mp3":
+          return Future.value(popupGreatPool);
+        case "popup-awesome.mp3":
+          return Future.value(popupAwesomePool);
         case "popup-amazing.mp3":
           return Future.value(popupAmazingPool);
+        case "popup-unstoppable.mp3":
+          return Future.value(popupUnstoppablePool);
         case "popup-legendary.mp3":
           return Future.value(popupLegendaryPool);
         default:
@@ -191,7 +199,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 8);
+    expect(contexts.length, 10);
     for (var context in contexts) {
       expect(
         (context as AudioContext).android.audioFocus,
@@ -211,7 +219,7 @@ void main() {
       audioCache: anyNamed("audioCache"),
       audioContext: captureAnyNamed("audioContext"),
     )).captured;
-    expect(contexts.length, 8);
+    expect(contexts.length, 10);
     expect(contexts.every((context) => context == null), isTrue);
   });
 
@@ -220,7 +228,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 8);
+    expect(modes.length, 10);
     expect(modes.every((mode) => mode == PlayerMode.lowLatency), isTrue);
   });
 
@@ -228,7 +236,7 @@ void main() {
     await initAudioManager();
 
     var modes = capturePlayerModes();
-    expect(modes.length, 8);
+    expect(modes.length, 10);
     expect(modes.every((mode) => mode == PlayerMode.mediaPlayer), isTrue);
   });
 
@@ -281,7 +289,6 @@ void main() {
   test("Other sound effects preload a single player", () async {
     await initAudioManager();
     verifySoundPoolCreated("target-incorrect.mp3", 1);
-    verifySoundPoolCreated("popup-cheer.mp3", 1);
     verifySoundPoolCreated("popup-best.mp3", 1);
   });
 
@@ -798,30 +805,25 @@ void main() {
     verifyNever(jewelShatterPool.start(volume: anyNamed("volume")));
   });
 
-  test("Nice, Amazing, and Legendary popups each play their own sound",
-      () async {
+  test("Each popup plays its own sound", () async {
     await initAudioManager();
-    await AudioManager.get.playPopup(GamePopup.nice);
-    await AudioManager.get.playPopup(GamePopup.amazing);
-    await AudioManager.get.playPopup(GamePopup.legendary);
-    verify(popupNicePool.start(volume: anyNamed("volume"))).called(1);
-    verify(popupAmazingPool.start(volume: anyNamed("volume"))).called(1);
-    verify(popupLegendaryPool.start(volume: anyNamed("volume"))).called(1);
-    verifyNever(popupCheerPool.start(volume: anyNamed("volume")));
-  });
+    var pools = {
+      GamePopup.nice: popupNicePool,
+      GamePopup.great: popupGreatPool,
+      GamePopup.awesome: popupAwesomePool,
+      GamePopup.amazing: popupAmazingPool,
+      GamePopup.unstoppable: popupUnstoppablePool,
+      GamePopup.legendary: popupLegendaryPool,
+      GamePopup.newBest: popupBestPool,
+    };
 
-  test("Other streak popups play the cheer sound", () async {
-    await initAudioManager();
-    await AudioManager.get.playPopup(GamePopup.great);
-    verify(popupCheerPool.start(volume: anyNamed("volume"))).called(1);
-    verifyNever(popupBestPool.start(volume: anyNamed("volume")));
-  });
+    for (var popup in GamePopup.values) {
+      await AudioManager.get.playPopup(popup);
+    }
 
-  test("New best popup plays its own sound", () async {
-    await initAudioManager();
-    await AudioManager.get.playPopup(GamePopup.newBest);
-    verify(popupBestPool.start(volume: anyNamed("volume"))).called(1);
-    verifyNever(popupCheerPool.start(volume: anyNamed("volume")));
+    for (var pool in pools.values) {
+      verify(pool.start(volume: anyNamed("volume"))).called(1);
+    }
   });
 
   test("Rewards play the new best's fanfare", () async {

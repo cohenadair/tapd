@@ -227,11 +227,13 @@ class TapdWorld extends World with HasGameRef, Notifier {
         _showPopup(GamePopup.newBest);
       }
 
-      if (PreferenceManager.get.fixedColorIndex == null &&
-          _score % _colorResetMod == 0) {
-        // Ensure color always changes.
-        _color = TargetColor.random(exclude: _color);
-        _placeMissToleranceLine(_difficulty.missToleranceFactor);
+      if (_score % _colorResetMod == 0) {
+        // A fixed color never changes, but the streak still advances.
+        if (PreferenceManager.get.fixedColorIndex == null) {
+          // Ensure color always changes.
+          _color = TargetColor.random(exclude: _color);
+          _placeMissToleranceLine(_difficulty.missToleranceFactor);
+        }
         _updateColorResetMod();
 
         // Passing the high score is the bigger news.

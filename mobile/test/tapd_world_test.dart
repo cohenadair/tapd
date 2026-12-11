@@ -787,6 +787,23 @@ void main() {
     verify(managers.audioManager.playPopup(GamePopup.great)).called(1);
   });
 
+  testWidgets("Streak popups are emitted with a fixed color", (tester) async {
+    when(managers.preferenceManager.fixedColorIndex).thenReturn(1);
+    var popups = <GamePopup>[];
+    world.popups.listen(popups.add);
+    await pumpWorld(tester);
+    world.play();
+
+    var startColor = world.color;
+    for (var i = 1; i <= 20; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    await tester.pump();
+
+    expect(world.color == startColor, true);
+    expect(popups, [GamePopup.nice, GamePopup.great]);
+  });
+
   testWidgets("Passing the high score emits a popup once", (tester) async {
     when(managers.statsManager.currentHighScore).thenReturn(3);
     var popups = <GamePopup>[];
