@@ -17,6 +17,7 @@ import 'package:mobile/widgets/menu_title.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/widgets/share_score_anchor.dart';
+import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 import 'package:mobile/wrappers/in_app_review_wrapper.dart';
 
 import '../managers/audio_manager.dart';
@@ -96,6 +97,10 @@ class _MenuState extends State<Menu> {
   }
 
   Widget _buildAdBanner() {
+    if (BannerAdWrapper.get.hidesBanner) {
+      return const SizedBox();
+    }
+
     return const Padding(
       padding: insetsBottomSmall,
       child: AdBanner(),

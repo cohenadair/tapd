@@ -159,6 +159,14 @@ void main() {
     );
   });
 
+  testWidgets("Ad banner is left out when hidden", (tester) async {
+    when(managers.bannerAdWrapper.hidesBanner).thenReturn(true);
+    await pumpContext(tester, (context) => Menu.main(game));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AdBanner), findsNothing);
+  });
+
   testWidgets("Settings button opens settings page", (tester) async {
     await pumpContext(tester, (context) => Menu.main(game));
     await tapAndSettle(tester, find.byTooltip("Settings"));

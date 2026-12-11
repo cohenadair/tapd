@@ -188,6 +188,7 @@ class StubbedManagers {
 
     bannerAdWrapper = MockBannerAdWrapper();
     BannerAdWrapper.set(bannerAdWrapper);
+    when(bannerAdWrapper.hidesBanner).thenReturn(false);
 
     crashlyticsWrapper = MockCrashlyticsWrapper();
     CrashlyticsWrapper.set(crashlyticsWrapper);

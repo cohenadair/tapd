@@ -11,6 +11,11 @@ class BannerAdWrapper {
 
   BannerAdWrapper._();
 
+  /// Whether the banner is left out of the menu altogether, rather than
+  /// reserving room for it. Only for screenshots, where an empty space looks
+  /// odd; real builds always show it.
+  bool get hidesBanner => false;
+
   BannerAd newAd({
     required AdSize size,
     required String adUnitId,
