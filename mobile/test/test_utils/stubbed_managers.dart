@@ -131,6 +131,7 @@ class StubbedManagers {
     when(preferenceManager.colorIndex).thenReturn(null);
     when(preferenceManager.fixedColorIndex).thenReturn(null);
     when(preferenceManager.rewardIntervalMinutes).thenReturn(null);
+    when(preferenceManager.scoreMultiplier).thenReturn(1);
     when(preferenceManager.dailyRewardTimestamp).thenReturn(null);
     when(preferenceManager.targetPalette).thenReturn(TargetPalette.standard);
     when(preferenceManager.targetColors)

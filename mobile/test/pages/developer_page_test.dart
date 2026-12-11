@@ -17,6 +17,14 @@ void main() {
     await tapAndSettle(tester, find.text("Reset Coins and Unlocks"));
   }
 
+  testWidgets("Choosing a score multiplier saves it", (tester) async {
+    await pumpContext(tester, (_) => const DeveloperPage());
+    await tapAndSettle(tester, find.text("1x"));
+    await tapAndSettle(tester, find.text("100x").last);
+
+    verify(managers.preferenceManager.scoreMultiplier = 100).called(1);
+  });
+
   testWidgets("Adds coins", (tester) async {
     await pumpContext(tester, (_) => const DeveloperPage());
     await tapAndSettle(tester, find.text("Add 10000 Coins"));

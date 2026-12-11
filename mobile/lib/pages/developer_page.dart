@@ -17,6 +17,9 @@ class DeveloperPage extends StatelessWidget {
   /// The reward intervals offered, in minutes; null is the normal, daily one.
   static const _rewardIntervals = <int?>[null, 1, 5, 10, 20, 60];
 
+  /// The score multipliers offered; 1 is the normal score.
+  static const _scoreMultipliers = <int>[1, 10, 100, 1000];
+
   const DeveloperPage();
 
   @override
@@ -32,6 +35,7 @@ class DeveloperPage extends StatelessWidget {
         child: ListView(
           children: [
             _buildRewardInterval(context),
+            _buildScoreMultiplier(context),
             _buildAddCoins(context),
             _buildReset(context),
           ],
@@ -64,6 +68,36 @@ class DeveloperPage extends StatelessWidget {
             PreferenceManager.get.rewardIntervalMinutes = minutes;
             NotificationManager.get
                 .updateDailyRewardReminder(Strings.of(context));
+          },
+        ),
+      ),
+    );
+  }
+
+  /// What each correct target tap is worth, so high scores can be reached
+  /// quickly.
+  Widget _buildScoreMultiplier(BuildContext context) {
+    // The stream only signals changes and has no initial value, which
+    // AsyncBuilder would show as loading.
+    return StreamBuilder(
+      stream: PreferenceManager.get.stream,
+      builder: (context, _) => ListTile(
+        title: Text(Strings.of(context).developerScoreMultiplier),
+        contentPadding: insetsHorizontalDefault,
+        trailing: DropdownButton<int>(
+          value: PreferenceManager.get.scoreMultiplier,
+          items: _scoreMultipliers
+              .map((multiplier) => DropdownMenuItem(
+                    value: multiplier,
+                    child: Text(Strings.of(context)
+                        .developerScoreMultiplierValue(multiplier)),
+                  ))
+              .toList(),
+          onChanged: (multiplier) {
+            if (multiplier == null) {
+              return;
+            }
+            PreferenceManager.get.scoreMultiplier = multiplier;
           },
         ),
       ),

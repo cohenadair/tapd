@@ -36,6 +36,7 @@ class GlassContainer extends StatelessWidget {
   final Widget? child;
 
   const GlassContainer({
+    super.key,
     required this.width,
     required this.height,
     this.isCircle = false,

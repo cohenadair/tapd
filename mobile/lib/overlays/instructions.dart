@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:adair_flutter_lib/res/anim.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:flame/components.dart';
@@ -126,7 +124,8 @@ class _Step {
     descriptionTextBuilder: (context) => Strings.of(context).instructionsScore,
     textAlign: TextAlign.center,
     buttonAlign: Alignment.center,
-    cutoutPosition: (context, _) => _positionFromWidgetKey(keyScoreboardScore),
+    cutoutPosition: (context, _) =>
+        _positionFromWidgetKey(keyScoreboardScoreGlass),
   );
 
   static final currentTarget = _Step(
@@ -162,14 +161,15 @@ class _Step {
 
   static _CutoutPosition _positionFromWidgetKey(GlobalKey key) {
     var box = key.currentContext?.findRenderObject() as RenderBox;
-    var size = max(box.size.width, box.size.height) + paddingXL;
     var pos = box.localToGlobal(Offset.zero);
 
+    // A circle around a square widget, and a pill around a wide one, such as
+    // the score once it's grown.
     return _CutoutPosition(
-      top: pos.dy - ((size - box.size.height) / 2),
-      left: pos.dx - ((size - box.size.width) / 2),
-      width: size,
-      height: size,
+      top: pos.dy - paddingXL / 2,
+      left: pos.dx - paddingXL / 2,
+      width: box.size.width + paddingXL,
+      height: box.size.height + paddingXL,
     );
   }
 

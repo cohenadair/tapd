@@ -2,11 +2,13 @@ import 'dart:ui';
 
 import 'package:adair_flutter_lib/res/anim.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/overlays/instructions.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/tapd_game_widget.dart';
 import 'package:mobile/tapd_world.dart';
+import 'package:mobile/utils/keys.dart';
 import 'package:mockito/mockito.dart';
 
 import '../mocks/mocks.mocks.dart';
@@ -79,6 +81,16 @@ void main() {
           "Your score will increase by 1 each time you tap a correct target."),
       findsOneWidget,
     );
+    // The cutout surrounds the whole score pill, not only its text.
+    var pill = tester.getRect(find.byKey(keyScoreboardScoreGlass));
+    var cutout = tester.getRect(find.byWidgetPredicate((widget) =>
+        widget is Positioned &&
+        widget.child is Container &&
+        widget.width != null &&
+        widget.width! >= pill.width));
+    expect(cutout.left < pill.left, true);
+    expect(cutout.right > pill.right, true);
+
     await tester.tap(find.text("Next"));
     await tester.pump();
 

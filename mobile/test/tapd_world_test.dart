@@ -236,6 +236,20 @@ void main() {
     verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
+  testWidgets("Correct hit is worth the score multiplier", (tester) async {
+    when(managers.preferenceManager.scoreMultiplier).thenReturn(100);
+    await tester.pumpWidget(TapdGameWidget(game));
+    await tester.pump();
+
+    var startColor = world.color;
+    for (var i = 1; i <= 9; i++) {
+      world.handleTargetHit(isCorrect: true);
+    }
+    // The streak counts taps, not points.
+    expect(world.score, 900);
+    expect(world.color == startColor, true);
+  });
+
   testWidgets("Correct hit with color change", (tester) async {
     await tester.pumpWidget(TapdGameWidget(game));
     await tester.pump();

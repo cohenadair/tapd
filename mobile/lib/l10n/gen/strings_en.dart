@@ -330,6 +330,14 @@ class StringsEn extends Strings {
   }
 
   @override
+  String get developerScoreMultiplier => 'Score Multiplier';
+
+  @override
+  String developerScoreMultiplierValue(int multiplier) {
+    return '${multiplier}x';
+  }
+
+  @override
   String developerAddCoins(int amount) {
     return 'Add $amount Coins';
   }

@@ -44,6 +44,7 @@ class PreferenceManager {
   static const keyDailyRewardStreak = "daily_reward_streak";
   static const keyDailyRewardTimestamp = "daily_reward_timestamp";
   static const keyRewardIntervalMinutes = "developer_reward_interval_minutes";
+  static const keyScoreMultiplier = "developer_score_multiplier";
   static const keyDailyRewardRemindersOn = "daily_reward_reminders_on";
 
   /// The key previously used to store the number of lives a player had. It is
@@ -260,6 +261,12 @@ class PreferenceManager {
       _setInt(keyRewardIntervalMinutes, value);
     }
   }
+
+  /// A developer's multiplier for the points each correct target tap earns;
+  /// 1 for the normal score.
+  int get scoreMultiplier => _prefs.getInt(keyScoreMultiplier) ?? 1;
+
+  set scoreMultiplier(int value) => _setInt(keyScoreMultiplier, value);
 
   /// The day of the streak the last claimed daily reward was for.
   int get dailyRewardStreak => _prefs.getInt(keyDailyRewardStreak) ?? 0;

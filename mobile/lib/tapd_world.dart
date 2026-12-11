@@ -62,6 +62,10 @@ class TapdWorld extends World with HasGameRef, Notifier {
   late TargetColor _color;
 
   var _score = 0;
+
+  /// The correct taps this run, which drive the streaks. Unlike [_score],
+  /// it isn't affected by a developer's score multiplier.
+  var _hits = 0;
   var _scrollingPaused = true;
   var shouldShowNewHighScore = false;
 
@@ -218,7 +222,8 @@ class TapdWorld extends World with HasGameRef, Notifier {
       // The amount of speed added after each touch is dependent on the screen
       // size to narrow the difficulty gap between different devices.
       _speed += game.size.y * _difficulty.incSpeedBy;
-      _score++;
+      _hits++;
+      _score += PreferenceManager.get.scoreMultiplier;
 
       var isBeatingBest =
           !_didBeatBest && _bestAtStart > 0 && _score > _bestAtStart;
@@ -227,7 +232,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
         _showPopup(GamePopup.newBest);
       }
 
-      if (_score % _colorResetMod == 0) {
+      if (_hits % _colorResetMod == 0) {
         // A chosen color never changes, but the streak still advances.
         if (!_difficulty.canChooseColor) {
           // Ensure color always changes.
@@ -490,6 +495,7 @@ class TapdWorld extends World with HasGameRef, Notifier {
     _speed = _difficulty.startSpeed;
     _color = TargetColor.fromPreferences(exclude: exclude);
     _score = 0;
+    _hits = 0;
     _removeMissToleranceLine();
     _hasUsedContinue = false;
     _bestAtStart = StatsManager.get.currentHighScore;

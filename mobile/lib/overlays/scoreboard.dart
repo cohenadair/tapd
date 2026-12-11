@@ -340,6 +340,7 @@ class _CurrentTargetState extends State<_CurrentTarget> {
       left: _layout.leftMargin,
       top: _layout.controlTop,
       child: GlassContainer(
+        key: keyScoreboardScoreGlass,
         width: _layout.minPillWidth,
         height: _layout.controlSize,
         horizontalPadding: _layout.controlSize * _scoreHorizontalPaddingFactor,

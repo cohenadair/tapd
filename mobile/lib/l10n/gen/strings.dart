@@ -632,6 +632,18 @@ abstract class Strings {
   /// **'{minutes} min'**
   String developerRewardIntervalMinutes(int minutes);
 
+  /// No description provided for @developerScoreMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Score Multiplier'**
+  String get developerScoreMultiplier;
+
+  /// No description provided for @developerScoreMultiplierValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{multiplier}x'**
+  String developerScoreMultiplierValue(int multiplier);
+
   /// No description provided for @developerAddCoins.
   ///
   /// In en, this message translates to:

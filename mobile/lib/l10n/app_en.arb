@@ -215,6 +215,15 @@
       }
     }
   },
+  "developerScoreMultiplier": "Score Multiplier",
+  "developerScoreMultiplierValue": "{multiplier}x",
+  "@developerScoreMultiplierValue": {
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
   "developerAddCoins": "Add {amount} Coins",
   "@developerAddCoins": {
     "placeholders": {

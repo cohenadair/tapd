@@ -469,6 +469,13 @@ void main() {
     expect(PreferenceManager.get.dailyRewardTimestamp, isNull);
   });
 
+  test("scoreMultiplier defaults to 1 and is saved", () async {
+    await stubValues({});
+    expect(PreferenceManager.get.scoreMultiplier, 1);
+    PreferenceManager.get.scoreMultiplier = 100;
+    expect(PreferenceManager.get.scoreMultiplier, 100);
+  });
+
   test("rewardIntervalMinutes is saved and removed", () async {
     await stubValues({});
     PreferenceManager.get.rewardIntervalMinutes = 10;
