@@ -13,9 +13,13 @@ const colorErrorBackground = Color(0xFFC62828);
 /// The app's lavender, lightened enough to read as small text on [colorCard].
 const colorPrimaryOnCard = Color(0xFFD0ACFF);
 
-/// The FPS badge: white text on a translucent black background.
-const colorFpsText = Color(0xD9FFFFFF);
-const colorFpsBackground = Color(0x8C000000);
+/// The translucent, dark grey glass of the widgets floating over the game: a
+/// diagonal gradient from [colorGlassStart] to [colorGlassEnd], a light rim,
+/// and a soft shadow.
+const colorGlassStart = Color(0xF0737382);
+const colorGlassEnd = Color(0xDB26262C);
+const colorGlassRim = Color(0x47FFFFFF);
+const colorGlassShadow = Color(0x59000000);
 
 /// Shapes are a little dimmer than text, so a screen full of them is easier on
 /// the eyes against [colorGame], while still standing out clearly.

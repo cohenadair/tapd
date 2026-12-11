@@ -38,6 +38,21 @@ void main() {
         isSameColorAs(TargetPalette.standard.colors![2]));
   });
 
+  test("PaletteSkin is drawn smaller on the scoreboard", () {
+    expect(
+        PaletteSkin(TargetPalette.standard.colors!).scoreboardSizeFactor, 0.8);
+  });
+
+  test("Every skin but jewels is drawn smaller on the scoreboard", () {
+    expect(ShapeSkin().scoreboardSizeFactor, 0.8);
+    expect(FruitSkin().scoreboardSizeFactor, 0.8);
+    expect(AnimalSkin().scoreboardSizeFactor, 0.8);
+  });
+
+  test("Jewels are drawn at full size on the scoreboard", () {
+    expect(JewelSkin().scoreboardSizeFactor, 1);
+  });
+
   test("PaletteSkin fills the target's circle with its gradient", () {
     paint(PaletteSkin(TargetPalette.standard.colors!));
     verify(canvas.translate(10, 20)).called(1);
@@ -192,7 +207,8 @@ void main() {
     paint(AnimalSkin(), opacity: 0.5);
     var layer = verify(canvas.saveLayer(any, captureAny)).captured.single;
     expect((layer as Paint).color.a, closeTo(0.5, 0.01));
-    verify(canvas.restore()).called(2);
+    // The layer, the sticker's offset, and the skin's transform.
+    verify(canvas.restore()).called(3);
   });
 
   test("Sticker skins have no effects", () {

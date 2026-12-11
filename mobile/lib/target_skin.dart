@@ -29,6 +29,11 @@ abstract class TargetSkin {
   /// target.
   double get previewRadiusBonus => 0;
 
+  /// How big the scoreboard draws the current target, as a fraction of the
+  /// size of a target in the game. Smaller than 1 leaves a ring of glass
+  /// around the target, so it doesn't blend into the targets behind it.
+  double get scoreboardSizeFactor => 0.8;
+
   /// Draws the target for the slot at [index] within the circle at [center]
   /// with [radius]. [opacity] fades the whole target.
   void paint(
@@ -158,6 +163,10 @@ class JewelSkin extends TargetSkin {
 
   @override
   double get previewRadiusBonus => _previewRadiusBonus;
+
+  /// Jewels have outlines, and are already drawn smaller than their circle.
+  @override
+  double get scoreboardSizeFactor => 1;
 
   @override
   void paint(
