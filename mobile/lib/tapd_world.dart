@@ -228,8 +228,8 @@ class TapdWorld extends World with HasGameRef, Notifier {
       }
 
       if (_score % _colorResetMod == 0) {
-        // A fixed color never changes, but the streak still advances.
-        if (PreferenceManager.get.fixedColorIndex == null) {
+        // A chosen color never changes, but the streak still advances.
+        if (!_difficulty.canChooseColor) {
           // Ensure color always changes.
           _color = TargetColor.random(exclude: _color);
           _placeMissToleranceLine(_difficulty.missToleranceFactor);
@@ -481,8 +481,8 @@ class TapdWorld extends World with HasGameRef, Notifier {
   }
 
   void _updateColorResetMod() {
-    var min = _difficulty.colorChangeFrequencyRange.$1;
-    var max = _difficulty.colorChangeFrequencyRange.$2;
+    var min = _difficulty.streakRange.$1;
+    var max = _difficulty.streakRange.$2;
     _colorResetMod = min == max ? min : min + Random().nextInt(max - min);
   }
 

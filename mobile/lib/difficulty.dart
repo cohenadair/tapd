@@ -18,7 +18,7 @@ enum Difficulty {
     startSpeed: 3.0,
     incSpeedBy: 0,
     missToleranceFactor: 0,
-    colorChangeFrequencyRange: (1000000, 1000000),
+    streakRange: (10, 10),
     // Never change.
     colors: TargetColor.veryEasy,
   ),
@@ -30,7 +30,7 @@ enum Difficulty {
     startSpeed: 3.5,
     incSpeedBy: 0,
     missToleranceFactor: 0.6,
-    colorChangeFrequencyRange: (10, 10),
+    streakRange: (10, 10),
     colors: TargetColor.all,
   ),
   normal(
@@ -41,7 +41,7 @@ enum Difficulty {
     startSpeed: 4.0,
     incSpeedBy: 0.00005,
     missToleranceFactor: 0.56,
-    colorChangeFrequencyRange: (10, 10),
+    streakRange: (10, 10),
     colors: TargetColor.all,
   ),
   hard(
@@ -52,7 +52,7 @@ enum Difficulty {
     startSpeed: 4.25,
     incSpeedBy: 0.0001,
     missToleranceFactor: 0.48,
-    colorChangeFrequencyRange: (10, 10),
+    streakRange: (10, 10),
     colors: TargetColor.all,
   ),
   expert(
@@ -63,7 +63,7 @@ enum Difficulty {
     startSpeed: 6.0,
     incSpeedBy: 0.00015,
     missToleranceFactor: 0.4,
-    colorChangeFrequencyRange: (7, 15),
+    streakRange: (7, 15),
     // Arbitrary numbers.
     colors: TargetColor.all,
   );
@@ -102,9 +102,10 @@ enum Difficulty {
   /// [canMissTargets] is true.
   final double missToleranceFactor;
 
-  /// The range in which the target's color will change. Defaults to every 10
-  /// successful taps.
-  final (int, int) colorChangeFrequencyRange;
+  /// The range of successful taps between streak popups, which is also how
+  /// often the target's color changes if the difficulty doesn't let the player
+  /// choose one ([canChooseColor]).
+  final (int, int) streakRange;
 
   /// The list of colors supported by the difficulty.
   final List<TargetColor> Function() colors;
@@ -117,7 +118,7 @@ enum Difficulty {
     required this.startSpeed,
     required this.incSpeedBy,
     required this.missToleranceFactor,
-    required this.colorChangeFrequencyRange,
+    required this.streakRange,
     required this.colors,
   });
 

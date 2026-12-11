@@ -299,7 +299,9 @@ void main() {
       world.handleTargetHit(isCorrect: true);
     }
     expect(world.color == startColor, true);
-    verify(managers.audioManager.playCorrectHit(any)).called(10);
+    // The tenth tap plays the first streak popup's sound instead.
+    verify(managers.audioManager.playCorrectHit(any)).called(9);
+    verify(managers.audioManager.playPopup(GamePopup.nice)).called(1);
     verifyNever(managers.audioManager.playIncorrectHit(any));
   });
 
@@ -788,6 +790,7 @@ void main() {
   });
 
   testWidgets("Streak popups are emitted with a fixed color", (tester) async {
+    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.veryEasy);
     when(managers.preferenceManager.fixedColorIndex).thenReturn(1);
     var popups = <GamePopup>[];
     world.popups.listen(popups.add);
