@@ -237,12 +237,13 @@ def build_end_card(tmp, fps, seconds=2.5):
     mask = Image.new("L", icon.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle(
         (0, 0, icon.size[0] - 1, icon.size[1] - 1), 80, fill=255)
-    card.paste(icon, ((WIDTH - 360) // 2, 560), mask)
+    shift = (HEIGHT - 1920) // 2  # keep the layout centered on other sizes
+    card.paste(icon, ((WIDTH - 360) // 2, 560 + shift), mask)
     draw = ImageDraw.Draw(card)
     for text, size, top in ((END_TITLE, 150, 980), (END_SUBTITLE, 64, 1170)):
         f = font(size)
         w = draw.textlength(text, font=f)
-        draw.text(((WIDTH - w) / 2, top), text, font=f, fill="white")
+        draw.text(((WIDTH - w) / 2, top + shift), text, font=f, fill="white")
     png = tmp / "end.png"
     card.save(png)
     out = tmp / "end-clip.mp4"
@@ -254,9 +255,9 @@ def build_end_card(tmp, fps, seconds=2.5):
 
 
 def main():
-    global WIDTH
+    global WIDTH, HEIGHT
     parser = argparse.ArgumentParser()
-    parser.add_argument("--device", default="iphone", help="iphone")
+    parser.add_argument("--device", default="iphone", help="iphone or ipad")
     parser.add_argument("--raw", type=Path,
                         help="the folder the capture published to")
     parser.add_argument("--out", type=Path,
@@ -269,17 +270,20 @@ def main():
     parser.add_argument("--width", type=int, default=WIDTH,
                         help="video width (App Store previews on the 6.9\" "
                              "iPhone need 886; the height stays 1920)")
+    parser.add_argument("--height", type=int, default=HEIGHT,
+                        help="video height (App Store previews on the 13\" "
+                             "iPad need 1200x1600)")
     parser.add_argument("--lead", type=float,
                         help="seconds into each raw video the scene starts")
     args = parser.parse_args()
-    WIDTH = args.width
+    WIDTH, HEIGHT = args.width, args.height
     # A relative --out is a file name in the videos folder.
     args.out = VIDEOS / args.out
 
-    output = "screenshots/apple/iphone"
+    output = f"screenshots/apple/{args.device}"
     raw = args.raw or VIDEOS / "raw" / output / "en"
     lead = args.lead if args.lead is not None else VIDEO_LEAD[
-        "ios" if args.device == "iphone" else "android"]
+        "ios" if args.device in ("iphone", "ipad") else "android"]
 
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)

@@ -137,6 +137,11 @@
       "03": "game_jewels",
       "04": "high_score",
       "05": "menu",
+      "v01-colors": "clip_colors",
+      "v02-shapes": "clip_shapes",
+      "v03-fruit": "clip_fruit",
+      "v04-animals": "clip_animals",
+      "v05-jewels": "clip_jewels",
       "col-menu": "menu"
     },
     "android-phone": {
