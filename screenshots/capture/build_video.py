@@ -65,9 +65,9 @@ CLIPS = [
     ("v04-animals", "Animals", None),
     ("v05-jewels", "Jewels", None),
 ]
-# Captions that replace the first clip's one after it's been read.
 # Seconds the last gameplay clip crossfades into the end card.
 END_FADE = 0.8
+# Captions that replace the first clip's one after it's been read.
 END_TITLE = "Tapd"
 END_SUBTITLE = "Play for free, always"
 
@@ -254,6 +254,7 @@ def build_end_card(tmp, fps, seconds=2.5):
 
 
 def main():
+    global WIDTH
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="iphone", help="iphone")
     parser.add_argument("--raw", type=Path,
@@ -265,9 +266,13 @@ def main():
                              "App Store allows 30s in all)")
     parser.add_argument("--fps", type=int, default=DEFAULT_FPS,
                         help="output frame rate (App Store previews: 30)")
+    parser.add_argument("--width", type=int, default=WIDTH,
+                        help="video width (App Store previews on the 6.9\" "
+                             "iPhone need 886; the height stays 1920)")
     parser.add_argument("--lead", type=float,
                         help="seconds into each raw video the scene starts")
     args = parser.parse_args()
+    WIDTH = args.width
     # A relative --out is a file name in the videos folder.
     args.out = VIDEOS / args.out
 
