@@ -2,7 +2,7 @@ name: mobile
 description: "A mobile tap arcade game that tests users' coordination skills."
 publish_to: "none"
 
-version: 3.1.0+2026121102
+version: 3.1.0+2026121103
 
 environment:
   sdk: ">=3.2.3 <4.0.0"
@@ -56,6 +56,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mockito: ^5.4.4                                 # https://pub.dev/packages/mockito (Dart)
+  screenshots_capture:                            # Store screenshots; see ../../screenshots/capture/README.md
+    # ignore: invalid_dependency
+    path: ../../screenshots/capture
   test: ^1.24.9                                   # https://pub.dev/packages/test (Dart)
 
 flutter:
