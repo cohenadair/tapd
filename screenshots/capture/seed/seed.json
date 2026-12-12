@@ -1,0 +1,20 @@
+{
+  "preferences": {
+    "difficulty": "normal",
+    "palette": "standard",
+    "targetType": "colors",
+    "coins": 4850,
+    "unlockedPalettes": ["colorBlindFriendly", "neon", "ocean", "pastel"],
+    "unlockedTargetTypes": ["fruit", "animals", "jewels"],
+    "dailyRewardStreak": 3,
+    "isMusicOn": true,
+    "isSoundOn": true
+  },
+  "stats": {
+    "veryEasy": { "highScore": 41, "gamesPlayed": 6 },
+    "easy": { "highScore": 52, "gamesPlayed": 9 },
+    "normal": { "highScore": 49, "gamesPlayed": 37 },
+    "hard": { "highScore": 36, "gamesPlayed": 14 },
+    "expert": { "highScore": 27, "gamesPlayed": 8 }
+  }
+}

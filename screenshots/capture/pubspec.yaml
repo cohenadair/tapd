@@ -1,0 +1,35 @@
+name: tapd_screenshots_capture
+description: >
+  Tapd's configuration for screenshots/capture: seed data and the app-side
+  capture entrypoint. See README.md.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  adair_flutter_lib:
+    path: ../../../adair-flutter-lib
+  firebase_core: any
+  firebase_crashlytics: any
+  flame: any
+  flame_audio: any
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  google_mobile_ads: any
+  material_ui: any
+  mobile:
+    path: ../../mobile
+  screenshots_capture:
+    path: ../../../screenshots/capture
+  purchases_flutter: any
+  shared_preferences: any
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+dependency_overrides:
+  # Same as the app's: tzdata 2026b+ needs timezone 0.11.
+  timezone: ^0.11.2

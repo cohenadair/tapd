@@ -1,0 +1,162 @@
+{
+  "app": "../../mobile",
+  "entrypoint": "capture_app.dart",
+  "assets": "../assets",
+  "videos": "~/Library/Mobile Documents/com~apple~CloudDocs/projects/tapd/marketing/store-videos/raw",
+  "ios": {
+    "bundleId": "com.cohenadair.colortap"
+  },
+  "android": {
+    "package": "com.cohenadair.colortap"
+  },
+  "seed": {
+    "command": [
+      "cp",
+      "-R",
+      "seed",
+      "{out}"
+    ]
+  },
+  "locales": {
+    "en": "en_US"
+  },
+  "devices": {
+    "iphone": {
+      "platform": "ios",
+      "simulator": "iPhone 18 Pro",
+      "output": "screenshots/apple/iphone"
+    },
+    "ipad": {
+      "platform": "ios",
+      "simulator": "iPad Pro 13-inch (M5)",
+      "output": "screenshots/apple/ipad"
+    },
+    "android-phone": {
+      "platform": "android",
+      "avd": "Pixel_9_Pro",
+      "size": "1080x2400",
+      "density": 420,
+      "output": "screenshots/android/phone"
+    },
+    "android-tablet": {
+      "platform": "android",
+      "avd": "Pixel_9_Pro",
+      "size": "1600x2560",
+      "density": 320,
+      "output": "screenshots/android/tablet"
+    }
+  },
+  "screens": {
+    "menu": {
+      "screen": "menu"
+    },
+    "targets": {
+      "screen": "targets",
+      "targetType": "colors"
+    },
+    "game_jewels": {
+      "screen": "game",
+      "targetType": "jewels",
+      "palette": "neon",
+      "hits": 41,
+      "difficulty": "hard"
+    },
+    "high_score": {
+      "screen": "high_score",
+      "hits": 63,
+      "targetType": "colors"
+    },
+    "clip_colors": {
+      "screen": "menu",
+      "video": true,
+      "scene": "gameplay",
+      "seconds": 7,
+      "targetType": "colors",
+      "warmupHits": 3
+    },
+    "clip_shapes": {
+      "screen": "menu",
+      "video": true,
+      "scene": "gameplay",
+      "menuSeconds": 0.4,
+      "seconds": 6,
+      "targetType": "shapes",
+      "warmupHits": 12
+    },
+    "clip_fruit": {
+      "screen": "menu",
+      "video": true,
+      "scene": "gameplay",
+      "menuSeconds": 0.4,
+      "seconds": 6,
+      "targetType": "fruit",
+      "warmupHits": 12
+    },
+    "clip_animals": {
+      "screen": "menu",
+      "video": true,
+      "scene": "gameplay",
+      "menuSeconds": 0.4,
+      "seconds": 6,
+      "targetType": "animals",
+      "warmupHits": 12
+    },
+    "clip_jewels": {
+      "screen": "menu",
+      "video": true,
+      "scene": "gameplay",
+      "menuSeconds": 0.4,
+      "seconds": 6,
+      "targetType": "jewels",
+      "palette": "neon",
+      "warmupHits": 12
+    },
+    "game_colors": {
+      "screen": "game",
+      "targetType": "colors",
+      "hits": 28
+    }
+  },
+  "captures": {
+    "iphone": {
+      "01": "game_colors",
+      "02": "targets",
+      "03": "game_jewels",
+      "04": "high_score",
+      "05": "menu",
+      "v01-colors": "clip_colors",
+      "v02-shapes": "clip_shapes",
+      "v03-fruit": "clip_fruit",
+      "v04-animals": "clip_animals",
+      "v05-jewels": "clip_jewels",
+      "col-menu": "menu"
+    },
+    "ipad": {
+      "01": "game_colors",
+      "02": "targets",
+      "03": "game_jewels",
+      "04": "high_score",
+      "05": "menu",
+      "col-menu": "menu"
+    },
+    "android-phone": {
+      "01": "game_colors",
+      "02": "targets",
+      "03": "game_jewels",
+      "04": "high_score",
+      "05": "menu",
+      "v01-colors": "clip_colors",
+      "v02-shapes": "clip_shapes",
+      "v03-fruit": "clip_fruit",
+      "v04-animals": "clip_animals",
+      "v05-jewels": "clip_jewels"
+    },
+    "android-tablet": {
+      "01": "game_colors",
+      "02": "targets",
+      "03": "game_jewels",
+      "04": "high_score",
+      "05": "menu"
+    }
+  }
+}

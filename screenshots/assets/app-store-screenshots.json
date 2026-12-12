@@ -27,10 +27,10 @@
         "id": "tapd_iphone_2",
         "layout": "device-bottom",
         "label": {
-          "en": "THE TWIST"
+          "en": "TARGETS"
         },
         "headline": {
-          "en": "Watch out, the\ntarget changes"
+          "en": "Choose your\ntargets"
         },
         "screenshot": "screenshots/apple/iphone/{locale}/02.png",
         "inverted": true
@@ -39,10 +39,10 @@
         "id": "tapd_iphone_3",
         "layout": "device-bottom",
         "label": {
-          "en": "EXPERT"
+          "en": "COLLECT"
         },
         "headline": {
-          "en": "More targets,\nmore speed"
+          "en": "Fruit, animals\nand jewels"
         },
         "screenshot": "screenshots/apple/iphone/{locale}/03.png"
       },
@@ -50,10 +50,10 @@
         "id": "tapd_iphone_4",
         "layout": "device-bottom",
         "label": {
-          "en": "VERY EASY"
+          "en": "HIGH SCORE"
         },
         "headline": {
-          "en": "A gentle mode for\na slower pace"
+          "en": "Beat your\nbest score"
         },
         "screenshot": "screenshots/apple/iphone/{locale}/04.png",
         "inverted": true
@@ -62,24 +62,12 @@
         "id": "tapd_iphone_5",
         "layout": "device-bottom",
         "label": {
-          "en": "HIGH SCORE"
+          "en": "DAILY REWARD"
         },
         "headline": {
-          "en": "Beat your\nbest score"
+          "en": "Earn coins\nevery day"
         },
         "screenshot": "screenshots/apple/iphone/{locale}/05.png"
-      },
-      {
-        "id": "tapd_iphone_6",
-        "layout": "device-bottom",
-        "label": {
-          "en": "STATS"
-        },
-        "headline": {
-          "en": "Track every\ndifficulty"
-        },
-        "screenshot": "screenshots/apple/iphone/{locale}/06.png",
-        "inverted": true
       }
     ],
     "android": [
@@ -98,10 +86,10 @@
         "id": "tapd_android_2",
         "layout": "device-bottom",
         "label": {
-          "en": "THE TWIST"
+          "en": "TARGETS"
         },
         "headline": {
-          "en": "Watch out, the\ntarget changes"
+          "en": "Choose your\ntargets"
         },
         "screenshot": "screenshots/android/phone/{locale}/02.png",
         "inverted": true
@@ -110,10 +98,10 @@
         "id": "tapd_android_3",
         "layout": "device-bottom",
         "label": {
-          "en": "EXPERT"
+          "en": "COLLECT"
         },
         "headline": {
-          "en": "More targets,\nmore speed"
+          "en": "Fruit, animals\nand jewels"
         },
         "screenshot": "screenshots/android/phone/{locale}/03.png"
       },
@@ -121,10 +109,10 @@
         "id": "tapd_android_4",
         "layout": "device-bottom",
         "label": {
-          "en": "VERY EASY"
+          "en": "HIGH SCORE"
         },
         "headline": {
-          "en": "A gentle mode for\na slower pace"
+          "en": "Beat your\nbest score"
         },
         "screenshot": "screenshots/android/phone/{locale}/04.png",
         "inverted": true
@@ -133,24 +121,12 @@
         "id": "tapd_android_5",
         "layout": "device-bottom",
         "label": {
-          "en": "HIGH SCORE"
+          "en": "DAILY REWARD"
         },
         "headline": {
-          "en": "Beat your\nbest score"
+          "en": "Earn coins\nevery day"
         },
         "screenshot": "screenshots/android/phone/{locale}/05.png"
-      },
-      {
-        "id": "tapd_android_6",
-        "layout": "device-bottom",
-        "label": {
-          "en": "STATS"
-        },
-        "headline": {
-          "en": "Track every\ndifficulty"
-        },
-        "screenshot": "screenshots/android/phone/{locale}/06.png",
-        "inverted": true
       }
     ],
     "ipad": [
@@ -169,10 +145,10 @@
         "id": "tapd_ipad_2",
         "layout": "hero",
         "label": {
-          "en": "THE TWIST"
+          "en": "TARGETS"
         },
         "headline": {
-          "en": "Watch out, the\ntarget changes"
+          "en": "Choose your\ntargets"
         },
         "screenshot": "screenshots/apple/ipad/{locale}/02.png",
         "inverted": true
@@ -181,10 +157,10 @@
         "id": "tapd_ipad_3",
         "layout": "hero",
         "label": {
-          "en": "EXPERT"
+          "en": "COLLECT"
         },
         "headline": {
-          "en": "More targets,\nmore speed"
+          "en": "Fruit, animals\nand jewels"
         },
         "screenshot": "screenshots/apple/ipad/{locale}/03.png"
       },
@@ -192,10 +168,10 @@
         "id": "tapd_ipad_4",
         "layout": "hero",
         "label": {
-          "en": "VERY EASY"
+          "en": "HIGH SCORE"
         },
         "headline": {
-          "en": "A gentle mode for\na slower pace"
+          "en": "Beat your\nbest score"
         },
         "screenshot": "screenshots/apple/ipad/{locale}/04.png",
         "inverted": true
@@ -204,24 +180,12 @@
         "id": "tapd_ipad_5",
         "layout": "hero",
         "label": {
-          "en": "HIGH SCORE"
+          "en": "DAILY REWARD"
         },
         "headline": {
-          "en": "Beat your\nbest score"
+          "en": "Earn coins\nevery day"
         },
         "screenshot": "screenshots/apple/ipad/{locale}/05.png"
-      },
-      {
-        "id": "tapd_ipad_6",
-        "layout": "hero",
-        "label": {
-          "en": "STATS"
-        },
-        "headline": {
-          "en": "Track every\ndifficulty"
-        },
-        "screenshot": "screenshots/apple/ipad/{locale}/06.png",
-        "inverted": true
       }
     ],
     "android-7": [
@@ -241,23 +205,23 @@
         "id": "tapd_and7_2",
         "layout": "hero",
         "label": {
-          "en": "THE TWIST"
+          "en": "TARGETS"
         },
         "headline": {
-          "en": "Watch out, the\ntarget changes"
+          "en": "Choose your\ntargets"
         },
         "screenshot": "screenshots/android/tablet/{locale}/02.png",
-        "inverted": true,
-        "orientationFilter": "portrait"
+        "orientationFilter": "portrait",
+        "inverted": true
       },
       {
         "id": "tapd_and7_3",
         "layout": "hero",
         "label": {
-          "en": "EXPERT"
+          "en": "COLLECT"
         },
         "headline": {
-          "en": "More targets,\nmore speed"
+          "en": "Fruit, animals\nand jewels"
         },
         "screenshot": "screenshots/android/tablet/{locale}/03.png",
         "orientationFilter": "portrait"
@@ -266,38 +230,25 @@
         "id": "tapd_and7_4",
         "layout": "hero",
         "label": {
-          "en": "VERY EASY"
-        },
-        "headline": {
-          "en": "A gentle mode for\na slower pace"
-        },
-        "screenshot": "screenshots/android/tablet/{locale}/04.png",
-        "inverted": true,
-        "orientationFilter": "portrait"
-      },
-      {
-        "id": "tapd_and7_5",
-        "layout": "hero",
-        "label": {
           "en": "HIGH SCORE"
         },
         "headline": {
           "en": "Beat your\nbest score"
         },
-        "screenshot": "screenshots/android/tablet/{locale}/05.png",
-        "orientationFilter": "portrait"
+        "screenshot": "screenshots/android/tablet/{locale}/04.png",
+        "orientationFilter": "portrait",
+        "inverted": true
       },
       {
-        "id": "tapd_and7_6",
+        "id": "tapd_and7_5",
         "layout": "hero",
         "label": {
-          "en": "STATS"
+          "en": "DAILY REWARD"
         },
         "headline": {
-          "en": "Track every\ndifficulty"
+          "en": "Earn coins\nevery day"
         },
-        "screenshot": "screenshots/android/tablet/{locale}/06.png",
-        "inverted": true,
+        "screenshot": "screenshots/android/tablet/{locale}/05.png",
         "orientationFilter": "portrait"
       }
     ],
@@ -318,23 +269,23 @@
         "id": "tapd_and10_2",
         "layout": "hero",
         "label": {
-          "en": "THE TWIST"
+          "en": "TARGETS"
         },
         "headline": {
-          "en": "Watch out, the\ntarget changes"
+          "en": "Choose your\ntargets"
         },
         "screenshot": "screenshots/android/tablet/{locale}/02.png",
-        "inverted": true,
-        "orientationFilter": "portrait"
+        "orientationFilter": "portrait",
+        "inverted": true
       },
       {
         "id": "tapd_and10_3",
         "layout": "hero",
         "label": {
-          "en": "EXPERT"
+          "en": "COLLECT"
         },
         "headline": {
-          "en": "More targets,\nmore speed"
+          "en": "Fruit, animals\nand jewels"
         },
         "screenshot": "screenshots/android/tablet/{locale}/03.png",
         "orientationFilter": "portrait"
@@ -343,38 +294,25 @@
         "id": "tapd_and10_4",
         "layout": "hero",
         "label": {
-          "en": "VERY EASY"
-        },
-        "headline": {
-          "en": "A gentle mode for\na slower pace"
-        },
-        "screenshot": "screenshots/android/tablet/{locale}/04.png",
-        "inverted": true,
-        "orientationFilter": "portrait"
-      },
-      {
-        "id": "tapd_and10_5",
-        "layout": "hero",
-        "label": {
           "en": "HIGH SCORE"
         },
         "headline": {
           "en": "Beat your\nbest score"
         },
-        "screenshot": "screenshots/android/tablet/{locale}/05.png",
-        "orientationFilter": "portrait"
+        "screenshot": "screenshots/android/tablet/{locale}/04.png",
+        "orientationFilter": "portrait",
+        "inverted": true
       },
       {
-        "id": "tapd_and10_6",
+        "id": "tapd_and10_5",
         "layout": "hero",
         "label": {
-          "en": "STATS"
+          "en": "DAILY REWARD"
         },
         "headline": {
-          "en": "Track every\ndifficulty"
+          "en": "Earn coins\nevery day"
         },
-        "screenshot": "screenshots/android/tablet/{locale}/06.png",
-        "inverted": true,
+        "screenshot": "screenshots/android/tablet/{locale}/05.png",
         "orientationFilter": "portrait"
       }
     ],
@@ -389,7 +327,7 @@
           "en": "Tap faster than you can think"
         },
         "screenshot": "screenshots/android/phone/{locale}/01.png",
-        "screenshotSecondary": "screenshots/android/phone/{locale}/05.png",
+        "screenshotSecondary": "screenshots/android/phone/{locale}/04.png",
         "bannerFrame": "phone"
       }
     ],
@@ -404,7 +342,7 @@
           "en": "Tap faster than you can think"
         },
         "screenshot": "screenshots/apple/iphone/{locale}/01.png",
-        "screenshotSecondary": "screenshots/apple/iphone/{locale}/05.png",
+        "screenshotSecondary": "screenshots/apple/iphone/{locale}/04.png",
         "bannerFrame": "phone"
       }
     ],
@@ -419,7 +357,7 @@
           "en": "Tap faster than you can think"
         },
         "screenshot": "screenshots/apple/iphone/{locale}/01.png",
-        "screenshotSecondary": "screenshots/apple/iphone/{locale}/05.png",
+        "screenshotSecondary": "screenshots/apple/iphone/{locale}/04.png",
         "bannerFrame": "phone"
       }
     ],
@@ -436,5 +374,6 @@
     "accentAlt": "#1E0F33",
     "muted": "#B9A6D6"
   },
-  "tenants": []
+  "tenants": [],
+  "deviceCutouts": true
 }
