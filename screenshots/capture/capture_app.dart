@@ -81,6 +81,9 @@ class _TapdCapture implements CaptureApp, VideoCaptureApp {
   final _random = Random(7);
   final _tapped = <Target, DateTime>{};
 
+  /// The last pointer ID used by [_sendTap], clear of the test framework's.
+  var _pointer = 1000;
+
   late Map<String, dynamic> _seed;
   var _isInitialized = false;
 
@@ -339,7 +342,7 @@ class _TapdCapture implements CaptureApp, VideoCaptureApp {
     _tapped[target] = DateTime.now();
     var center = target.absoluteCenter;
     var score = _world.score;
-    await tester.tapAt(Offset(center.x, center.y));
+    _sendTap(tester, Offset(center.x, center.y));
     if (_world.score == score) {
       captureLog(
         "Tap at (${center.x.round()}, ${center.y.round()}) didn't score: "
@@ -347,6 +350,22 @@ class _TapdCapture implements CaptureApp, VideoCaptureApp {
         "game ${_game!.size}, paused ${_world.scrollingPaused}",
       );
     }
+  }
+
+  /// Taps without [WidgetTester.tapAt], which paints a crosshair over every
+  /// tap. Events sent as if from the device aren't painted.
+  void _sendTap(WidgetTester tester, Offset position) {
+    var binding = tester.binding as LiveTestWidgetsFlutterBinding;
+    var propagates = binding.shouldPropagateDevicePointerEvents;
+    binding.shouldPropagateDevicePointerEvents = true;
+    var pointer = ++_pointer;
+    binding.handlePointerEvent(
+      PointerDownEvent(pointer: pointer, position: position),
+    );
+    binding.handlePointerEvent(
+      PointerUpEvent(pointer: pointer, position: position),
+    );
+    binding.shouldPropagateDevicePointerEvents = propagates;
   }
 
   // Setup.
