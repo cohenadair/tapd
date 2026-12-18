@@ -30,7 +30,7 @@ dependencies:
   frontend_server_client: ^4.0.0
 
   google_fonts: ^6.3.3                            # https://pub.dev/packages/google_fonts (verified)
-  google_mobile_ads: ^9.1.0
+  google_mobile_ads: ^9.3.0
   in_app_review: ^2.0.9                           # https://pub.dev/packages/in_app_review (verified)
   package_info_plus: ^9.0.1                       # https://pub.dev/packages/package_info_plus (verified)
   purchases_flutter: ^10.1.0                      # https://pub.dev/packages/purchases_flutter (verified)

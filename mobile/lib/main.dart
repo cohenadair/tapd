@@ -84,6 +84,15 @@ void main() async {
   await OrientationManager.get.reset();
 
   // Init singletons.
+  // Tapd is treated as a children's app, so Google Play's Families Policy
+  // requires ads to be flagged as child-directed, regardless of AdMob console
+  // settings. Must be set before the SDK is initialized.
+  await MobileAds.instance.updateRequestConfiguration(
+    RequestConfiguration(
+      ageRestrictedTreatment: AgeRestrictedTreatment.child,
+      maxAdContentRating: MaxAdContentRating.g,
+    ),
+  );
   await MobileAds.instance.initialize();
   await PreferenceManager.get.init();
   await PropertiesManager.get.init();
