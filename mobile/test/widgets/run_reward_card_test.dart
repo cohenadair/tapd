@@ -34,7 +34,7 @@ void main() {
     await pumpCard(tester);
     expect(find.text("+12 coins"), findsOneWidget);
     expect(find.text("Watch a short ad to double them."), findsOneWidget);
-    expect(find.text("Double It"), findsOneWidget);
+    expect(find.text("Watch Ad: Double It"), findsOneWidget);
   });
 
   testWidgets("Watching the ad doubles the coins", (tester) async {

@@ -90,7 +90,7 @@
       }
     }
   },
-  "coinsDoubleWithAd": "Double It",
+  "coinsDoubleWithAd": "Watch Ad: Double It",
   "coinsDoubleMessage": "Watch a short ad to double them.",
   "coinsDoubled": "Doubled!",
   "coinsAdFreeBonus": "Includes 2x upgrade bonus",
@@ -113,7 +113,7 @@
     }
   },
   "dailyRewardClaim": "Claim",
-  "dailyRewardClaimWithAd": "Claim x5",
+  "dailyRewardClaimWithAd": "Watch Ad: Claim x5",
   "dailyRewardClaimed": "Come back tomorrow for +{count}",
   "@dailyRewardClaimed": {
     "placeholders": {

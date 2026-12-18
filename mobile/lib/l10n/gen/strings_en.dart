@@ -138,7 +138,7 @@ class StringsEn extends Strings {
   }
 
   @override
-  String get coinsDoubleWithAd => 'Double It';
+  String get coinsDoubleWithAd => 'Watch Ad: Double It';
 
   @override
   String get coinsDoubleMessage => 'Watch a short ad to double them.';
@@ -167,7 +167,7 @@ class StringsEn extends Strings {
   String get dailyRewardClaim => 'Claim';
 
   @override
-  String get dailyRewardClaimWithAd => 'Claim x5';
+  String get dailyRewardClaimWithAd => 'Watch Ad: Claim x5';
 
   @override
   String dailyRewardClaimed(int count) {

@@ -299,7 +299,7 @@ abstract class Strings {
   /// No description provided for @coinsDoubleWithAd.
   ///
   /// In en, this message translates to:
-  /// **'Double It'**
+  /// **'Watch Ad: Double It'**
   String get coinsDoubleWithAd;
 
   /// No description provided for @coinsDoubleMessage.
@@ -347,7 +347,7 @@ abstract class Strings {
   /// No description provided for @dailyRewardClaimWithAd.
   ///
   /// In en, this message translates to:
-  /// **'Claim x5'**
+  /// **'Watch Ad: Claim x5'**
   String get dailyRewardClaimWithAd;
 
   /// No description provided for @dailyRewardClaimed.
