@@ -27,9 +27,6 @@ class TargetBoard extends PositionComponent
   /// Only one [TargetBoard] should do the updating. This is to ensure each
   /// board's position is in sync with the other, otherwise gaps between boards
   /// appear when their position is reset while animating.
-  ///
-  /// TODO: There may be a better way to do this (for example, a coordinating
-  ///   component that includes both boards as children).
   final bool isUpdater;
 
   final _targets = <Target>[];
