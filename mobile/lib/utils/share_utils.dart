@@ -2,11 +2,11 @@ import 'dart:typed_data';
 
 import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/share_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/widgets/share_score_image.dart';
-import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mobile/utils/widget_image_utils.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -33,12 +33,14 @@ Future<void> shareScore(
   var image = await _scoreImage(buttonContext, score, difficulty);
   try {
     await ShareWrapper.get.share(
-      text,
-      files: image == null
-          ? null
-          : [XFile.fromData(image, mimeType: _imageMimeType)],
-      fileNameOverrides: image == null ? null : [_imageName],
-      sharePositionOrigin: origin,
+      ShareParams(
+        text: text,
+        files: image == null
+            ? null
+            : [XFile.fromData(image, mimeType: _imageMimeType)],
+        fileNameOverrides: image == null ? null : [_imageName],
+        sharePositionOrigin: origin,
+      ),
     );
   } catch (e, stackTrace) {
     _log.e(e, reason: "Error sharing score", stackTrace: stackTrace);

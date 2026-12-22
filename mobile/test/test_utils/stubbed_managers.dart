@@ -35,8 +35,8 @@ import 'package:mobile/wrappers/flame_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
 import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/share_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
-import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mockito/mockito.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -74,11 +74,11 @@ class StubbedManagers {
   late final MockConfettiWrapper confettiWrapper;
   late final MockPackageInfoWrapper packageInfoWrapper;
   late final MockIoWrapper ioWrapper;
+  late final MockShareWrapper shareWrapper;
   late final MockPlatformDispatcherWrapper platformDispatcherWrapper;
   late final MockAccessibilityFeatures accessibilityFeatures;
   late final MockPurchasesWrapper purchasesWrapper;
   late final MockRewardedAdWrapper rewardedAdWrapper;
-  late final MockShareWrapper shareWrapper;
   late final MockPermissionHandlerWrapper permissionHandlerWrapper;
   late final MockPermissionsManager permissionsManager;
   late final MockUrlLauncherWrapper urlLauncherWrapper;
@@ -229,6 +229,9 @@ class StubbedManagers {
     when(ioWrapper.isIOS).thenReturn(false);
     IoWrapper.set(ioWrapper);
 
+    shareWrapper = MockShareWrapper();
+    ShareWrapper.set(shareWrapper);
+
     platformDispatcherWrapper = MockPlatformDispatcherWrapper();
     accessibilityFeatures = MockAccessibilityFeatures();
     when(accessibilityFeatures.reduceMotion).thenReturn(false);
@@ -250,9 +253,6 @@ class StubbedManagers {
       rewardedAdLoadCallback: anyNamed("rewardedAdLoadCallback"),
     )).thenAnswer((_) => Future.value());
     RewardedAdWrapper.set(rewardedAdWrapper);
-
-    shareWrapper = MockShareWrapper();
-    ShareWrapper.set(shareWrapper);
 
     permissionHandlerWrapper = MockPermissionHandlerWrapper();
     when(permissionHandlerWrapper.isNotificationDenied)

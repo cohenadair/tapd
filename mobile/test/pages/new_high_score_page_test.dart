@@ -82,12 +82,7 @@ void main() {
 
   testWidgets("Share shares the score", (tester) async {
     var isShared = false;
-    when(managers.shareWrapper.share(
-      any,
-      files: anyNamed("files"),
-      fileNameOverrides: anyNamed("fileNameOverrides"),
-      sharePositionOrigin: anyNamed("sharePositionOrigin"),
-    )).thenAnswer((_) async {
+    when(managers.shareWrapper.share(any)).thenAnswer((_) async {
       isShared = true;
       return const ShareResult("", ShareResultStatus.success);
     });
@@ -97,12 +92,10 @@ void main() {
     await tester.pump();
     await tapAndShare(tester, find.text("Share"), isShared: () => isShared);
 
-    verify(managers.shareWrapper.share(
-      "I scored 72 on Normal in Tapd! Can you beat me? https://tapd.ca",
-      files: anyNamed("files"),
-      fileNameOverrides: anyNamed("fileNameOverrides"),
-      sharePositionOrigin: anyNamed("sharePositionOrigin"),
-    )).called(1);
+    var params = verify(managers.shareWrapper.share(captureAny)).captured.single
+        as ShareParams;
+    expect(params.text,
+        "I scored 72 on Normal in Tapd! Can you beat me? https://tapd.ca");
   });
 
   testWidgets("Continue closes the page", (tester) async {

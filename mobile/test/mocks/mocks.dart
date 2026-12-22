@@ -49,12 +49,13 @@ import 'package:mobile/wrappers/flame_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
 import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/share_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
-import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mockito/annotations.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+@GenerateMocks([ShareWrapper])
 @GenerateMocks([AccessibilityFeatures])
 @GenerateMocks([AnalyticsWrapper])
 @GenerateMocks([AndroidBuildVersion])
@@ -112,7 +113,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([RewardedAd])
 @GenerateMocks([RewardedAdWrapper])
 @GenerateMocks([SharedPreferences])
-@GenerateMocks([ShareWrapper])
 @GenerateMocks([StatsManager])
 @GenerateMocks([StoreProduct])
 @GenerateMocks([TapDownEvent])
