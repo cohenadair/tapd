@@ -384,39 +384,6 @@ class StringsEn extends Strings {
   String get difficultyExpert => 'Expert';
 
   @override
-  String get feedbackPageTitle => 'Email Support';
-
-  @override
-  String get feedbackPageName => 'Name';
-
-  @override
-  String get feedbackPageEmail => 'Email';
-
-  @override
-  String get feedbackPageMessage => 'Message';
-
-  @override
-  String get feedbackPageRequired => 'Required';
-
-  @override
-  String get feedbackPageInvalidEmail => 'Invalid email format';
-
-  @override
-  String get feedbackPageConfirmationTitle => 'Sent';
-
-  @override
-  String get feedbackPageConfirmationMessage =>
-      'Message successfully sent. Please allow 1-2 business days for a reply.';
-
-  @override
-  String get feedbackPageRequiredFields =>
-      'Please fix all form errors before sending your feedback.';
-
-  @override
-  String get feedbackPageErrorSending =>
-      'Error sending feedback. Please try again later, or email %s directly.';
-
-  @override
   String get newHighScorePageTitle => 'New High Score';
 
   @override

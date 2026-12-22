@@ -248,16 +248,6 @@
   "difficultyHard": "Hard",
   "difficultyExpert": "Expert",
 
-  "feedbackPageTitle": "Email Support",
-  "feedbackPageName": "Name",
-  "feedbackPageEmail": "Email",
-  "feedbackPageMessage": "Message",
-  "feedbackPageRequired": "Required",
-  "feedbackPageInvalidEmail": "Invalid email format",
-  "feedbackPageConfirmationTitle": "Sent",
-  "feedbackPageConfirmationMessage": "Message successfully sent. Please allow 1-2 business days for a reply.",
-  "feedbackPageRequiredFields": "Please fix all form errors before sending your feedback.",
-  "feedbackPageErrorSending": "Error sending feedback. Please try again later, or email %s directly.",
 
   "newHighScorePageTitle": "New High Score",
   "newHighScorePageOldBest": "Old best: {score}",

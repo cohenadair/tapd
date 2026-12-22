@@ -188,8 +188,6 @@ void main() {
   });
 
   testWidgets("Feedback button opens the feedback page", (tester) async {
-    when(managers.preferenceManager.userName).thenReturn(null);
-    when(managers.preferenceManager.userEmail).thenReturn(null);
     await pumpContext(tester, (context) => Menu.main(game));
     await tester.ensureVisible(find.text("Send Feedback"));
     await tapAndSettle(tester, find.text("Send Feedback"));

@@ -67,7 +67,6 @@ flutter:
 
   assets:
     - assets/sensitive.properties
-    - assets/feedback_template
     - assets/fonts/
     - assets/audio/
 
