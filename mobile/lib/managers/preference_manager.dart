@@ -184,11 +184,7 @@ class PreferenceManager {
   static bool isTargetAppearanceKey(String key) =>
       key == keyTargetPalette || key == keyCustomColors || key == keyTargetType;
 
-  set userName(String? value) => _setString(keyUserName, value ?? "");
-
   String? get userName => _prefs.getString(keyUserName);
-
-  set userEmail(String? value) => _setString(keyUserEmail, value ?? "");
 
   String? get userEmail => _prefs.getString(keyUserEmail);
 
@@ -287,11 +283,6 @@ class PreferenceManager {
 
   void _setInt(String key, int value) {
     _prefs.setInt(key, value);
-    _notify(key);
-  }
-
-  void _setString(String key, String value) {
-    _prefs.setString(key, value);
     _notify(key);
   }
 

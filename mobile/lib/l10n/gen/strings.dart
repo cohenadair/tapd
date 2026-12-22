@@ -728,66 +728,6 @@ abstract class Strings {
   /// **'Expert'**
   String get difficultyExpert;
 
-  /// No description provided for @feedbackPageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Email Support'**
-  String get feedbackPageTitle;
-
-  /// No description provided for @feedbackPageName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get feedbackPageName;
-
-  /// No description provided for @feedbackPageEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get feedbackPageEmail;
-
-  /// No description provided for @feedbackPageMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Message'**
-  String get feedbackPageMessage;
-
-  /// No description provided for @feedbackPageRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get feedbackPageRequired;
-
-  /// No description provided for @feedbackPageInvalidEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid email format'**
-  String get feedbackPageInvalidEmail;
-
-  /// No description provided for @feedbackPageConfirmationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent'**
-  String get feedbackPageConfirmationTitle;
-
-  /// No description provided for @feedbackPageConfirmationMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Message successfully sent. Please allow 1-2 business days for a reply.'**
-  String get feedbackPageConfirmationMessage;
-
-  /// No description provided for @feedbackPageRequiredFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fix all form errors before sending your feedback.'**
-  String get feedbackPageRequiredFields;
-
-  /// No description provided for @feedbackPageErrorSending.
-  ///
-  /// In en, this message translates to:
-  /// **'Error sending feedback. Please try again later, or email %s directly.'**
-  String get feedbackPageErrorSending;
-
   /// No description provided for @newHighScorePageTitle.
   ///
   /// In en, this message translates to:

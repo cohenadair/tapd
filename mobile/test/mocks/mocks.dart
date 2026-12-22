@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:adair_flutter_lib/managers/contact_info_manager.dart';
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/permissions_manager.dart';
 import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart';
@@ -80,6 +81,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([ConfettiWrapper])
 @GenerateMocks([CustomerInfo])
 @GenerateMocks([DeviceInfoWrapper])
+@GenerateMocks([ContactInfoManager])
 @GenerateMocks([EmailManager])
 @GenerateMocks([EntitlementInfo])
 @GenerateMocks([FgbgWrapper])

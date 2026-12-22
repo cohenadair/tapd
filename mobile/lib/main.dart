@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:adair_flutter_lib/app_config.dart';
+import 'package:adair_flutter_lib/managers/contact_info_manager.dart';
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_install_attribution/install_attribution_manager.dart';
@@ -27,7 +28,11 @@ import 'tapd_world.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppConfig.get.init(appName: () => "Tapd", logPrefix: "Tapd");
+  AppConfig.get.init(
+    appName: () => "Tapd",
+    logPrefix: "Tapd",
+    themeMode: () => ThemeMode.dark,
+  );
   GoogleFonts.config.allowRuntimeFetching = false;
 
   // Firebase.
@@ -97,6 +102,11 @@ void main() async {
   );
   await MobileAds.instance.initialize();
   await PreferenceManager.get.init();
+  await ContactInfoManager.get.init();
+  await ContactInfoManager.get.migrate(
+    name: PreferenceManager.get.userName,
+    email: PreferenceManager.get.userEmail,
+  );
   await PropertiesManager.get.init();
   await PurchasesManager.get.init();
   await AudioManager.get.init();

@@ -1,3 +1,4 @@
+import 'package:adair_flutter_lib/managers/contact_info_manager.dart';
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/permissions_manager.dart';
 import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart';
@@ -42,6 +43,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../mocks/mocks.mocks.dart';
 
 class StubbedManagers {
+  late final MockContactInfoManager contactInfoManager;
   late final MockEmailManager emailManager;
   late final MockLibPropertiesManager libPropertiesManager;
 
@@ -82,6 +84,11 @@ class StubbedManagers {
   late final MockUrlLauncherWrapper urlLauncherWrapper;
 
   StubbedManagers() {
+    contactInfoManager = MockContactInfoManager();
+    when(contactInfoManager.name).thenReturn(null);
+    when(contactInfoManager.email).thenReturn(null);
+    ContactInfoManager.set(contactInfoManager);
+
     emailManager = MockEmailManager();
     EmailManager.set(emailManager);
 
