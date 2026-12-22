@@ -29,7 +29,7 @@ import 'tapd_world.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AdairFlutterLibAppConfig.get.init(
-    appName: () => "Tapd",
+    appName: "Tapd",
     logPrefix: "Tapd",
     themeMode: () => ThemeMode.dark,
   );
