@@ -1,14 +1,13 @@
 import 'dart:async';
 
+import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/io_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/properties_manager.dart';
-import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
-
-import '../log.dart';
 
 /// The outcome of [PurchasesManager.restorePurchases].
 enum RestorePurchasesResult {
@@ -106,10 +105,10 @@ class PurchasesManager {
   bool get hasRemovedAds => _hasRemovedAds;
 
   Future<void> init() async {
-    PurchasesWrapper.get.setLogLevel(
-        PlatformWrapper.get.isDebug ? LogLevel.verbose : LogLevel.error);
+    PurchasesWrapper.get
+        .setLogLevel(IoWrapper.get.isDebug ? LogLevel.verbose : LogLevel.error);
     await PurchasesWrapper.get.configure(
-      PlatformWrapper.get.isAndroid
+      IoWrapper.get.isAndroid
           ? PropertiesManager.get.revenueCatKeyAndroid
           : PropertiesManager.get.revenueCatKeyApple,
     );
@@ -202,7 +201,7 @@ class PurchasesManager {
         _log.d("Restored purchase is pending");
         return RestorePurchasesResult.pending;
       }
-      _log.e(StackTrace.current, "Error restoring purchases: ${e.message}");
+      _log.e(e, reason: "Error restoring purchases: ${e.message}");
       return RestorePurchasesResult.error;
     }
     return hasRemovedAds
@@ -232,7 +231,7 @@ class PurchasesManager {
         // device. The user is shown an error, but there's nothing to fix.
         return RemoveAdsResult.error;
       default:
-        _log.e(StackTrace.current, "Purchase error: ${e.message}");
+        _log.e(e, reason: "Purchase error: ${e.message}");
         return RemoveAdsResult.error;
     }
   }

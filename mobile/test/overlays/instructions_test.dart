@@ -32,8 +32,8 @@ void main() {
       request: anyNamed("request"),
     )).thenReturn(bannerAd);
 
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
     when(managers.preferenceManager.colorIndex).thenReturn(null);

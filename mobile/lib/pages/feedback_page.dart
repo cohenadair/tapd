@@ -2,22 +2,22 @@ import 'package:adair_flutter_lib/l10n/gen/adair_flutter_lib_localizations.dart'
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/properties_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/utils/log.dart';
+import 'package:adair_flutter_lib/utils/string.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
 import 'package:adair_flutter_lib/wrappers/connection_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/device_info_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/io_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/utils/colors.dart';
-import 'package:mobile/wrappers/device_info_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
-import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:quiver/strings.dart';
 
-import '../log.dart';
 import '../managers/audio_manager.dart';
 import '../utils/alert_utils.dart';
-import '../utils/string_utils.dart';
 import '../widgets/audio_close_button.dart';
 import '../widgets/content_column.dart';
 
@@ -167,12 +167,12 @@ class _FeedbackPageState extends State<FeedbackPage> {
     String? deviceModel;
     String? deviceId;
 
-    if (PlatformWrapper.get.isIOS) {
+    if (IoWrapper.get.isIOS) {
       var info = await DeviceInfoWrapper.get.iosInfo;
       osVersion = "${info.systemName} (${info.systemVersion})";
       deviceModel = info.utsname.machine;
       deviceId = info.identifierForVendor;
-    } else if (PlatformWrapper.get.isAndroid) {
+    } else if (IoWrapper.get.isAndroid) {
       var info = await DeviceInfoWrapper.get.androidInfo;
       osVersion = "Android (${info.version.sdkInt})";
       deviceModel = info.model;
@@ -213,7 +213,10 @@ class _FeedbackPageState extends State<FeedbackPage> {
 
     switch (result) {
       case EmailSendResult.failed:
-        _log.e(StackTrace.current, "Error sending feedback");
+        _log.e(
+          Exception("Error sending feedback"),
+          reason: "Sending in-app feedback",
+        );
       case EmailSendResult.rateLimited:
         showInfoDialog(
           context,

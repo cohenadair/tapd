@@ -2,7 +2,10 @@ import 'dart:ui';
 
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/permissions_manager.dart';
-import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart' as lib;
+import 'package:adair_flutter_lib/wrappers/crashlytics_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/device_info_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/in_app_review_wrapper.dart';
+import 'package:adair_flutter_lib/wrappers/io_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart';
 import 'package:adair_flutter_lib/managers/properties_manager.dart' as lib;
 import 'package:adair_flutter_lib/managers/time_manager.dart';
@@ -37,17 +40,13 @@ import 'package:mobile/target_skin.dart';
 import 'package:mobile/wrappers/audio_pool_wrapper.dart';
 import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 import 'package:mobile/wrappers/confetti_wrapper.dart';
-import 'package:mobile/wrappers/crashlytics_wrapper.dart';
-import 'package:mobile/wrappers/device_info_wrapper.dart';
 import 'package:mobile/wrappers/app_lifecycle_wrapper.dart';
 import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
 import 'package:mobile/wrappers/flame_wrapper.dart';
-import 'package:mobile/wrappers/in_app_review_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/package_info_wrapper.dart';
 import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
-import 'package:mobile/wrappers/platform_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
 import 'package:mobile/wrappers/share_wrapper.dart';
@@ -99,7 +98,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([PlatformDispatcher])
 @GenerateMocks([PlatformDispatcherWrapper])
 @GenerateMocks([PlatformException])
-@GenerateMocks([PlatformWrapper])
+@GenerateMocks([IoWrapper])
 @GenerateMocks([PreferenceManager])
 @GenerateMocks([], customMocks: [
   MockSpec<lib.PropertiesManager>(as: #MockLibPropertiesManager),
@@ -123,7 +122,4 @@ import 'package:shared_preferences/shared_preferences.dart';
 @GenerateMocks([Viewport])
 @GenerateMocks([PermissionHandlerWrapper])
 @GenerateMocks([PermissionsManager])
-@GenerateMocks([], customMocks: [
-  MockSpec<lib.CrashlyticsWrapper>(as: #MockLibCrashlyticsWrapper),
-])
 main() {}

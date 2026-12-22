@@ -181,13 +181,13 @@ void main() {
     when(managers.preferenceManager.isMusicOn).thenReturn(true);
     when(managers.preferenceManager.isSoundOn).thenReturn(true);
 
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
 
     AudioManager.suicide();
   });
 
   test("Sound effects don't request audio focus on Android", () async {
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     await initAudioManager();
 
@@ -224,7 +224,7 @@ void main() {
   });
 
   test("Sound effects use low latency players on Android", () async {
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
     await initAudioManager();
 
     var modes = capturePlayerModes();
@@ -242,7 +242,7 @@ void main() {
 
   test("Sound effect player is returned to its pool after playing on Android",
       () async {
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
     var stopped = false;
     when(targetCorrectPool.start(volume: anyNamed("volume")))
         .thenAnswer((_) => Future.value(() async => stopped = true));
@@ -352,7 +352,7 @@ void main() {
   }
 
   test("Resuming the app on iOS activates the session and music", () async {
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     await initAudioManager();
     await playMenuMusic();
     await resumeApp();
@@ -364,7 +364,7 @@ void main() {
   });
 
   test("Resuming the app leaves paused music paused", () async {
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     await initAudioManager();
     clearInteractions(managers.audioSessionWrapper);
     await resumeApp();
@@ -374,7 +374,7 @@ void main() {
   });
 
   test("Session isn't activated if music and sound are off", () async {
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     when(managers.preferenceManager.isMusicOn).thenReturn(false);
     when(managers.preferenceManager.isSoundOn).thenReturn(false);
     await initAudioManager();
@@ -383,14 +383,14 @@ void main() {
   });
 
   test("Session isn't activated on Android", () async {
-    when(managers.platformWrapper.isIOS).thenReturn(false);
+    when(managers.ioWrapper.isIOS).thenReturn(false);
     await initAudioManager();
     await resumeApp();
     verifyNever(managers.audioSessionWrapper.activate());
   });
 
   test("A session activation error doesn't stop music resuming", () async {
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     when(managers.audioSessionWrapper.activate())
         .thenAnswer((_) => Future.error(Exception("Busy")));
     await initAudioManager();
@@ -407,7 +407,7 @@ void main() {
       var controller = StreamController<String>.broadcast();
       when(managers.preferenceManager.stream)
           .thenAnswer((_) => controller.stream);
-      when(managers.platformWrapper.isIOS).thenReturn(true);
+      when(managers.ioWrapper.isIOS).thenReturn(true);
 
       await initAudioManager();
       clearInteractions(managers.audioSessionWrapper);
@@ -787,7 +787,7 @@ void main() {
   });
 
   test("The session is activated on iOS before any sound is loaded", () async {
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     await initAudioManager();
     verify(managers.audioSessionWrapper.activate()).called(1);
   });

@@ -16,8 +16,8 @@ void main() {
 
   setUp(() {
     managers = StubbedManagers();
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
     when(managers.propertiesManager.adRewardedUnitIdAndroid)
         .thenReturn("android-id");
     when(managers.propertiesManager.adRewardedUnitIdIos).thenReturn("ios-id");

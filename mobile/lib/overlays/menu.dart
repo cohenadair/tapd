@@ -1,5 +1,6 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
+import 'package:adair_flutter_lib/wrappers/in_app_review_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/pages/new_high_score_page.dart';
@@ -18,7 +19,6 @@ import 'package:mobile/widgets/remove_ads_card.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/widgets/share_score_anchor.dart';
 import 'package:mobile/wrappers/banner_ad_wrapper.dart';
-import 'package:mobile/wrappers/in_app_review_wrapper.dart';
 
 import '../managers/audio_manager.dart';
 import '../managers/daily_reward_manager.dart';

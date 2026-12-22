@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
@@ -8,8 +9,6 @@ import 'package:mobile/widgets/share_score_image.dart';
 import 'package:mobile/wrappers/share_wrapper.dart';
 import 'package:mobile/utils/widget_image_utils.dart';
 import 'package:share_plus/share_plus.dart';
-
-import '../log.dart';
 
 const _log = Log("ShareUtils");
 const _imageName = "tapd-score.png";
@@ -42,7 +41,7 @@ Future<void> shareScore(
       sharePositionOrigin: origin,
     );
   } catch (e, stackTrace) {
-    _log.e(stackTrace, "Error sharing score: $e");
+    _log.e(e, reason: "Error sharing score", stackTrace: stackTrace);
   }
 }
 
@@ -77,7 +76,7 @@ Future<Uint8List?> _scoreImage(
       pixelRatio: ShareScoreImage.pixelRatio,
     );
   } catch (e, stackTrace) {
-    _log.e(stackTrace, "Error drawing score image: $e");
+    _log.e(e, reason: "Error drawing score image", stackTrace: stackTrace);
     return null;
   }
 }

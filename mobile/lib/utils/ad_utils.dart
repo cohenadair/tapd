@@ -1,5 +1,5 @@
+import 'package:adair_flutter_lib/wrappers/io_wrapper.dart';
 import '../managers/properties_manager.dart';
-import '../wrappers/platform_wrapper.dart';
 
 String adUnitId({
   required String androidTestId,
@@ -7,11 +7,11 @@ String adUnitId({
   required String androidRealId,
   required String iosRealId,
 }) {
-  return PlatformWrapper.get.isDebug
-      ? PlatformWrapper.get.isAndroid
+  return IoWrapper.get.isDebug
+      ? IoWrapper.get.isAndroid
           ? androidTestId
           : iosTestId
-      : PlatformWrapper.get.isAndroid
+      : IoWrapper.get.isAndroid
           ? androidRealId
           : iosRealId;
 }

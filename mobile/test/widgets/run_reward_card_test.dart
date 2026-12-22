@@ -16,8 +16,8 @@ void main() {
 
   setUp(() {
     managers = StubbedManagers();
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     world = MockTapdWorld();
     when(world.runCoins).thenReturn(12);

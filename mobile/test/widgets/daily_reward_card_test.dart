@@ -13,8 +13,8 @@ void main() {
 
   setUp(() {
     managers = StubbedManagers();
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
     when(managers.dailyRewardManager.isAvailable).thenReturn(true);
     when(managers.notificationManager.setDailyRewardRemindersOn(any, any))
         .thenAnswer((_) => Future.value(true));

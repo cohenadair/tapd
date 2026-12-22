@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 
-import '../log.dart';
 import '../utils/ad_utils.dart';
 
 class AdBanner extends StatefulWidget {

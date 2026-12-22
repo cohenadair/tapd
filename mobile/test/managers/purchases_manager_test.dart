@@ -25,8 +25,8 @@ void main() {
     when(managers.purchasesWrapper.getCustomerInfo())
         .thenAnswer((_) => Future.value(customerInfo));
 
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     when(managers.propertiesManager.revenueCatKeyAndroid).thenReturn("android");
     when(managers.propertiesManager.revenueCatKeyApple).thenReturn("apple");
@@ -87,7 +87,7 @@ void main() {
   }
 
   test("init verbose log", () async {
-    when(managers.platformWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
     await PurchasesManager.get.init();
 
     var result = verify(managers.purchasesWrapper.setLogLevel(captureAny));
@@ -96,7 +96,7 @@ void main() {
   });
 
   test("init error log", () async {
-    when(managers.platformWrapper.isDebug).thenReturn(false);
+    when(managers.ioWrapper.isDebug).thenReturn(false);
     await PurchasesManager.get.init();
 
     var result = verify(managers.purchasesWrapper.setLogLevel(captureAny));
@@ -105,7 +105,7 @@ void main() {
   });
 
   test("init for Android", () async {
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
     await PurchasesManager.get.init();
 
     var result = verify(managers.purchasesWrapper.configure(captureAny));
@@ -114,7 +114,7 @@ void main() {
   });
 
   test("init for iOS", () async {
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
     await PurchasesManager.get.init();
 
     var result = verify(managers.purchasesWrapper.configure(captureAny));
