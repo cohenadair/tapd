@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:adair_flutter_lib/app_config.dart';
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_install_attribution/install_attribution_manager.dart';
@@ -26,6 +27,7 @@ import 'tapd_world.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppConfig.get.init(appName: () => "Tapd", logPrefix: "Tapd");
   GoogleFonts.config.allowRuntimeFetching = false;
 
   // Firebase.

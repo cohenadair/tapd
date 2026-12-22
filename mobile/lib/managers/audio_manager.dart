@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:adair_flutter_lib/utils/log.dart';
+import 'package:adair_flutter_lib/wrappers/io_wrapper.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
@@ -11,9 +13,6 @@ import 'package:mobile/wrappers/audio_pool_wrapper.dart';
 import 'package:mobile/wrappers/audio_session_wrapper.dart';
 import 'package:mobile/wrappers/fgbg_wrapper.dart';
 import 'package:mobile/wrappers/flame_audio_wrapper.dart';
-import 'package:mobile/wrappers/platform_wrapper.dart';
-
-import '../log.dart';
 
 class AudioManager {
   static var _instance = AudioManager._();
@@ -147,7 +146,7 @@ class AudioManager {
   /// On Android, sound effects use SoundPool (low latency) players. Media
   /// players make several blocking calls per sound on the main thread, which
   /// also renders frames, causing dropped frames when targets are tapped.
-  bool get _isLowLatency => PlatformWrapper.get.isAndroid;
+  bool get _isLowLatency => IoWrapper.get.isAndroid;
 
   Future<void> init() async {
     // Before any sound is played. On iOS, a sound played before the session
@@ -237,7 +236,7 @@ class AudioManager {
   /// and nothing else reactivates it, leaving music and sound effects silent.
   /// Skipped if both are off, since activating stops other apps' audio.
   Future<void> _activateSession() async {
-    if (!PlatformWrapper.get.isIOS ||
+    if (!IoWrapper.get.isIOS ||
         (!PreferenceManager.get.isMusicOn &&
             !PreferenceManager.get.isSoundOn)) {
       return;
@@ -246,7 +245,8 @@ class AudioManager {
     try {
       await AudioSessionWrapper.get.activate();
     } catch (e, stackTrace) {
-      _log.e(stackTrace, "Error activating the audio session: $e");
+      _log.e(e,
+          reason: "Error activating the audio session", stackTrace: stackTrace);
     }
   }
 
@@ -391,7 +391,7 @@ class AudioManager {
     try {
       return await _createSoundPool(file, players: _targetPlayers(file));
     } catch (e, stackTrace) {
-      _log.e(stackTrace, "Error loading $file: $e");
+      _log.e(e, reason: "Error loading $file", stackTrace: stackTrace);
       // Removed, so it's tried again the next time it's played.
       unawaited(_targetPools.remove(file));
       return null;
@@ -439,7 +439,7 @@ class AudioManager {
         playerMode:
             _isLowLatency ? PlayerMode.lowLatency : PlayerMode.mediaPlayer,
         audioContext:
-            PlatformWrapper.get.isAndroid ? _soundEffectContextAndroid : null,
+            IoWrapper.get.isAndroid ? _soundEffectContextAndroid : null,
       );
 
   Future<AudioPlayer> _createMusicPlayer(String file) =>

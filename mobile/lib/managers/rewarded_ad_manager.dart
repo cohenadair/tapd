@@ -1,11 +1,10 @@
 import 'package:adair_flutter_lib/managers/time_manager.dart';
+import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/managers/audio_manager.dart';
 import 'package:mobile/utils/ad_utils.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
-
-import '../log.dart';
 
 /// What to do with the outcome of [RewardedAdManager.show].
 class RewardedAdRequest {

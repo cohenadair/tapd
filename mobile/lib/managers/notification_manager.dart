@@ -1,5 +1,6 @@
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/managers/notification_manager_base.dart';
+import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +8,6 @@ import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/preference_manager.dart';
 import 'package:timezone/timezone.dart';
-
-import '../log.dart';
 
 /// Reminds players, with local notifications, when their next daily reward
 /// is ready, if they've turned reminders on.
@@ -78,7 +77,11 @@ class NotificationManager extends NotificationManagerBase {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     } on PlatformException catch (e, stackTrace) {
-      _log.e(stackTrace, "Error scheduling daily reward reminder: $e");
+      _log.e(
+        e,
+        reason: "Error scheduling daily reward reminder",
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -86,7 +89,11 @@ class NotificationManager extends NotificationManagerBase {
     try {
       await cancel(id: _idDailyReward);
     } on PlatformException catch (e, stackTrace) {
-      _log.e(stackTrace, "Error cancelling daily reward reminder: $e");
+      _log.e(
+        e,
+        reason: "Error cancelling daily reward reminder",
+        stackTrace: stackTrace,
+      );
     }
   }
 

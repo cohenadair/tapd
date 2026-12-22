@@ -22,8 +22,8 @@ void main() {
     when(managers.preferenceManager.userName = any).thenAnswer((_) {});
     when(managers.preferenceManager.userEmail = any).thenAnswer((_) {});
 
-    when(managers.platformWrapper.isIOS).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
 
     when(managers.libPropertiesManager.supportEmail)
         .thenReturn("support@test.com");
@@ -207,7 +207,7 @@ void main() {
   });
 
   testWidgets("iOS data is valid", (tester) async {
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     when(managers.deviceInfoWrapper.iosInfo).thenAnswer(
       (_) => Future.value(
         IosDeviceInfo.fromMap({
@@ -261,8 +261,8 @@ void main() {
   });
 
   testWidgets("Android data is valid", (tester) async {
-    when(managers.platformWrapper.isIOS).thenReturn(false);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     var buildVersion = MockAndroidBuildVersion();
     when(buildVersion.sdkInt).thenReturn(33);
@@ -311,7 +311,7 @@ void main() {
       isSpamFilterEnabled: anyNamed("isSpamFilterEnabled"),
     )).thenAnswer((_) => Future.value(EmailSendResult.failed));
 
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     when(managers.deviceInfoWrapper.iosInfo).thenAnswer(
       (_) => Future.value(
         IosDeviceInfo.fromMap({
@@ -355,7 +355,7 @@ void main() {
     when(managers.preferenceManager.userEmail).thenReturn("useremail@test.com");
     when(managers.connectionWrapper.hasInternetAccess())
         .thenAnswer((_) => Future.value(true));
-    when(managers.platformWrapper.isIOS).thenReturn(true);
+    when(managers.ioWrapper.isIOS).thenReturn(true);
     when(managers.packageInfoWrapper.fromPlatform()).thenAnswer(
       (_) => Future.value(PackageInfo(
         appName: "Test App",

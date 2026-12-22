@@ -21,8 +21,8 @@ void main() {
   });
 
   test("Test Android ad unit IDs are used for debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     expect(
       adUnitId(
@@ -36,8 +36,8 @@ void main() {
   });
 
   test("Test iOS ad unit IDs are used for debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
 
     expect(
       adUnitId(
@@ -51,8 +51,8 @@ void main() {
   });
 
   test("Valid Android ad unit IDs are used for non-debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(false);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     expect(
       adUnitId(
@@ -66,8 +66,8 @@ void main() {
   });
 
   test("Valid iOS ad unit IDs are used for non-debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(false);
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isDebug).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
 
     expect(
       adUnitId(
@@ -81,29 +81,29 @@ void main() {
   });
 
   test("bannerAdUnitId uses the test ID for debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     expect(bannerAdUnitId(), "ca-app-pub-3940256099942544/6300978111");
   });
 
   test("bannerAdUnitId uses the real ID for non-debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(false);
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isDebug).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
 
     expect(bannerAdUnitId(), "real-banner-ios");
   });
 
   test("rewardedAdUnitId uses the test ID for debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(true);
-    when(managers.platformWrapper.isAndroid).thenReturn(false);
+    when(managers.ioWrapper.isDebug).thenReturn(true);
+    when(managers.ioWrapper.isAndroid).thenReturn(false);
 
     expect(rewardedAdUnitId(), "ca-app-pub-3940256099942544/1712485313");
   });
 
   test("rewardedAdUnitId uses the real ID for non-debug builds", () {
-    when(managers.platformWrapper.isDebug).thenReturn(false);
-    when(managers.platformWrapper.isAndroid).thenReturn(true);
+    when(managers.ioWrapper.isDebug).thenReturn(false);
+    when(managers.ioWrapper.isAndroid).thenReturn(true);
 
     expect(rewardedAdUnitId(), "real-rewarded-android");
   });

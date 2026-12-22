@@ -1,5 +1,6 @@
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
+import 'package:adair_flutter_lib/utils/log.dart';
 import 'package:adair_flutter_lib/widgets/app_version.dart';
 import 'package:adair_flutter_lib/widgets/loading.dart';
 import 'package:adair_flutter_lib/wrappers/permission_handler_wrapper.dart';
@@ -16,7 +17,6 @@ import 'package:mobile/utils/page_utils.dart';
 import 'package:mobile/widgets/preference_switch_tile.dart';
 
 import '../managers/audio_manager.dart';
-import '../log.dart';
 import '../managers/stats_manager.dart';
 import '../widgets/audio_close_button.dart';
 import '../widgets/content_column.dart';
