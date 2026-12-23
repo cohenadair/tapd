@@ -10,6 +10,7 @@ import 'package:mobile/managers/daily_reward_manager.dart';
 import 'package:mobile/managers/purchases_manager.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/utils/theme.dart';
 import 'package:mobile/widgets/coin_card.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
@@ -176,10 +177,7 @@ class _RemoveAdsCardState extends State<RemoveAdsCard> {
 
   Widget _buildButton() {
     return FilledButton(
-      style: FilledButton.styleFrom(
-        backgroundColor: colorCoin,
-        foregroundColor: colorOnCoin,
-      ),
+      style: coinButtonStyle,
       onPressed:
           _isPurchasing ? null : AudioManager.get.onButtonPressed(_purchase),
       child: _buildLabel(),

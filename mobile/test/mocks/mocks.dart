@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'package:adair_flutter_lib/adair_flutter_lib_app_config.dart';
+import 'package:adair_flutter_lib/managers/app_review_manager.dart';
 import 'package:adair_flutter_lib/managers/contact_info_manager.dart';
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/permissions_manager.dart';
@@ -57,9 +59,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 @GenerateMocks([ShareWrapper])
 @GenerateMocks([AccessibilityFeatures])
+@GenerateMocks([AdairFlutterLibAppConfig])
 @GenerateMocks([AnalyticsWrapper])
 @GenerateMocks([AndroidBuildVersion])
 @GenerateMocks([AndroidDeviceInfo])
+@GenerateMocks([AppReviewManager])
 @GenerateMocks([AudioCache])
 @GenerateMocks([AudioManager])
 @GenerateMocks([AudioPlayer])

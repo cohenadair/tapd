@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:adair_flutter_lib/adair_flutter_lib_app_config.dart';
+import 'package:adair_flutter_lib/managers/app_review_manager.dart';
 import 'package:adair_flutter_lib/managers/contact_info_manager.dart';
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
@@ -31,8 +32,10 @@ void main() async {
   AdairFlutterLibAppConfig.get.init(
     appName: "Tapd",
     logPrefix: "Tapd",
+    appStoreId: "1019522139",
     themeMode: () => ThemeMode.dark,
   );
+  AppReviewManager.get.configure(eventThreshold: 15);
   GoogleFonts.config.allowRuntimeFetching = false;
 
   // Firebase.
@@ -112,6 +115,7 @@ void main() async {
   await AudioManager.get.init();
   await StatsManager.get.init();
   await TimeManager.get.init();
+  await AppReviewManager.get.init();
   await NotificationManager.get.init();
   await InstallAttributionManager.get.init();
 

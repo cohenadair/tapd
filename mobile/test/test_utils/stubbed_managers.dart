@@ -1,3 +1,5 @@
+import 'package:adair_flutter_lib/adair_flutter_lib_app_config.dart';
+import 'package:adair_flutter_lib/managers/app_review_manager.dart';
 import 'package:adair_flutter_lib/managers/contact_info_manager.dart';
 import 'package:adair_flutter_lib/managers/email_manager.dart';
 import 'package:adair_flutter_lib/managers/permissions_manager.dart';
@@ -37,12 +39,15 @@ import 'package:mobile/wrappers/platform_dispatcher_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/share_wrapper.dart';
 import 'package:mobile/wrappers/rewarded_ad_wrapper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../mocks/mocks.mocks.dart';
 
 class StubbedManagers {
+  late final MockAdairFlutterLibAppConfig appConfig;
+  late final MockAppReviewManager appReviewManager;
   late final MockContactInfoManager contactInfoManager;
   late final MockEmailManager emailManager;
   late final MockLibPropertiesManager libPropertiesManager;
@@ -84,6 +89,18 @@ class StubbedManagers {
   late final MockUrlLauncherWrapper urlLauncherWrapper;
 
   StubbedManagers() {
+    appConfig = MockAdairFlutterLibAppConfig();
+    when(appConfig.appName).thenReturn("Tapd");
+    when(appConfig.appStoreId).thenReturn("123456789");
+    when(appConfig.logPrefix).thenReturn("Tapd");
+    when(appConfig.themeMode).thenReturn(() => ThemeMode.dark);
+    AdairFlutterLibAppConfig.set(appConfig);
+
+    appReviewManager = MockAppReviewManager();
+    when(appReviewManager.onQualifyingEventOccurred(skip: anyNamed("skip")))
+        .thenAnswer((_) => Future.value());
+    AppReviewManager.set(appReviewManager);
+
     contactInfoManager = MockContactInfoManager();
     when(contactInfoManager.name).thenReturn(null);
     when(contactInfoManager.email).thenReturn(null);

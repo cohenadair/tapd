@@ -1,7 +1,9 @@
+import 'package:adair_flutter_lib/managers/app_review_manager.dart';
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
 import 'package:adair_flutter_lib/utils/page.dart';
-import 'package:adair_flutter_lib/wrappers/in_app_review_wrapper.dart';
+import 'package:adair_flutter_lib/utils/root.dart';
+import 'package:adair_flutter_lib/utils/store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
 import 'package:mobile/pages/new_high_score_page.dart';
@@ -10,6 +12,7 @@ import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/tapd_game.dart';
 import 'package:mobile/utils/alert_utils.dart';
 import 'package:mobile/utils/colors.dart';
+import 'package:mobile/utils/theme.dart';
 import 'package:mobile/widgets/coin_balance.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
 import 'package:mobile/widgets/menu_options.dart';
@@ -23,7 +26,6 @@ import 'package:mobile/wrappers/banner_ad_wrapper.dart';
 
 import '../managers/audio_manager.dart';
 import '../managers/daily_reward_manager.dart';
-import '../managers/stats_manager.dart';
 import '../pages/feedback_page.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/localized_material_app.dart';
@@ -45,7 +47,10 @@ class _MenuState extends State<Menu> {
   static const _scoreSize = 100.0;
   static const _playHeight = 72.0;
   static const _playIconSize = 40.0;
-  static const _gamesPlayedReviewThreshold = 15;
+
+  /// The empty space on each side of the star within its icon. Taken off the
+  /// leading padding, so it looks the same as the trailing padding.
+  static const _rateIconInset = 1.5;
 
   BuildContext? _navigatorContext;
 
@@ -89,7 +94,7 @@ class _MenuState extends State<Menu> {
             _buildReward(),
             const MenuStats(),
             _buildRemoveAdsCard(),
-            _buildFeedbackButton(context),
+            _buildFooter(context),
           ];
         },
       ),
@@ -227,11 +232,44 @@ class _MenuState extends State<Menu> {
     );
   }
 
+  /// Wraps onto a second line if the buttons don't fit, such as with large
+  /// text.
+  Widget _buildFooter(BuildContext context) {
+    return Padding(
+      padding: insetsVerticalSmall,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: paddingSmall,
+        runSpacing: paddingSmall,
+        children: [
+          _buildRateButton(context),
+          _buildFeedbackButton(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRateButton(BuildContext context) {
+    return FilledButton.icon(
+      style: coinButtonStyle.copyWith(
+        padding: WidgetStatePropertyAll(
+          (insetsMedium + insetsHorizontalMedium)
+              .copyWith(left: paddingLarge - _rateIconInset),
+        ),
+      ),
+      onPressed: AudioManager.get.onButtonPressed(() => _openStore(context)),
+      icon: const Icon(Icons.star_border),
+      label: Text(Strings.of(context).menuRate),
+    );
+  }
+
   Widget _buildFeedbackButton(BuildContext context) {
-    return TextButton(
+    return TextButton.icon(
       onPressed: AudioManager.get
           .onButtonPressed(() => present(context, const FeedbackPage())),
-      child: Text(Strings.of(context).menuFeedback),
+      icon: const Icon(Icons.chat_bubble_outline),
+      label: Text(Strings.of(context).menuFeedback),
     );
   }
 
@@ -285,6 +323,13 @@ class _MenuState extends State<Menu> {
   void _openTargets(BuildContext context) =>
       present(context, const TargetAppearancePage());
 
+  void _openStore(BuildContext context) {
+    // The shared library looks up its error message with this context. Set
+    // here, rather than while building, since the feedback page also sets it.
+    Root.get.buildContext = context;
+    openStoreListing(context);
+  }
+
   Future<void> _showPostGameIfNeeded() async {
     // Ad failure notice.
     if (_game.world.didContinueAdFail && _navigatorContext != null) {
@@ -297,21 +342,22 @@ class _MenuState extends State<Menu> {
 
     // High score page.
     if (_game.world.shouldShowNewHighScore && _navigatorContext != null) {
-      present(_navigatorContext!, NewHighScorePage(_game));
       _game.world.shouldShowNewHighScore = false;
-      return;
+      // Wait for the page to close, so a review prompt doesn't cover it.
+      await present(_navigatorContext!, NewHighScorePage(_game));
     }
 
-    // In-app review dialog.
-    if (await InAppReviewWrapper.get.isAvailable() &&
-        StatsManager.get.gamesPlayed > 0 &&
-        StatsManager.get.gamesPlayed % _gamesPlayedReviewThreshold == 0) {
-      InAppReviewWrapper.get.requestReview();
+    // In-app review dialog. Only a finished game counts towards it, so it's
+    // never shown when the app starts.
+    if (_data.isGameOver) {
+      await AppReviewManager.get.onQualifyingEventOccurred();
     }
   }
 }
 
 abstract class _MenuData {
+  bool get isGameOver;
+
   bool get hideScore;
 
   String playText(BuildContext context);
@@ -320,6 +366,9 @@ abstract class _MenuData {
 }
 
 class _MainMenuData implements _MenuData {
+  @override
+  bool get isGameOver => false;
+
   @override
   bool get hideScore => true;
 
@@ -336,6 +385,9 @@ class _MainMenuData implements _MenuData {
 }
 
 class _GameOverMenuData implements _MenuData {
+  @override
+  bool get isGameOver => true;
+
   @override
   bool get hideScore => false;
 

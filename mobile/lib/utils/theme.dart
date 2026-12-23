@@ -17,6 +17,13 @@ const _colorScheme = ColorScheme.dark(
 TextStyle boldTitleStyle(TextStyle? style) =>
     GoogleFonts.quicksand(textStyle: style, fontWeight: fontWeightBoldTitle);
 
+/// A gold [FilledButton], for the few actions that should stand out from the
+/// rest of the menu.
+final coinButtonStyle = FilledButton.styleFrom(
+  backgroundColor: colorCoin,
+  foregroundColor: colorOnCoin,
+);
+
 ThemeData appTheme(BuildContext context) {
   return ThemeData(
     colorScheme: _colorScheme,

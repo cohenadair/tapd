@@ -224,6 +224,12 @@ abstract class Strings {
   /// **'Your purchase is waiting for approval. Your upgrade will apply the next time you open Tapd after it\'s approved.'**
   String get purchasePending;
 
+  /// No description provided for @menuRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get menuRate;
+
   /// No description provided for @menuFeedback.
   ///
   /// In en, this message translates to:

@@ -10,6 +10,7 @@ import 'package:mobile/pages/feedback_page.dart';
 import 'package:mobile/pages/settings_page.dart';
 import 'package:mobile/pages/target_appearance_page.dart';
 import 'package:mobile/widgets/ad_banner.dart';
+import 'package:mobile/widgets/audio_close_button.dart';
 import 'package:mobile/widgets/daily_reward_card.dart';
 import 'package:mobile/widgets/run_reward_card.dart';
 import 'package:mobile/widgets/remove_ads_card.dart';
@@ -58,9 +59,6 @@ void main() {
     when(managers.statsManager.currentHighScore).thenReturn(0);
     when(managers.statsManager.currentGamesPlayed).thenReturn(0);
     when(managers.statsManager.gamesPlayed).thenReturn(0);
-
-    when(managers.inAppReviewWrapper.isAvailable())
-        .thenAnswer((_) => Future.value(false));
 
     world = MockTapdWorld();
     when(world.play()).thenAnswer((_) {});
@@ -318,68 +316,68 @@ void main() {
     verify(world.shouldShowNewHighScore = false).called(1);
   });
 
-  testWidgets("App review is requested", (tester) async {
-    when(world.shouldShowNewHighScore).thenReturn(false);
-    when(world.score).thenReturn(50);
-
-    when(managers.inAppReviewWrapper.isAvailable())
-        .thenAnswer((_) => Future.value(true));
-    when(managers.inAppReviewWrapper.requestReview())
-        .thenAnswer((_) => Future.value());
-
-    when(managers.statsManager.gamesPlayed).thenReturn(30);
-
+  testWidgets("Finished game counts towards the review prompt", (tester) async {
     await pumpContext(tester, (context) => Menu.gameOver(game));
     await tester.pump();
-
-    verify(managers.inAppReviewWrapper.requestReview()).called(1);
+    verify(managers.appReviewManager.onQualifyingEventOccurred()).called(1);
   });
 
-  testWidgets("Review not shown when no games have been played",
+  testWidgets("Main menu doesn't count towards the review prompt",
       (tester) async {
-    when(world.shouldShowNewHighScore).thenReturn(false);
-    when(world.score).thenReturn(50);
-
-    when(managers.inAppReviewWrapper.isAvailable())
-        .thenAnswer((_) => Future.value(true));
-
-    when(managers.statsManager.gamesPlayed).thenReturn(0);
-
-    await pumpContext(tester, (context) => Menu.gameOver(game));
+    when(managers.statsManager.gamesPlayed).thenReturn(15);
+    await pumpContext(tester, (context) => Menu.main(game));
     await tester.pump();
-
-    verifyNever(managers.inAppReviewWrapper.requestReview());
+    verifyNever(managers.appReviewManager.onQualifyingEventOccurred());
   });
 
-  testWidgets("Not enough games have been played for app review",
+  testWidgets("Review prompt waits for the high score page to close",
       (tester) async {
-    when(world.shouldShowNewHighScore).thenReturn(false);
+    when(world.shouldShowNewHighScore).thenReturn(true);
     when(world.score).thenReturn(50);
+    when(managers.confettiWrapper.newConfettiController(
+      duration: anyNamed("duration"),
+    )).thenReturn(ConfettiController(duration: const Duration(seconds: 5)));
 
-    when(managers.inAppReviewWrapper.isAvailable())
-        .thenAnswer((_) => Future.value(true));
-
-    when(managers.statsManager.gamesPlayed).thenReturn(5);
-
+    // The confetti's endless animation doesn't allow pumpAndSettle.
     await pumpContext(tester, (context) => Menu.gameOver(game));
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    verifyNever(managers.appReviewManager.onQualifyingEventOccurred());
 
-    verifyNever(managers.inAppReviewWrapper.requestReview());
+    await tester.ensureVisible(find.text("Continue"));
+    await tester.tap(find.text("Continue"));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    verify(managers.appReviewManager.onQualifyingEventOccurred()).called(1);
   });
 
-  testWidgets("Over review threshold, but not mod == 0", (tester) async {
-    when(world.shouldShowNewHighScore).thenReturn(false);
-    when(world.score).thenReturn(50);
+  testWidgets("Rate button opens the store listing", (tester) async {
+    when(managers.inAppReviewWrapper.openStoreListing(
+      appStoreId: anyNamed("appStoreId"),
+    )).thenAnswer((_) => Future.value());
 
-    when(managers.inAppReviewWrapper.isAvailable())
-        .thenAnswer((_) => Future.value(true));
+    await pumpContext(tester, (context) => Menu.main(game));
+    await ensureVisibleAndSettle(tester, find.text("Rate"));
+    await tapAndSettle(tester, find.text("Rate"));
 
-    when(managers.statsManager.gamesPlayed).thenReturn(25);
+    verify(managers.inAppReviewWrapper.openStoreListing(
+      appStoreId: "123456789",
+    )).called(1);
+  });
+
+  testWidgets("Rate button shows an error after the feedback page was open",
+      (tester) async {
+    when(managers.inAppReviewWrapper.openStoreListing(
+      appStoreId: anyNamed("appStoreId"),
+    )).thenThrow(Exception("No store"));
 
     await pumpContext(tester, (context) => Menu.gameOver(game));
-    await tester.pump();
+    await ensureVisibleAndSettle(tester, find.text("Send Feedback"));
+    await tapAndSettle(tester, find.text("Send Feedback"));
+    await tapAndSettle(tester, find.byType(AudioCloseButton));
+    await tapAndSettle(tester, find.text("Rate"));
 
-    verifyNever(managers.inAppReviewWrapper.requestReview());
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets("Main menu offers the daily reward", (tester) async {

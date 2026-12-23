@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:adair_flutter_lib/managers/app_review_manager.dart';
 import 'package:adair_flutter_lib/managers/time_manager.dart';
 import 'package:adair_flutter_lib/utils/page.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
@@ -58,6 +59,10 @@ class _TapdCapture implements CaptureApp, VideoCaptureApp {
 
   static const _frame = Duration(milliseconds: 16);
 
+  /// More games than a run ever plays, so the review prompt never covers a
+  /// capture.
+  static const _reviewThreshold = 1000000;
+
   /// How many frames the bot waits for a paused game before giving up.
   static const _maxPausedFrames = 180;
 
@@ -101,7 +106,9 @@ class _TapdCapture implements CaptureApp, VideoCaptureApp {
 
   @override
   Future<void> launch(WidgetTester tester, String locale) async {
-    // Like main(), without crash reporting, ads, purchases, and sound.
+    // Like main(), without crash reporting, ads, purchases, sound, and the
+    // review prompt.
+    AppReviewManager.get.configure(eventThreshold: _reviewThreshold);
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );

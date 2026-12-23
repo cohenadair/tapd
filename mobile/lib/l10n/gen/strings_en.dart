@@ -82,6 +82,9 @@ class StringsEn extends Strings {
       'Your purchase is waiting for approval. Your upgrade will apply the next time you open Tapd after it\'s approved.';
 
   @override
+  String get menuRate => 'Rate';
+
+  @override
   String get menuFeedback => 'Send Feedback';
 
   @override
