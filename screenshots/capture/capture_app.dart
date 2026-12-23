@@ -12,6 +12,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:adair_flutter_lib/managers/time_manager.dart';
+import 'package:adair_flutter_lib/utils/page.dart';
 import 'package:adair_flutter_lib/wrappers/analytics_wrapper.dart';
 import 'package:adair_flutter_lib/wrappers/purchases_wrapper.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -38,7 +39,6 @@ import 'package:mobile/tapd_world.dart';
 import 'package:mobile/target_palette.dart';
 import 'package:mobile/target_type.dart';
 import 'package:mobile/utils/overlay_utils.dart';
-import 'package:mobile/utils/page_utils.dart';
 import 'package:mobile/widgets/scroll_scaffold.dart';
 import 'package:mobile/wrappers/audio_pool_wrapper.dart';
 import 'package:mobile/wrappers/banner_ad_wrapper.dart';

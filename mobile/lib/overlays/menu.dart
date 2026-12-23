@@ -1,5 +1,6 @@
 import 'package:adair_flutter_lib/res/dimen.dart';
 import 'package:adair_flutter_lib/res/style.dart';
+import 'package:adair_flutter_lib/utils/page.dart';
 import 'package:adair_flutter_lib/wrappers/in_app_review_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/l10n/gen/strings.dart';
@@ -24,7 +25,6 @@ import '../managers/audio_manager.dart';
 import '../managers/daily_reward_manager.dart';
 import '../managers/stats_manager.dart';
 import '../pages/feedback_page.dart';
-import '../utils/page_utils.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/localized_material_app.dart';
 import '../widgets/scroll_scaffold.dart';
