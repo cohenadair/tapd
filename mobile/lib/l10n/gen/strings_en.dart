@@ -9,13 +9,6 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get error => 'Error';
-
-  @override
-  String get errorNetwork =>
-      'No internet connection. Please check your connection and try again.';
-
-  @override
   String get ok => 'Ok';
 
   @override

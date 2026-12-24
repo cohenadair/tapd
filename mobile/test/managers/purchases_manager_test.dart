@@ -410,15 +410,6 @@ void main() {
     verifyNever(exception.message);
   });
 
-  test("userId returns original app user ID", () async {
-    final info = customerInfo(hasRemovedAds: false);
-    when(info.originalAppUserId).thenReturn("user-id");
-    when(managers.purchasesWrapper.getCustomerInfo())
-        .thenAnswer((_) => Future.value(info));
-
-    expect(await PurchasesManager.get.userId(), "user-id");
-  });
-
   test("checkDeveloperAccess is true if granted", () async {
     stubDeveloperAccess();
     expect(await PurchasesManager.get.checkDeveloperAccess(), true);

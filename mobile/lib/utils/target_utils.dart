@@ -22,9 +22,6 @@ double targetDiameterForRect(Rect rect) {
   return rect.width / PreferenceManager.get.difficulty.targetsPerRow.toDouble();
 }
 
-double targetRadiusForSize(Vector2 size) =>
-    targetDiameterForRect(targetBoardSize(size).toRect()) / 2;
-
 Vector2 targetBoardSize(Vector2 gameSize) {
   var targetSize = targetDiameterForRect(gameSize.toRect());
   // Rounding removes all fractional spacing between targets.

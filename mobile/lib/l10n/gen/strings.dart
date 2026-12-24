@@ -98,18 +98,6 @@ abstract class Strings {
     Locale('en', 'GB')
   ];
 
-  /// No description provided for @error.
-  ///
-  /// In en, this message translates to:
-  /// **'Error'**
-  String get error;
-
-  /// No description provided for @errorNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'No internet connection. Please check your connection and try again.'**
-  String get errorNetwork;
-
   /// No description provided for @ok.
   ///
   /// In en, this message translates to:

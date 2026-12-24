@@ -50,24 +50,6 @@ void main() {
         .thenAnswer((_) => Future.value(false));
   });
 
-  testWidgets("showErrorDialog", (tester) async {
-    var context = await pumpContext(tester, (_) => Menu.main(game));
-    var wasCalled = false;
-
-    showErrorDialog(
-      context,
-      "Test error message",
-      onDismissed: () => wasCalled = true,
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text("Test error message"), findsOneWidget);
-
-    await tapAndSettle(tester, find.text("Ok"));
-    expect(find.text("Test error message"), findsNothing);
-    expect(wasCalled, isTrue);
-  });
-
   testWidgets("showContinueDialog", (tester) async {
     var context = await pumpContext(tester, (_) => Menu.main(game));
     var wasCalled = false;

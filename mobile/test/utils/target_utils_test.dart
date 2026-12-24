@@ -24,16 +24,6 @@ void main() {
     expect(targetDiameterForRect(const Rect.fromLTRB(0, 0, 100, 100)), 25);
   });
 
-  testWidgets("targetRadiusForSize returns the correct radius", (tester) async {
-    var managers = StubbedManagers();
-    when(managers.preferenceManager.difficulty).thenReturn(Difficulty.normal);
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(100, 100);
-
-    await pumpContext(tester, (_) => Container());
-    expect(targetRadiusForSize(Vector2(100, 100)), 12.5);
-  });
-
   test("targetBoardSize returns the correct size", () {
     expect(targetBoardSize(Vector2(100, 1000)), Vector2(100, 1750));
   });

@@ -15,9 +15,6 @@ void showErrorSnackBar(BuildContext context, String errorMessage) {
   ));
 }
 
-void showNetworkErrorSnackBar(BuildContext context) =>
-    showErrorSnackBar(context, Strings.of(context).errorNetwork);
-
 void showInfoDialog(
   BuildContext context,
   String title,
@@ -29,23 +26,6 @@ void showInfoDialog(
     builder: (context) => AlertDialog(
       title: Text(title),
       content: Text(message),
-      actions: <Widget>[
-        _buildOkButton(context, onDismissed: onDismissed),
-      ],
-    ),
-  );
-}
-
-void showErrorDialog(
-  BuildContext context,
-  String errorMessage, {
-  VoidCallback? onDismissed,
-}) {
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(Strings.of(context).error),
-      content: Text(errorMessage),
       actions: <Widget>[
         _buildOkButton(context, onDismissed: onDismissed),
       ],

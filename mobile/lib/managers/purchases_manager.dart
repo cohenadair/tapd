@@ -209,9 +209,6 @@ class PurchasesManager {
         : RestorePurchasesResult.none;
   }
 
-  Future<String> userId() async =>
-      (await PurchasesWrapper.get.getCustomerInfo()).originalAppUserId;
-
   Future<RemoveAdsResult> _purchaseErrorResult(PlatformException e) async {
     switch (PurchasesErrorHelper.getErrorCode(e)) {
       case PurchasesErrorCode.productAlreadyPurchasedError:
