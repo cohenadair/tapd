@@ -34,9 +34,11 @@ class DailyRewardManager {
   static const maxStreakDay = 7;
 
   /// Emits whenever a reward is claimed, or how often there's one changes.
+  /// Uses the claim's timestamp because the streak can stay the same, such as
+  /// at [maxStreakDay], and unchanged preferences don't notify.
   /// Filtered once, so rebuilding a listener doesn't resubscribe it.
   late final Stream<String> stream = PreferenceManager.get.stream.where((key) =>
-      key == PreferenceManager.keyDailyRewardStreak ||
+      key == PreferenceManager.keyDailyRewardTimestamp ||
       key == PreferenceManager.keyRewardIntervalMinutes);
 
   /// True if today's reward hasn't been claimed.
@@ -87,9 +89,10 @@ class DailyRewardManager {
     var coins = coinsForStreakDay(day) * multiplier;
     CoinsManager.get.earn(coins);
     PreferenceManager.get.dailyRewardDay = _today;
+    PreferenceManager.get.dailyRewardStreak = day;
+    // Last, because it notifies [stream].
     PreferenceManager.get.dailyRewardTimestamp =
         TimeManager.get.currentTimestamp;
-    PreferenceManager.get.dailyRewardStreak = day;
     AnalyticsWrapper.get.logEvent(
       name: "daily_reward_claimed",
       parameters: {"streak_day": day, "multiplier": multiplier},

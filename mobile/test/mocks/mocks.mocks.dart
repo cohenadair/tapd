@@ -105,7 +105,7 @@ import 'package:purchases_flutter/models/verification_result.dart' as _i66;
 import 'package:purchases_flutter/object_wrappers.dart' as _i24;
 import 'package:purchases_flutter/purchases_flutter.dart' as _i89;
 import 'package:share_plus/share_plus.dart' as _i2;
-import 'package:shared_preferences/shared_preferences.dart' as _i91;
+import 'package:shared_preferences/src/shared_preferences_legacy.dart' as _i91;
 import 'package:timezone/timezone.dart' as _i34;
 import 'package:url_launcher/url_launcher.dart' as _i95;
 
@@ -7689,12 +7689,6 @@ class MockPreferenceManager extends _i1.Mock implements _i82.PreferenceManager {
   }
 
   @override
-  _i8.Stream<String> get stream => (super.noSuchMethod(
-        Invocation.getter(#stream),
-        returnValue: _i8.Stream<String>.empty(),
-      ) as _i8.Stream<String>);
-
-  @override
   _i31.Difficulty get difficulty => (super.noSuchMethod(
         Invocation.getter(#difficulty),
         returnValue: _i31.Difficulty.veryEasy,
@@ -7912,6 +7906,18 @@ class MockPreferenceManager extends _i1.Mock implements _i82.PreferenceManager {
       );
 
   @override
+  Map<String, dynamic> get preferences => (super.noSuchMethod(
+        Invocation.getter(#preferences),
+        returnValue: <String, dynamic>{},
+      ) as Map<String, dynamic>);
+
+  @override
+  _i8.Stream<String> get stream => (super.noSuchMethod(
+        Invocation.getter(#stream),
+        returnValue: _i8.Stream<String>.empty(),
+      ) as _i8.Stream<String>);
+
+  @override
   _i8.Future<void> init() => (super.noSuchMethod(
         Invocation.method(
           #init,
@@ -7997,6 +8003,105 @@ class MockPreferenceManager extends _i1.Mock implements _i82.PreferenceManager {
         ),
         returnValueForMissingStub: null,
       );
+
+  @override
+  void notify(String? key) => super.noSuchMethod(
+        Invocation.method(
+          #notify,
+          [key],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  _i8.Future<Map<String, dynamic>> load() => (super.noSuchMethod(
+        Invocation.method(
+          #load,
+          [],
+        ),
+        returnValue:
+            _i8.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i8.Future<Map<String, dynamic>>);
+
+  @override
+  _i8.Future<void> save(
+    String? key,
+    dynamic value,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #save,
+          [
+            key,
+            value,
+          ],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+
+  @override
+  _i8.Future<void> delete(String? key) => (super.noSuchMethod(
+        Invocation.method(
+          #delete,
+          [key],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+
+  @override
+  _i8.Future<void> put(
+    String? key,
+    dynamic value,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #put,
+          [
+            key,
+            value,
+          ],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+
+  @override
+  _i8.Future<void> putLocal(
+    String? key,
+    dynamic value,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #putLocal,
+          [
+            key,
+            value,
+          ],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+
+  @override
+  List<String> stringList(String? key) => (super.noSuchMethod(
+        Invocation.method(
+          #stringList,
+          [key],
+        ),
+        returnValue: <String>[],
+      ) as List<String>);
+
+  @override
+  _i8.Future<void> onSignOut() => (super.noSuchMethod(
+        Invocation.method(
+          #onSignOut,
+          [],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
 }
 
 /// A class which mocks [PropertiesManager].

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/managers/daily_reward_manager.dart';
+import 'package:mobile/managers/preference_manager.dart';
 import 'package:mockito/mockito.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart';
 
 import '../test_utils/stubbed_managers.dart';
@@ -115,9 +117,9 @@ void main() {
 
   test("stream only emits claims", () async {
     when(managers.preferenceManager.stream).thenAnswer(
-        (_) => Stream.fromIterable(["coins", "daily_reward_streak"]));
-    expect(
-        await DailyRewardManager.get.stream.toList(), ["daily_reward_streak"]);
+        (_) => Stream.fromIterable(["coins", "daily_reward_timestamp"]));
+    expect(await DailyRewardManager.get.stream.toList(),
+        ["daily_reward_timestamp"]);
   });
 
   test("Interval reward is available if never claimed", () {
@@ -154,5 +156,27 @@ void main() {
 
   test("There's no next interval timestamp for daily rewards", () {
     expect(DailyRewardManager.get.nextIntervalRewardTimestamp, isNull);
+  });
+
+  test("stream emits once per claim when the streak stays the same", () async {
+    SharedPreferences.setMockInitialValues({
+      "daily_reward_day": today - 1,
+      "daily_reward_streak": DailyRewardManager.maxStreakDay,
+      "daily_reward_timestamp": 1000,
+    });
+    PreferenceManager.suicide();
+    await PreferenceManager.get.init();
+    when(managers.purchasesManager.hasRemovedAds).thenReturn(false);
+    when(managers.timeManager.currentTimestamp).thenReturn(2000);
+
+    var events = 0;
+    var sub = DailyRewardManager.get.stream.listen((_) => events++);
+    expect(DailyRewardManager.get.claim(), greaterThan(0));
+    await Future.delayed(Duration.zero);
+
+    expect(events, 1);
+    expect(DailyRewardManager.get.isAvailable, isFalse);
+    expect(DailyRewardManager.get.streakDay, DailyRewardManager.maxStreakDay);
+    await sub.cancel();
   });
 }

@@ -508,4 +508,78 @@ void main() {
     // Kept for when the player goes back to a difficulty that allows it.
     expect(PreferenceManager.get.colorIndex, 2);
   });
+
+  test("Defaults are used when nothing is saved", () async {
+    await stubValues({});
+    var prefs = PreferenceManager.get;
+    expect(prefs.isSoundOn, isTrue);
+    expect(prefs.isMusicOn, isTrue);
+    expect(prefs.isFpsOn, isFalse);
+    expect(prefs.didOnboard, isFalse);
+    expect(prefs.isDailyRewardRemindersOn, isNull);
+    expect(prefs.userName, isNull);
+    expect(prefs.userEmail, isNull);
+  });
+
+  test("Values saved by earlier versions are loaded", () async {
+    await stubValues({
+      "is_sound_on": false,
+      "is_music_on": false,
+      "preferenceKeyDeveloperFpsOn": true,
+      "did_onboard_user": true,
+      "daily_reward_reminders_on": true,
+      "user_name": "Name",
+      "user_email": "a@b.com",
+      "coins": 30,
+      "difficulty_stats": "{\"1\":{\"difficultyIndex\":1,"
+          "\"highScore\":5,\"gamesPlayed\":6}}",
+    });
+    var prefs = PreferenceManager.get;
+    expect(prefs.isSoundOn, isFalse);
+    expect(prefs.isMusicOn, isFalse);
+    expect(prefs.isFpsOn, isTrue);
+    expect(prefs.didOnboard, isTrue);
+    expect(prefs.isDailyRewardRemindersOn, isTrue);
+    expect(prefs.userName, "Name");
+    expect(prefs.userEmail, "a@b.com");
+    expect(prefs.coins, 30);
+    expect(prefs.difficultyStats[1]!.highScore, 5);
+  });
+
+  test("Changes are saved to storage and notify with their key", () async {
+    await stubValues({"color_index": 1});
+    var keys = <String>[];
+    var sub = PreferenceManager.get.stream.listen(keys.add);
+
+    PreferenceManager.get.coins = 40;
+    PreferenceManager.get.isSoundOn = false;
+    PreferenceManager.get
+        .setUnlockedIndexes(PreferenceManager.keyUnlockedPalettes, {3, 4});
+    PreferenceManager.get.colorIndex = null;
+    PreferenceManager.get.setCustomColor(0, const Color(0xFF123456));
+    await Future.delayed(Duration.zero);
+
+    var stored = await SharedPreferences.getInstance();
+    expect(stored.getInt("coins"), 40);
+    expect(stored.getBool("is_sound_on"), isFalse);
+    expect(stored.getStringList("unlocked_palettes"), ["3", "4"]);
+    expect(stored.containsKey("color_index"), isFalse);
+    expect(stored.getInt("target_palette"), TargetPalette.custom.index);
+    expect(stored.getStringList("custom_colors")!.first,
+        const Color(0xFF123456).toARGB32().toString());
+    expect(keys, [
+      "coins",
+      "is_sound_on",
+      "unlocked_palettes",
+      "color_index",
+      "target_palette",
+    ]);
+    await sub.cancel();
+  });
+
+  test("Declining reward reminders is saved", () async {
+    await stubValues({});
+    PreferenceManager.get.isDailyRewardRemindersOn = false;
+    expect(PreferenceManager.get.isDailyRewardRemindersOn, isFalse);
+  });
 }

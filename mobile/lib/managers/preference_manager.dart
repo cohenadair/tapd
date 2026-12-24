@@ -1,15 +1,14 @@
-import 'dart:async';
 import 'dart:convert';
 
+import 'package:adair_flutter_lib/managers/shared_preference_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/difficulty.dart';
 import 'package:mobile/target_palette.dart';
 import 'package:mobile/target_skin.dart';
 import 'package:mobile/target_type.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class PreferenceManager {
+class PreferenceManager extends SharedPreferenceManager {
   static var _instance = PreferenceManager._();
 
   static PreferenceManager get get => _instance;
@@ -52,43 +51,32 @@ class PreferenceManager {
   /// removed, and can be deleted once enough releases have shipped.
   static const _legacyKeyLives = "lives";
 
-  late final SharedPreferences _prefs;
-
   /// Cached [targetColors]; null until read, and after it changes.
   List<Color>? _targetColors;
 
   /// Cached [targetSkin]; null until read, and after it changes.
   TargetSkin? _targetSkin;
 
-  final _controller = StreamController<String>.broadcast();
-
-  Stream<String> get stream => _controller.stream;
-
+  @override
   Future<void> init() async {
-    _prefs = await SharedPreferences.getInstance();
-    await _prefs.remove(_legacyKeyLives);
+    await super.init();
+    await putLocal(_legacyKeyLives, null);
   }
 
-  Difficulty get difficulty => Difficulty
-      .values[_prefs.getInt(keyDifficulty) ?? Difficulty.normal.index];
+  Difficulty get difficulty =>
+      Difficulty.values[preferences[keyDifficulty] ?? Difficulty.normal.index];
 
-  set difficulty(Difficulty value) => _setInt(keyDifficulty, value.index);
+  set difficulty(Difficulty value) => put(keyDifficulty, value.index);
 
   /// The chosen target, which is kept whatever the difficulty, but only
   /// used in a difficulty that allows one. See [fixedColorIndex].
-  int? get colorIndex => _prefs.getInt(keyColorIndex);
+  int? get colorIndex => preferences[keyColorIndex];
 
   /// The chosen target, if the player's difficulty allows one; otherwise
   /// null, meaning targets are random.
   int? get fixedColorIndex => difficulty.canChooseColor ? colorIndex : null;
 
-  set colorIndex(int? value) {
-    if (value == null) {
-      _remove(keyColorIndex);
-    } else {
-      _setInt(keyColorIndex, value);
-    }
-  }
+  set colorIndex(int? value) => put(keyColorIndex, value);
 
   TargetPalette get targetPalette => _enumValue(
       keyTargetPalette, TargetPalette.values, TargetPalette.standard);
@@ -96,8 +84,8 @@ class PreferenceManager {
   /// The player's custom target colors, or null if they haven't made any, or
   /// the stored colors are invalid.
   List<Color>? get customColors {
-    var values = _prefs.getStringList(keyCustomColors);
-    if (values == null || values.length != TargetPalette.colorCount) {
+    var values = stringList(keyCustomColors);
+    if (values.length != TargetPalette.colorCount) {
       return null;
     }
 
@@ -130,7 +118,7 @@ class PreferenceManager {
     if (palette == TargetPalette.custom && customColors == null) {
       _setTargetAppearance(palette, colorsFor(palette));
     } else {
-      _setInt(keyTargetPalette, palette.index);
+      put(keyTargetPalette, palette.index);
     }
   }
 
@@ -160,8 +148,8 @@ class PreferenceManager {
   /// Goes back to colored targets in the standard palette, and forgets any
   /// custom colors.
   void resetTargetAppearance() {
-    // Not [_remove]: [_setTargetAppearance] notifies once for both.
-    _prefs.remove(keyTargetType);
+    // Not [put]: [_setTargetAppearance] notifies once for both.
+    putLocal(keyTargetType, null);
     _setTargetAppearance(TargetPalette.standard, null);
   }
 
@@ -173,7 +161,7 @@ class PreferenceManager {
     if (value == targetType) {
       return;
     }
-    _setInt(keyTargetType, value.index);
+    put(keyTargetType, value.index);
   }
 
   /// Draws targets the way the player has chosen. Cached, like
@@ -184,21 +172,21 @@ class PreferenceManager {
   static bool isTargetAppearanceKey(String key) =>
       key == keyTargetPalette || key == keyCustomColors || key == keyTargetType;
 
-  String? get userName => _prefs.getString(keyUserName);
+  String? get userName => preferences[keyUserName];
 
-  String? get userEmail => _prefs.getString(keyUserEmail);
+  String? get userEmail => preferences[keyUserEmail];
 
-  bool get isSoundOn => _prefs.getBool(keySoundOn) ?? true;
+  bool get isSoundOn => preferences[keySoundOn] ?? true;
 
-  set isSoundOn(bool value) => _setBool(keySoundOn, value);
+  set isSoundOn(bool value) => put(keySoundOn, value);
 
-  bool get isMusicOn => _prefs.getBool(keyMusicOn) ?? true;
+  bool get isMusicOn => preferences[keyMusicOn] ?? true;
 
-  set isMusicOn(bool value) => _setBool(keyMusicOn, value);
+  set isMusicOn(bool value) => put(keyMusicOn, value);
 
-  bool get isFpsOn => _prefs.getBool(keyFpsOn) ?? false;
+  bool get isFpsOn => preferences[keyFpsOn] ?? false;
 
-  set isFpsOn(bool value) => _setBool(keyFpsOn, value);
+  set isFpsOn(bool value) => put(keyFpsOn, value);
 
   Map<int, DifficultyStats> get difficultyStats =>
       _jsonMap(keyDifficultyStats).map((key, value) =>
@@ -209,100 +197,65 @@ class PreferenceManager {
       value.map((key, stats) => MapEntry(key.toString(), stats.toJson())));
 
   /// The player's coin balance.
-  int get coins => _prefs.getInt(keyCoins) ?? 0;
+  int get coins => preferences[keyCoins] ?? 0;
 
-  set coins(int value) => _setInt(keyCoins, value);
+  set coins(int value) => put(keyCoins, value);
 
   /// The indexes of the values the player has unlocked with coins, stored
   /// under [key], such as [keyUnlockedPalettes]. Free values are never
   /// stored.
   Set<int> unlockedIndexes(String key) =>
-      (_prefs.getStringList(key) ?? []).map(int.tryParse).nonNulls.toSet();
+      stringList(key).map(int.tryParse).nonNulls.toSet();
 
   void setUnlockedIndexes(String key, Set<int> value) =>
-      _setStringList(key, value.map((e) => e.toString()).toList());
+      put(key, value.map((e) => e.toString()).toList());
 
   /// The day, counted from the Unix epoch, the daily reward was last claimed,
   /// or null if it never has been.
-  int? get dailyRewardDay => _prefs.getInt(keyDailyRewardDay);
+  int? get dailyRewardDay => preferences[keyDailyRewardDay];
 
-  set dailyRewardDay(int? value) {
-    if (value == null) {
-      _remove(keyDailyRewardDay);
-    } else {
-      _setInt(keyDailyRewardDay, value);
-    }
-  }
+  set dailyRewardDay(int? value) => put(keyDailyRewardDay, value);
 
   /// When the daily reward was last claimed, in milliseconds since the Unix
   /// epoch, or null if it hasn't been since this was first stored.
-  int? get dailyRewardTimestamp => _prefs.getInt(keyDailyRewardTimestamp);
+  int? get dailyRewardTimestamp => preferences[keyDailyRewardTimestamp];
 
-  set dailyRewardTimestamp(int? value) {
-    if (value == null) {
-      _remove(keyDailyRewardTimestamp);
-    } else {
-      _setInt(keyDailyRewardTimestamp, value);
-    }
-  }
+  set dailyRewardTimestamp(int? value) => put(keyDailyRewardTimestamp, value);
 
   /// A developer's replacement for the day between daily rewards, in minutes;
   /// null to keep them daily.
-  int? get rewardIntervalMinutes => _prefs.getInt(keyRewardIntervalMinutes);
+  int? get rewardIntervalMinutes => preferences[keyRewardIntervalMinutes];
 
-  set rewardIntervalMinutes(int? value) {
-    if (value == null) {
-      _remove(keyRewardIntervalMinutes);
-    } else {
-      _setInt(keyRewardIntervalMinutes, value);
-    }
-  }
+  set rewardIntervalMinutes(int? value) => put(keyRewardIntervalMinutes, value);
 
   /// A developer's multiplier for the points each correct target tap earns;
   /// 1 for the normal score.
-  int get scoreMultiplier => _prefs.getInt(keyScoreMultiplier) ?? 1;
+  int get scoreMultiplier => preferences[keyScoreMultiplier] ?? 1;
 
-  set scoreMultiplier(int value) => _setInt(keyScoreMultiplier, value);
+  set scoreMultiplier(int value) => put(keyScoreMultiplier, value);
 
   /// The day of the streak the last claimed daily reward was for.
-  int get dailyRewardStreak => _prefs.getInt(keyDailyRewardStreak) ?? 0;
+  int get dailyRewardStreak => preferences[keyDailyRewardStreak] ?? 0;
 
-  set dailyRewardStreak(int value) => _setInt(keyDailyRewardStreak, value);
+  set dailyRewardStreak(int value) => put(keyDailyRewardStreak, value);
 
   /// Whether the player is reminded when their next daily reward is ready;
   /// null if they haven't been asked.
-  bool? get isDailyRewardRemindersOn =>
-      _prefs.getBool(keyDailyRewardRemindersOn);
+  bool? get isDailyRewardRemindersOn => preferences[keyDailyRewardRemindersOn];
 
   set isDailyRewardRemindersOn(bool? value) =>
-      _setBool(keyDailyRewardRemindersOn, value ?? false);
+      put(keyDailyRewardRemindersOn, value ?? false);
 
-  bool get didOnboard => _prefs.getBool(keyDidOnboard) ?? false;
+  bool get didOnboard => preferences[keyDidOnboard] ?? false;
 
-  set didOnboard(bool value) => _setBool(keyDidOnboard, value);
-
-  void _setInt(String key, int value) {
-    _prefs.setInt(key, value);
-    _notify(key);
-  }
-
-  void _setBool(String key, bool value) {
-    _prefs.setBool(key, value);
-    _notify(key);
-  }
-
-  void _setStringList(String key, List<String> value) {
-    _prefs.setStringList(key, value);
-    _notify(key);
-  }
+  set didOnboard(bool value) => put(keyDidOnboard, value);
 
   void _setJsonMap(String key, Map<String, Map<String, dynamic>> json) {
-    _prefs.setString(key, jsonEncode(json));
-    _notify(key);
+    put(key, jsonEncode(json));
   }
 
   Map<String, Map<String, dynamic>> _jsonMap(String key) {
-    return (jsonDecode(_prefs.getString(key) ?? "{}") as Map<String, dynamic>)
+    return (jsonDecode(preferences[key] ?? "{}") as Map<String, dynamic>)
         .map((key, value) => MapEntry(key, value as Map<String, dynamic>));
   }
 
@@ -310,35 +263,28 @@ class PreferenceManager {
   /// as one saved by a newer version, falls back to [fallback] rather than
   /// crashing the game.
   T _enumValue<T extends Enum>(String key, List<T> values, T fallback) {
-    var index = _prefs.getInt(key);
+    int? index = preferences[key];
     return index == null || index < 0 || index >= values.length
         ? fallback
         : values[index];
   }
 
-  void _remove(String key) {
-    _prefs.remove(key);
-    _notify(key);
-  }
-
   /// Writes the palette and custom colors together, notifying listeners once,
   /// so they never see one changed without the other.
   void _setTargetAppearance(TargetPalette palette, List<Color>? colors) {
-    if (colors == null) {
-      _prefs.remove(keyCustomColors);
-    } else {
-      _prefs.setStringList(
-          keyCustomColors, colors.map((e) => e.toARGB32().toString()).toList());
-    }
-    _prefs.setInt(keyTargetPalette, palette.index);
-    _notify(keyTargetPalette);
+    putLocal(
+        keyCustomColors, colors?.map((e) => e.toARGB32().toString()).toList());
+    putLocal(keyTargetPalette, palette.index);
+    notify(keyTargetPalette);
   }
 
-  void _notify(String key) {
+  @override
+  @protected
+  void notify(String key) {
     if (isTargetAppearanceKey(key)) {
       _targetColors = null;
       _targetSkin = null;
     }
-    _controller.add(key);
+    super.notify(key);
   }
 }
