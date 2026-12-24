@@ -280,7 +280,7 @@ packages:
     source: hosted
     version: "4.10.0"
   collection:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: collection
       sha256: "2f5709ae4d3d59dd8f7cd309b4e023046b57d8a6c82130785d2b0e5868084e76"
@@ -713,7 +713,7 @@ packages:
     source: sdk
     version: "0.0.0"
   frontend_server_client:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: frontend_server_client
       sha256: f64a0333a82f30b0cca061bc3d143813a486dc086b574bfb233b7c1372427694
@@ -798,7 +798,7 @@ packages:
     source: hosted
     version: "4.10.1"
   in_app_review:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: in_app_review
       sha256: "364db0c160b37fe7fad9cdaa18f968473924b17368869010af902760421b6bf8"
@@ -1187,7 +1187,7 @@ packages:
     source: hosted
     version: "10.13.1"
   quiver:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: quiver
       sha256: ea0b925899e64ecdfbf9c7becb60d5b50e706ade44a85b2363be2a22d88117d2
@@ -1415,7 +1415,7 @@ packages:
     source: hosted
     version: "1.2.1"
   test:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: test
       sha256: de5d145b0afff7921e5e788a880f52d7e5f3ae24068a202f6fd3b58e4ba26323
