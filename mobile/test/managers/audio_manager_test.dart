@@ -399,6 +399,116 @@ void main() {
     verify(menuPlayer.resume()).called(1);
   });
 
+  /// Makes the next [count] loads of the correct hit sound fail.
+  void failCorrectHitLoads(int count) {
+    var failures = count;
+    when(managers.audioPoolWrapper.create(
+      source: argThat(
+        predicate<AssetSource>((source) => source.path == "target-correct.mp3"),
+        named: "source",
+      ),
+      minPlayers: anyNamed("minPlayers"),
+      maxPlayers: anyNamed("maxPlayers"),
+      playerMode: anyNamed("playerMode"),
+      audioCache: anyNamed("audioCache"),
+      audioContext: anyNamed("audioContext"),
+    )).thenAnswer((_) => failures-- > 0
+        ? Future.error(Exception("No players"))
+        : Future.value(targetCorrectPool));
+  }
+
+  /// Fails the first [failures] session activations.
+  void failActivations(int failures) {
+    when(managers.ioWrapper.isIOS).thenReturn(true);
+    when(managers.audioSessionWrapper.activate()).thenAnswer((_) =>
+        failures-- > 0 ? Future.error(Exception("Busy")) : Future.value());
+  }
+
+  testWidgets("A failed session activation is retried and restarts music",
+      (tester) async {
+    failActivations(1);
+    await AudioManager.get.init();
+    await AudioManager.get.playMenuBackground();
+    clearInteractions(menuPlayer);
+    clearInteractions(managers.audioSessionWrapper);
+
+    await tester.pump(const Duration(seconds: 1));
+    verify(managers.audioSessionWrapper.activate()).called(1);
+    verify(menuPlayer.resume()).called(1);
+
+    // No more retries after one succeeds.
+    await tester.pump(const Duration(minutes: 1));
+    verifyNever(managers.audioSessionWrapper.activate());
+  });
+
+  testWidgets("Retrying the session leaves paused music paused",
+      (tester) async {
+    failActivations(1);
+    await AudioManager.get.init();
+    clearInteractions(menuPlayer);
+    clearInteractions(gamePlayer);
+
+    await tester.pump(const Duration(seconds: 1));
+    verify(managers.audioSessionWrapper.activate()).called(2);
+    verifyNoMusicCalls();
+  });
+
+  testWidgets("Session activation stops retrying after the last delay",
+      (tester) async {
+    failActivations(100);
+    await AudioManager.get.init();
+    await tester.pump(const Duration(minutes: 1));
+    verify(managers.audioSessionWrapper.activate()).called(4);
+  });
+
+  testWidgets("Session isn't retried if music and sound are turned off",
+      (tester) async {
+    failActivations(1);
+    await AudioManager.get.init();
+    when(managers.preferenceManager.isMusicOn).thenReturn(false);
+    when(managers.preferenceManager.isSoundOn).thenReturn(false);
+
+    await tester.pump(const Duration(minutes: 1));
+    verify(managers.audioSessionWrapper.activate()).called(1);
+  });
+
+  testWidgets("Resuming the app replaces a pending session retry",
+      (tester) async {
+    failActivations(1);
+    await AudioManager.get.init();
+    var onResume = verify(managers.appLifecycleWrapper
+            .listen(onResume: captureAnyNamed("onResume")))
+        .captured
+        .single as void Function();
+    onResume();
+
+    await tester.pump(const Duration(minutes: 1));
+    verify(managers.audioSessionWrapper.activate()).called(2);
+  });
+
+  testWidgets("Backgrounding the app cancels a session retry", (tester) async {
+    var controller = StreamController<FGBGType>.broadcast();
+    when(managers.fgbgWrapper.stream).thenAnswer((_) => controller.stream);
+    failActivations(1);
+    await AudioManager.get.init();
+    controller.add(FGBGType.background);
+
+    await tester.pump(const Duration(minutes: 1));
+    verify(managers.audioSessionWrapper.activate()).called(1);
+  });
+
+  testWidgets(
+      "Sounds that failed to load are loaded when a session retry works",
+      (tester) async {
+    failActivations(1);
+    failCorrectHitLoads(1);
+    await AudioManager.get.init();
+    clearInteractions(managers.audioPoolWrapper);
+
+    await tester.pump(const Duration(seconds: 1));
+    verifySoundPoolCreated("target-correct.mp3", 3);
+  });
+
   for (var key in [
     PreferenceManager.keyMusicOn,
     PreferenceManager.keySoundOn
@@ -742,24 +852,6 @@ void main() {
     verifyNever(targetIncorrectPool.dispose());
     verifySoundPoolCreated("target-incorrect.mp3", 1);
   });
-
-  /// Makes the next [count] loads of the correct hit sound fail.
-  void failCorrectHitLoads(int count) {
-    var failures = count;
-    when(managers.audioPoolWrapper.create(
-      source: argThat(
-        predicate<AssetSource>((source) => source.path == "target-correct.mp3"),
-        named: "source",
-      ),
-      minPlayers: anyNamed("minPlayers"),
-      maxPlayers: anyNamed("maxPlayers"),
-      playerMode: anyNamed("playerMode"),
-      audioCache: anyNamed("audioCache"),
-      audioContext: anyNamed("audioContext"),
-    )).thenAnswer((_) => failures-- > 0
-        ? Future.error(Exception("No players"))
-        : Future.value(targetCorrectPool));
-  }
 
   test("A sound that failed to load is tried again when played", () async {
     failCorrectHitLoads(1);

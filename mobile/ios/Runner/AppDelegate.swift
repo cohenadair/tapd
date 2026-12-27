@@ -44,9 +44,12 @@ import UserNotifications
           try session.setActive(true)
           result(nil)
         } catch {
+          // The description alone, such as "Session activation failed", doesn't
+          // say why it failed.
           result(
             FlutterError(
-              code: "AudioSessionError", message: error.localizedDescription, details: nil))
+              code: "AudioSessionError", message: error.localizedDescription,
+              details: (error as NSError).code))
         }
       }
   }
