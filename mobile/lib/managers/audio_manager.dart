@@ -109,6 +109,14 @@ class AudioManager {
   /// are playing at once.
   static const _longRapidSoundEffectPlayers = 5;
 
+  /// How long to wait before each retry of a failed session activation. iOS can
+  /// briefly refuse one, such as while its audio service restarts.
+  static const _sessionRetryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
+
   /// On Android, every player requests audio focus by default, and a music
   /// player that loses focus is paused. Sound effects must not request focus,
   /// otherwise the first one played stops the background music.
@@ -143,6 +151,9 @@ class AudioManager {
   /// resumed in the foreground if it was, so a paused game stays silent.
   var _wasMusicPlayingWhenBackgrounded = false;
 
+  /// The next retry of a failed session activation, if any.
+  Timer? _sessionRetryTimer;
+
   /// On Android, sound effects use SoundPool (low latency) players. Media
   /// players make several blocking calls per sound on the main thread, which
   /// also renders frames, causing dropped frames when targets are tapped.
@@ -175,6 +186,8 @@ class AudioManager {
             resumeMusic();
           }
         case FGBGType.background:
+          // The session is activated again when the app resumes.
+          _sessionRetryTimer?.cancel();
           _wasMusicPlayingWhenBackgrounded = _playingPlayer != null;
           pauseMusic();
       }
@@ -235,19 +248,47 @@ class AudioManager {
   /// iOS deactivates the game's audio session while it's in the background,
   /// and nothing else reactivates it, leaving music and sound effects silent.
   /// Skipped if both are off, since activating stops other apps' audio.
-  Future<void> _activateSession() async {
+  ///
+  /// A failure is retried after each of [_sessionRetryDelays], and is only
+  /// logged as an error if every retry fails. [retries] is the number of
+  /// retries so far. Returns true if the session was activated.
+  Future<bool> _activateSession({int retries = 0}) async {
+    _sessionRetryTimer?.cancel();
+
     if (!IoWrapper.get.isIOS ||
         (!PreferenceManager.get.isMusicOn &&
             !PreferenceManager.get.isSoundOn)) {
-      return;
+      return false;
     }
 
     try {
       await AudioSessionWrapper.get.activate();
+      return true;
     } catch (e, stackTrace) {
-      _log.e(e,
-          reason: "Error activating the audio session", stackTrace: stackTrace);
+      if (retries < _sessionRetryDelays.length) {
+        _log.w("Audio session activation failed, retrying: $e");
+        _sessionRetryTimer?.cancel();
+        _sessionRetryTimer = Timer(
+          _sessionRetryDelays[retries],
+          () => _retrySession(retries + 1),
+        );
+      } else {
+        _log.e(e,
+            reason: "Error activating the audio session",
+            stackTrace: stackTrace);
+      }
+      return false;
     }
+  }
+
+  Future<void> _retrySession(int retries) async {
+    if (!await _activateSession(retries: retries)) {
+      return;
+    }
+    // Music resumed before the session was active may not be audible, and
+    // sounds may have failed to load.
+    await _playingPlayer?.resume();
+    await _loadTargetSounds();
   }
 
   VoidCallback onButtonPressed([VoidCallback? callback]) {
